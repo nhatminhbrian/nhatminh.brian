@@ -8,31 +8,35 @@ import type { ResolvedMedia } from '@/data/types';
 import { INTRO_KEY } from './introGate';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const TOTAL = 3.5; // seconds
-const LOCK = 1.4 / TOTAL; // wordmark locks into Ice White
-const EXIT = 2.6 / TOTAL; // zoom-out reveal starts
+const TOTAL = 5; // seconds
+const LOCK = 2.0 / TOTAL; // wordmark locks into Ice White
+const EXIT = 3.9 / TOTAL; // zoom-out reveal starts
 const STAGE = '#080B1A';
-const VERM = '#FF3B1D';
-const COBALT = '#2962FF';
+/** 1977 Apple rainbow, minus the red: green, yellow, orange, purple, blue */
+const RAINBOW = ['#61BB46', '#FDB827', '#F5821F', '#963D97', '#009DDC'] as const;
 const ICE = '#F4F7FA';
 
 type Glyph = {
   ch: string;
+  /** glyph shown once locked: the real letter, so the final wordmark matches the site exactly */
+  lock: string;
   /** contrasting entry pose, animated to identity by LOCK */
   from: { x?: string; y?: string; scaleX?: number; scaleY?: number; skewX?: number };
   delay: number; // seconds
   outline?: boolean;
+  color: string;
+  echo: string; // registration offset in the next stripe colour
 };
 
 const GLYPHS: Glyph[] = [
-  { ch: 'B', from: { x: '-38%', scaleX: 1.65 }, delay: 0 },
-  { ch: 'r', from: { y: '-22%', scaleX: 0.55 }, delay: 0.08 },
-  { ch: 'ı', from: { scaleY: 1.55, skewX: -16 }, delay: 0.16 }, // dotless i: the dot is its own pill
-  { ch: 'a', from: { y: '18%', scaleX: 1.2 }, delay: 0.24, outline: true },
-  { ch: 'n', from: { y: '38%', scaleX: 0.7 }, delay: 0.32 },
+  { ch: 'B', lock: 'B', from: { x: '-38%', scaleX: 1.65 }, delay: 0, color: RAINBOW[0], echo: RAINBOW[1] },
+  { ch: 'r', lock: 'r', from: { y: '-22%', scaleX: 0.55 }, delay: 0.12, color: RAINBOW[1], echo: RAINBOW[2] },
+  { ch: 'ı', lock: 'i', from: { scaleY: 1.55, skewX: -16 }, delay: 0.24, color: RAINBOW[2], echo: RAINBOW[3] }, // dotless i: the dot is its own pill
+  { ch: 'a', lock: 'a', from: { y: '18%', scaleX: 1.2 }, delay: 0.36, outline: true, color: RAINBOW[3], echo: RAINBOW[4] },
+  { ch: 'n', lock: 'n', from: { y: '38%', scaleX: 0.7 }, delay: 0.48, color: RAINBOW[4], echo: RAINBOW[0] },
 ];
 
-/** One letter: vermilion launch layer (or hollow stroke) cross-fading into the Ice White lock layer. */
+/** One letter: rainbow launch layer (or hollow stroke) cross-fading into the Ice White lock layer. */
 function Letter({ g, children }: { g: Glyph; children?: ReactNode }) {
   const t0 = g.delay / TOTAL;
   const times = [0, t0, Math.min(LOCK, t0 + 0.12), LOCK, 1];
@@ -51,13 +55,13 @@ function Letter({ g, children }: { g: Glyph; children?: ReactNode }) {
       }}
       transition={{ duration: TOTAL, times, ease: ['linear', 'linear', EASE, 'linear'] }}
     >
-      {/* launch layer: vermilion with a cobalt registration offset, or a hollow stroke for "a" */}
+      {/* launch layer: stripe colour with a registration offset, or a hollow stroke for "a" */}
       <motion.span
         aria-hidden
         className="absolute inset-0"
         style={g.outline
-          ? { color: 'transparent', WebkitTextStroke: `2.5px ${VERM}` }
-          : { color: VERM, textShadow: `0.035em 0.035em 0 ${COBALT}` }}
+          ? { color: 'transparent', WebkitTextStroke: `2.5px ${g.color}` }
+          : { color: g.color, textShadow: `0.035em 0.035em 0 ${g.echo}` }}
         animate={{ opacity: [1, 1, 0, 0] }}
         transition={{ duration: TOTAL, times: [0, LOCK - 0.02, LOCK + 0.06, 1] }}
       >
@@ -67,7 +71,7 @@ function Letter({ g, children }: { g: Glyph; children?: ReactNode }) {
         <motion.span
           aria-hidden
           className="absolute inset-0"
-          style={{ color: VERM }}
+          style={{ color: g.color }}
           animate={{ opacity: [0, 0, 1, 0, 0] }}
           transition={{ duration: TOTAL, times: [0, LOCK - 0.1, LOCK - 0.03, LOCK + 0.06, 1] }}
         >
@@ -80,7 +84,7 @@ function Letter({ g, children }: { g: Glyph; children?: ReactNode }) {
         animate={{ opacity: [0, 0, 1, 1] }}
         transition={{ duration: TOTAL, times: [0, LOCK - 0.02, LOCK + 0.06, 1] }}
       >
-        {g.ch}
+        {g.lock}
       </motion.span>
       {children}
     </motion.span>
@@ -94,9 +98,9 @@ const ORBIT = [
 ];
 
 /**
- * 3.5s retro-futuristic kinetic intro. 0-1.4s: per-glyph collision through contrasting
- * wide / thin / tall / outline poses in vermilion; 1.4-2.6s: lock into Ice White with an
- * archival constellation; 2.6-3.5s: scale 1 -> 0.9 and fade into the site, then unmount.
+ * 5s retro-futuristic kinetic intro. 0-2s: per-glyph collision through contrasting
+ * wide / thin / tall / outline poses in the retro Apple rainbow; 2-3.9s: lock into Ice White with an
+ * archival constellation; 3.9-5s: scale 1 -> 0.9 and fade into the site, then unmount.
  * Transforms and opacity only. Once per session, click/tap/Escape to skip.
  */
 export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
@@ -139,7 +143,7 @@ export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
       {/* CRT micro-scanlines */}
       <div aria-hidden className="absolute inset-0 opacity-[0.07]" style={{ background: 'repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px)' }} />
 
-      {/* archival constellation, 1.4s - 2.6s */}
+      {/* archival constellation, 2s - 3.9s */}
       <motion.div
         aria-hidden
         className="absolute inset-0"
@@ -150,7 +154,7 @@ export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
         {frames.map((m, i) => {
           const o = ORBIT[i % ORBIT.length];
           const rad = (o.a * Math.PI) / 180;
-          const at = LOCK + i * 0.012;
+          const at = LOCK + i * 0.016;
           return (
             <motion.div
               key={m.id}
@@ -173,14 +177,14 @@ export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
         animate={{ opacity: [0, 0, 1, 1] }}
         transition={{ duration: TOTAL, times: [0, LOCK - 0.05, LOCK + 0.03, 1] }}
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#FF5722]" />REC // BRIAN.ARCHIVE
+        <span className="h-1.5 w-1.5 rounded-full bg-[#61BB46]" />REC // BRIAN.ARCHIVE
       </motion.p>
 
       {/* the wordmark */}
       <div className="absolute inset-0 grid place-items-center">
         <h2
           aria-label="Brian."
-          className="flex items-end whitespace-nowrap font-['Archivo_Variable',var(--font-sans)] text-[clamp(56px,14vw,156px)] font-bold leading-none tracking-[-0.03em]"
+          className="brand-mark flex items-end whitespace-nowrap text-[clamp(64px,15vw,168px)] font-normal leading-none"
         >
           <Letter g={GLYPHS[0]} />
           <Letter g={GLYPHS[1]} />
@@ -188,37 +192,30 @@ export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
             {/* oversized pill dot bouncing into place */}
             <motion.span
               aria-hidden
-              className="absolute left-1/2 top-[0.02em] h-[0.17em] w-[0.11em] -translate-x-1/2 rounded-full"
-              style={{ background: VERM }}
+              className="absolute left-1/2 top-[0.08em] h-[0.15em] w-[0.09em] -translate-x-1/2 rounded-full"
+              style={{ background: RAINBOW[2] }}
               initial={{ opacity: 0, y: '-260%', scaleY: 1.8 }}
-              animate={{ opacity: [0, 0, 1, 1, 1], y: ['-260%', '-260%', '30%', '0%', '0%'], scaleY: [1.8, 1.8, 0.7, 1, 1] }}
-              transition={{ duration: TOTAL, times: [0, 0.05, 0.25, LOCK, 1], ease: ['linear', 'easeIn', EASE, 'linear'] }}
-            />
-            <motion.span
-              aria-hidden
-              className="absolute left-1/2 top-[0.02em] h-[0.17em] w-[0.11em] -translate-x-1/2 rounded-full"
-              style={{ background: ICE }}
-              animate={{ opacity: [0, 0, 1, 1] }}
-              transition={{ duration: TOTAL, times: [0, LOCK - 0.02, LOCK + 0.06, 1] }}
+              animate={{ opacity: [0, 0, 1, 1, 0, 0], y: ['-260%', '-260%', '30%', '0%', '0%', '0%'], scaleY: [1.8, 1.8, 0.7, 1, 1, 1] }}
+              transition={{ duration: TOTAL, times: [0, 0.05, 0.25, LOCK - 0.02, LOCK + 0.06, 1], ease: ['linear', 'easeIn', EASE, 'linear', 'linear'] }}
             />
           </Letter>
           <Letter g={GLYPHS[3]} />
           <Letter g={GLYPHS[4]} />
-          {/* telemetry dot pops at 1.2s, vermilion -> phosphor cyan */}
+          {/* telemetry dot pops at 1.2s, amber -> phosphor cyan */}
           <span className="relative ml-[0.02em] inline-block h-[0.18em] w-[0.18em] self-end mb-[0.04em]">
             <motion.span
               className="absolute inset-0 rounded-full"
-              style={{ background: '#FF5722', boxShadow: '0 0 0.25em #FF5722' }}
+              style={{ background: RAINBOW[1], boxShadow: `0 0 0.25em ${RAINBOW[1]}` }}
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: [0, 0, 1.35, 1, 1], opacity: [0, 0, 1, 0, 0] }}
-              transition={{ duration: TOTAL, times: [0, 1.2 / TOTAL, 1.32 / TOTAL, 1.6 / TOTAL, 1], ease: EASE }}
+              transition={{ duration: TOTAL, times: [0, 1.7 / TOTAL, 1.85 / TOTAL, 2.2 / TOTAL, 1], ease: EASE }}
             />
             <motion.span
               className="absolute inset-0 rounded-full"
               style={{ background: '#38BDF8', boxShadow: '0 0 0.3em #38BDF8' }}
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: [0, 0, 1, 1], opacity: [0, 0, 1, 1] }}
-              transition={{ duration: TOTAL, times: [0, 1.36 / TOTAL, 1.6 / TOTAL, 1], ease: EASE }}
+              transition={{ duration: TOTAL, times: [0, 1.9 / TOTAL, 2.2 / TOTAL, 1], ease: EASE }}
             />
           </span>
         </h2>
@@ -230,7 +227,7 @@ export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
       <motion.div
         aria-hidden
         className="absolute inset-x-0 bottom-0 h-px origin-left"
-        style={{ background: `linear-gradient(90deg, ${VERM}, ${COBALT})` }}
+        style={{ background: `linear-gradient(90deg, ${RAINBOW.join(', ')})` }}
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ duration: TOTAL, ease: 'linear' }}

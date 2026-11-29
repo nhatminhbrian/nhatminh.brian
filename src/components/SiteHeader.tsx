@@ -49,7 +49,7 @@ export function SiteHeader() {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-[#070D14]/95 pt-[env(safe-area-inset-top)] md:bg-[#070D14]/70 md:backdrop-blur-2xl md:backdrop-saturate-150">
       <div className="frame flex h-14 items-center justify-between gap-3">
         <Link href="/" className="group flex min-h-11 items-center gap-3" aria-label="Brian · Nguyễn Nhật Minh - home">
-          <span className="font-display font-medium text-2xl leading-none text-ice-100">Brian.</span>
+          <span className="brand-mark font-medium text-2xl leading-none text-ice-100">Brian.</span>
           <span className="hidden ui-label text-[0.6875rem] text-steel-300 sm:inline">
             @_wandergraph_
           </span>

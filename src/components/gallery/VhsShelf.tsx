@@ -228,7 +228,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
 
       <div className="relative mx-auto flex items-center justify-between px-[var(--gutter)] pb-2 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[10px] uppercase tracking-[0.14em] text-steel-400">
         <span>SYS // ARCHIVE-26</span>
-        <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#FF5722] motion-safe:animate-pulse" />REC</span>
+        <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--apple-green)] motion-safe:animate-pulse" />REC</span>
       </div>
 
       <div

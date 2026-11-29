@@ -50,7 +50,7 @@ export default async function HomePage() {
             <HeroParallax className="print relative aspect-[4/5] md:aspect-[2/3]">
               <Photo media={hero} fill priority sizes="(min-width: 768px) 50vw, 100vw" />
               <div className="absolute inset-0 bg-gradient-to-t from-night-950/70 via-transparent to-transparent" />
-              <span className="telemetry absolute left-4 top-4 flex items-center gap-2 text-ice-100/85"><span className="h-1.5 w-1.5 rounded-full bg-[var(--vermilion)] motion-safe:animate-pulse" />REC</span>
+              <span className="telemetry absolute left-4 top-4 flex items-center gap-2 text-ice-100/85"><span className="h-1.5 w-1.5 rounded-full bg-[var(--apple-green)] motion-safe:animate-pulse" />REC</span>
               <span className="telemetry absolute right-4 top-4 text-ice-100/70">SYS // ARCHIVE-26</span>
               <span className="telemetry absolute bottom-4 left-4 text-ice-100/70">CANON EOS 6D</span>
             </HeroParallax>
@@ -65,7 +65,7 @@ export default async function HomePage() {
             id="hero-title"
             className="display relative z-10 col-span-12 -mt-24 min-w-0 md:col-span-6 md:col-start-1 md:row-start-2 md:mt-0 md:self-end md:pb-10 md:pr-6"
           >
-            <span className="rise-mask whitespace-nowrap pt-[0.08em] text-[clamp(3.25rem,16vw,5.5rem)] leading-[0.95] md:text-[clamp(3.25rem,8.2vw,8rem)]"><span className="rise">Brian<span className="text-steel-300">.</span></span></span>
+            <span className="brand-mark rise-mask whitespace-nowrap pt-[0.08em] text-[clamp(3.25rem,16vw,5.5rem)] leading-[0.95] md:text-[clamp(3.25rem,8.2vw,8rem)]"><span className="rise">Brian<span className="text-steel-300">.</span></span></span>
             <span className="rise-mask mt-3 pl-[1.5vw] text-[clamp(2rem,5.2vw,4.75rem)] font-[family-name:var(--font-serif-italic)] font-normal italic leading-[1.08] tracking-[-0.01em] text-steel-300 md:pl-[2vw]">
               <span className="rise" style={{ animationDelay: '180ms' }}>Nguyễn Nhật Minh</span>
             </span>
