@@ -91,14 +91,18 @@ ${row('Time', esc(d.at))}
 <p style="margin:24px 0 0"><a href="${SITE}/studio" style="color:#F4F7FA">Open Studio</a></p>`);
 }
 
-async function send(key: string, to: string, subject: string, html: string, replyTo?: string) {
-  const from = process.env.RESEND_FROM || 'Brian <onboarding@resend.dev>';
+const FROM = () => process.env.RESEND_FROM_EMAIL || process.env.RESEND_FROM || 'onboarding@resend.dev';
+
+/** One Resend call. Throws with Resend's own message so the caller can log it. Returns the email id. */
+async function send(key: string, to: string, subject: string, html: string, replyTo?: string): Promise<string> {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    body: JSON.stringify({ from: FROM(), to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
   });
-  return r.ok;
+  const j = (await r.json().catch(() => ({}))) as { id?: string; message?: string; name?: string };
+  if (!r.ok || !j.id) throw new Error(`${r.status} ${j.name ?? ''} ${j.message ?? ''}`.trim());
+  return j.id;
 }
 
 export async function POST(req: Request) {
@@ -127,32 +131,45 @@ export async function POST(req: Request) {
   if (!FB_RE.test(facebookUrl)) return NextResponse.json({ ok: false, error: 'facebook' }, { status: 422 });
 
   const at = new Date().toISOString();
+
+  // 1) Save to Studio (Lời mời hợp tác > Mới). Independent of email.
   let stored = false;
-  const token = process.env.SANITY_API_WRITE_TOKEN;
-  if (token) {
+  const token = process.env.SANITY_API_WRITE_TOKEN || process.env.SANITY_API_TOKEN;
+  if (!token) console.warn('[collaborate] no SANITY_API_WRITE_TOKEN / SANITY_API_TOKEN set: inquiry not saved to Studio');
+  else {
     try {
       const client = createClient({ projectId, dataset, apiVersion, token, useCdn: false });
       // The dot in the id keeps leads out of the public dataset API; Studio still lists them.
-      await client.create({ _id: `inquiry.${crypto.randomUUID()}`, _type: 'collaborationInquiry', email, facebookUrl, topic, note, language: lang, submittedAt: at, status: 'new' });
+      await client.create({ _id: `inquiry.${crypto.randomUUID()}`, _type: 'loiMoiHopTac', email, facebookUrl, topic, note, language: lang, submittedAt: at, status: 'moi' });
       stored = true;
     } catch (e) {
-      console.error('[collaborate] sanity write failed', e);
+      console.error('[collaborate] sanity create failed:', (e as Error).message);
     }
   }
 
-  let mailed = false;
+  // 2) Lead notification to Brian. Always attempted, independent of the auto-reply.
+  // 3) Auto-reply to the visitor. Resend's sandbox sender only delivers to the account owner,
+  //    so a rejection here is logged and never fails the request.
+  let owner = false;
+  let visitor = false;
   const key = process.env.RESEND_API_KEY;
-  if (key) {
+  if (!key) console.warn('[collaborate] no RESEND_API_KEY set: emails skipped');
+  else {
     try {
-      const [a] = await Promise.all([
-        send(key, email, COPY[lang].subject, visitorMail(lang, topic), OWNER),
-        send(key, OWNER, `New inquiry - ${TOPICS[topic].en} - ${email}`, ownerMail({ email, facebookUrl, topic, note, lang, at }), email),
-      ]);
-      mailed = a;
+      await send(key, OWNER, `New inquiry - ${TOPICS[topic].en} - ${email}`, ownerMail({ email, facebookUrl, topic, note, lang, at }), email);
+      owner = true;
     } catch (e) {
-      console.error('[collaborate] resend failed', e);
+      console.error('[collaborate] owner notification failed:', (e as Error).message);
+    }
+    try {
+      await send(key, email, COPY[lang].subject, visitorMail(lang, topic), OWNER);
+      visitor = true;
+    } catch (e) {
+      console.warn('[collaborate] visitor auto-reply not sent (verify a domain in Resend and set RESEND_FROM_EMAIL):', (e as Error).message);
     }
   }
 
-  return NextResponse.json({ ok: true, stored, mailed });
+  // Nothing reached Brian: tell the visitor instead of faking success.
+  if (!stored && !owner) return NextResponse.json({ ok: false, error: 'not_delivered' }, { status: 503 });
+  return NextResponse.json({ ok: true, stored, mailed: visitor, notified: owner });
 }

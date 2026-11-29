@@ -33,6 +33,7 @@ const UI = {
   errEmail: { vi: 'Email chưa đúng định dạng, ví dụ ban@ten-mien.com.', en: 'That email does not look right, e.g. you@domain.com.', ko: '이메일 형식을 확인해 주세요. 예: you@domain.com' },
   errFb: { vi: 'Hãy dán link hồ sơ facebook.com hoặc fb.com của bạn.', en: 'Paste a facebook.com or fb.com profile link.', ko: 'facebook.com 또는 fb.com 프로필 링크를 붙여넣어 주세요.' },
   errSend: { vi: 'Chưa gửi được. Thử lại, hoặc email trực tiếp nhatminh.brian@gmail.com.', en: 'Could not send. Try again, or email nhatminh.brian@gmail.com directly.', ko: '전송하지 못했습니다. 다시 시도하거나 nhatminh.brian@gmail.com 으로 직접 연락해 주세요.' },
+  errDown: { vi: 'Hệ thống nhận tin đang bảo trì. Bạn email trực tiếp nhatminh.brian@gmail.com giúp mình nhé.', en: 'The inbox is under maintenance. Please email nhatminh.brian@gmail.com directly.', ko: '접수 시스템 점검 중입니다. nhatminh.brian@gmail.com 으로 직접 연락해 주세요.' },
   errRate: { vi: 'Bạn gửi hơi nhanh, thử lại sau vài phút nhé.', en: 'Too many tries, please wait a few minutes.', ko: '요청이 너무 많습니다. 몇 분 후 다시 시도해 주세요.' },
   doneK: { vi: 'Đã nhận', en: 'Received', ko: '접수 완료' },
   doneT: { vi: 'Cảm ơn bạn đã kết nối.', en: 'Thank you for reaching out.', ko: '연락해 주셔서 감사합니다.' },
@@ -93,7 +94,7 @@ export function CollaborateFlow() {
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 429) throw new Error('rate');
-      if (!r.ok || !j.ok) throw new Error(j.error === 'facebook' ? 'fb' : j.error === 'email' ? 'email' : 'send');
+      if (!r.ok || !j.ok) throw new Error(j.error === 'facebook' ? 'fb' : j.error === 'email' ? 'email' : j.error === 'not_delivered' ? 'down' : 'send');
       setMailed(!!j.mailed);
       setStatus('done');
     } catch (e) {
@@ -101,7 +102,7 @@ export function CollaborateFlow() {
       setStatus('idle');
       if (m === 'fb') { setStep(1); setError(t(UI.errFb)); }
       else if (m === 'email') { setStep(0); setError(t(UI.errEmail)); }
-      else setError(t(m === 'rate' ? UI.errRate : UI.errSend));
+      else setError(t(m === 'rate' ? UI.errRate : m === 'down' ? UI.errDown : UI.errSend));
     }
   };
 

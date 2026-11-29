@@ -5,11 +5,35 @@ import { createImageUrlBuilder } from '@sanity/image-url';
 import type { Achievement, FolderView, PartnerGroup, ResolvedMedia } from '@/data/types';
 import { apiVersion, dataset, projectId } from './env';
 import { cleanDashes, type I18nFields } from '@/i18n/pick';
+import { STUDY_DEFAULT, deepApplyStudyYear, yearLevel, type StudyCfg } from '@/lib/studyYear';
+import { CV_DEFAULT, type CvData } from '@/data/cv';
 
 const sanity = createClient({ projectId, dataset, apiVersion, useCdn: true, perspective: 'published' });
 /** Every Sanity read is normalised so published em-dashes render as hyphens. */
+/* Year-of-study settings (Studio > CV & Năm học), cached per server instance for 10 minutes. */
+let studyCache: { at: number; cfg: StudyCfg } | null = null;
+async function studyCfg(): Promise<StudyCfg> {
+  if (studyCache && Date.now() - studyCache.at < 600_000) return studyCache.cfg;
+  let cfg = STUDY_DEFAULT;
+  try {
+    const r = await sanity.fetch<{ a?: boolean; s?: number; m?: number; t?: number; l?: number } | null>(
+      `*[_id == "cvSettings"][0]{ "a": autoYearLevel, "s": studyStartYear, "m": rolloverMonth, "t": totalYears, "l": manualYearLevel }`,
+    );
+    if (r) cfg = { auto: r.a !== false, startYear: r.s || STUDY_DEFAULT.startYear, rolloverMonth: r.m || 9, totalYears: r.t || 4, manualLevel: r.l };
+  } catch {}
+  studyCache = { at: Date.now(), cfg };
+  return cfg;
+}
+export async function getStudyLevel() {
+  return yearLevel(await studyCfg());
+}
+
+/** Every Sanity read is normalised: em-dashes become hyphens, "năm hai / second-year / 2학년" follow the current year of study. */
 const client = {
-  fetch: async <T>(query: string, params: Record<string, unknown> = {}): Promise<T> => cleanDashes(await sanity.fetch<T>(query, params)),
+  fetch: async <T>(query: string, params: Record<string, unknown> = {}): Promise<T> => {
+    const [data, cfg] = await Promise.all([sanity.fetch<T>(query, params), studyCfg()]);
+    return deepApplyStudyYear(cleanDashes(data), yearLevel(cfg));
+  },
 };
 const builder = createImageUrlBuilder({ projectId, dataset });
 
@@ -368,4 +392,32 @@ export async function getEssay(slug: string): Promise<Essay | null> {
   } catch {
     return null;
   }
+}
+
+/* ── CV (Studio > CV & Năm học), falls back to src/data/cv.ts ── */
+export async function getCv(): Promise<CvData & { level: number }> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('sanity', 'cvSettings');
+  let r: any = null;
+  try {
+    r = await client.fetch<any>(`*[_id == "cvSettings"][0]{ title, summary, education, experience, certificates, interests, address, birthDate, "photoUrl": photo.asset->url }`);
+  } catch {
+    r = null;
+  }
+  const d = CV_DEFAULT;
+  const has = (v: any) => (Array.isArray(v) ? v.length > 0 : v && (typeof v !== 'object' || Object.values(v).some(Boolean)));
+  return {
+    title: has(r?.title) ? r.title : d.title,
+    summary: has(r?.summary) ? r.summary : d.summary,
+    education: has(r?.education) ? r.education : d.education,
+    experience: has(r?.experience) ? r.experience : d.experience,
+    certificates: has(r?.certificates) ? r.certificates : d.certificates,
+    interests: r?.interests || d.interests,
+    address: r?.address || undefined,
+    birthDate: r?.birthDate || undefined,
+    photoId: d.photoId,
+    photoUrl: r?.photoUrl || undefined,
+    level: await getStudyLevel(),
+  };
 }

@@ -15,7 +15,8 @@ import { homePage } from './src/sanity/schemaTypes/homePage';
 import { caseStudy } from './src/sanity/schemaTypes/caseStudy';
 import { applicationPreset } from './src/sanity/schemaTypes/applicationPreset';
 import { essay } from './src/sanity/schemaTypes/essay';
-import { collaborationInquiry } from './src/sanity/schemaTypes/collaborationInquiry';
+import { loiMoiHopTac } from './src/sanity/schemaTypes/loiMoiHopTac';
+import { cvSettings } from './src/sanity/schemaTypes/cvSettings';
 
 export default defineConfig({
   name: 'nhatminh',
@@ -24,7 +25,7 @@ export default defineConfig({
   projectId,
   dataset,
   schema: {
-    types: [homePage, photoFolder, achievement, caseStudy, applicationPreset, essay, collaborationInquiry],
+    types: [homePage, photoFolder, achievement, caseStudy, applicationPreset, essay, loiMoiHopTac, cvSettings],
     // singleton: no "create new" / duplicate for Trang chủ
     templates: (t) => t.filter((x) => x.schemaType !== 'homePage'),
   },
@@ -65,17 +66,19 @@ export default defineConfig({
                   ]),
               ),
             S.divider(),
+            S.listItem().title('CV & Năm học').id('cvSettings').child(S.document().schemaType('cvSettings').documentId('cvSettings').title('CV & Năm học')),
             S.listItem().title('Ấn phẩm & Nghiên cứu').child(S.documentTypeList('essay').title('Ấn phẩm & Nghiên cứu').defaultOrdering([{ field: 'publishedDate', direction: 'desc' }])),
             S.listItem()
+              .id('loiMoiHopTac')
               .title('Lời mời hợp tác')
               .child(
                 S.list()
                   .title('Lời mời hợp tác')
                   .items([
-                    S.listItem().title('Mới').child(S.documentTypeList('collaborationInquiry').title('Mới').filter('_type == "collaborationInquiry" && (status == "new" || !defined(status))').defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])),
-                    S.listItem().title('Đã trả lời').child(S.documentTypeList('collaborationInquiry').title('Đã trả lời').filter('_type == "collaborationInquiry" && status == "replied"')),
-                    S.listItem().title('Lưu trữ').child(S.documentTypeList('collaborationInquiry').title('Lưu trữ').filter('_type == "collaborationInquiry" && status == "archived"')),
-                    S.listItem().title('Tất cả').child(S.documentTypeList('collaborationInquiry').title('Tất cả').defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])),
+                    S.listItem().title('Mới').id('moi').child(S.documentTypeList('loiMoiHopTac').title('Mới').filter('_type == "loiMoiHopTac" && (status == "moi" || !defined(status))').defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])),
+                    S.listItem().title('Đã trả lời').id('daTraLoi').child(S.documentTypeList('loiMoiHopTac').title('Đã trả lời').filter('_type == "loiMoiHopTac" && status == "daTraLoi"')),
+                    S.listItem().title('Lưu trữ').id('luuTru').child(S.documentTypeList('loiMoiHopTac').title('Lưu trữ').filter('_type == "loiMoiHopTac" && status == "luuTru"')),
+                    S.listItem().title('Tất cả').id('tatCa').child(S.documentTypeList('loiMoiHopTac').title('Tất cả').defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])),
                   ]),
               ),
             S.listItem().title('Case study').child(S.documentTypeList('caseStudy').title('Case study')),

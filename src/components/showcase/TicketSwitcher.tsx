@@ -2,6 +2,8 @@
 
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+
+const SNAP = { duration: 0.24, ease: [0.22, 1, 0.36, 1] as const };
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ShowcaseItem } from '@/data/types';
 import { SlotText } from './SlotText';
@@ -47,35 +49,33 @@ export function TicketSwitcher({ items, active, direction, visible, label, onJum
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: -12 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          transition={SNAP}
+          style={{ willChange: 'transform, opacity' }}
           className="fixed right-3 top-[4.25rem] z-40 w-[min(19rem,calc(100vw-1.5rem))] text-night-950 md:right-[var(--gutter)] md:top-[4.75rem] md:w-[22rem]"
         >
           {/* ── the stub ── */}
           <div className="ticket-stub flex items-stretch bg-ice-100 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.8)]">
             <div className="flex min-w-0 flex-1 items-center gap-3 p-2.5 pl-4 md:p-3 md:pl-5">
               <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[3px] bg-night-850 md:h-12 md:w-12">
-                <AnimatePresence initial={false} mode="popLayout">
-                  <motion.div
-                    key={item.id}
-                    className="absolute inset-0"
-                    initial={reduce ? { opacity: 0 } : { y: direction > 0 ? '100%' : '-100%' }}
-                    animate={reduce ? { opacity: 1 } : { y: '0%' }}
-                    exit={reduce ? { opacity: 0 } : { y: direction > 0 ? '-100%' : '100%' }}
-                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <Image src={item.cover.src} alt="" fill sizes="48px" className="object-cover" />
-                  </motion.div>
-                </AnimatePresence>
+                <motion.div
+                  key={item.id}
+                  className="absolute inset-0 will-change-transform"
+                  initial={reduce ? { opacity: 0 } : { y: direction > 0 ? '100%' : '-100%' }}
+                  animate={reduce ? { opacity: 1 } : { y: '0%' }}
+                  transition={SNAP}
+                >
+                  <Image src={item.cover.src} alt="" fill sizes="48px" className="object-cover" />
+                </motion.div>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="ui-label text-[0.5625rem] text-steel-600">
-                  {label} · <SlotText value={item.index} direction={direction} />/{String(items.length).padStart(2, '0')}
+                <p className="flex items-center gap-1 whitespace-nowrap ui-label text-[0.5625rem] tabular-nums text-steel-600">
+                  {label} · <SlotText value={item.index} direction={direction} className="inline-block" />/{String(items.length).padStart(2, '0')}
                 </p>
-                <p className="truncate font-display font-medium text-lg leading-tight md:text-xl" aria-live="polite">
-                  <SlotText value={item.title} direction={direction} className="max-w-full" />
-                </p>
+                <div className="h-[2.3em] font-display font-medium text-[1.0625rem] leading-[1.15] md:text-lg" aria-live="polite">
+                  <SlotText value={item.title} direction={direction} className="h-full [&>*]:line-clamp-2" />
+                </div>
                 {/* mini metadata bar */}
-                <dl className="mt-1.5 hidden grid-cols-3 border-t border-night-950/15 pt-1.5 ui-label text-[0.5625rem] sm:grid">
+                <dl className="mt-1.5 hidden grid-cols-[1.25fr_0.7fr_1fr] border-t border-night-950/15 pt-1.5 ui-label text-[0.5625rem] sm:grid">
                   {[
                     ['Category', item.category],
                     ['Year', item.year],
@@ -83,7 +83,7 @@ export function TicketSwitcher({ items, active, direction, visible, label, onJum
                   ].map(([k, v], i) => (
                     <div key={k} className={`min-w-0 ${i > 0 ? 'border-l border-night-950/15 pl-2' : 'pr-2'}`}>
                       <dt className="text-steel-600">{k}</dt>
-                      <dd className="truncate"><SlotText value={v} direction={direction} delay={0.05 * (i + 1)} className="max-w-full" /></dd>
+                      <dd className="whitespace-nowrap tabular-nums"><SlotText value={v} direction={direction} delay={0.03 * (i + 1)} className="[&>*]:truncate" /></dd>
                     </div>
                   ))}
                 </dl>
@@ -113,10 +113,11 @@ export function TicketSwitcher({ items, active, direction, visible, label, onJum
             {isOpen && (
               <motion.div
                 id={listId}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8, clipPath: 'inset(0 0 100% 0)' }}
-                animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, clipPath: 'inset(0 0 100% 0)' }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
+                animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
+                transition={SNAP}
+                style={{ transformOrigin: 'top center', willChange: 'transform, opacity' }}
                 className="ticket-stub mt-1.5 bg-ice-100 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.8)]"
               >
                 <p className="border-b border-dashed border-night-950/25 px-5 py-2 ui-label text-[0.5625rem] text-steel-600">

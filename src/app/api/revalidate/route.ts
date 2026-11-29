@@ -13,6 +13,7 @@ const TAGS: Record<string, string[]> = {
   caseStudy: ['caseStudy'],
   applicationPreset: ['applicationPreset'],
   essay: ['essay'],
+  cvSettings: ['sanity'],
 };
 
 export async function POST(req: NextRequest) {
