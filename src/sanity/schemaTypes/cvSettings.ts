@@ -27,7 +27,7 @@ export const cvSettings = defineType({
 
     { ...loc('title', 'Dòng chức danh dưới tên ({year} = năm học hiện tại)'), group: 'cv' },
     { ...loc('summary', 'Giới thiệu chung / Profile', 5), group: 'cv' },
-    defineField({ name: 'photo', title: 'Ảnh CV (bản VI và KO)', type: 'image', group: 'cv', options: { hotspot: true } }),
+    defineField({ name: 'cvIdPhoto', title: 'Ảnh thẻ CV (3x4)', type: 'image', group: 'cv', options: { hotspot: true }, description: 'Dùng cho bản VI và KO. Để trống sẽ dùng /images/anh-the.jpg.' }),
     defineField({
       name: 'education',
       title: 'Học vấn',

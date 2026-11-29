@@ -406,7 +406,7 @@ export async function getCv(): Promise<CvData & { level: number }> {
   cacheTag('sanity', 'cvSettings');
   let r: any = null;
   try {
-    r = await client.fetch<any>(`*[_id == "cvSettings"][0]{ title, summary, education, experience, certificates, interests, address, birthDate, "photoUrl": photo.asset->url }`);
+    r = await client.fetch<any>(`*[_id == "cvSettings"][0]{ title, summary, education, experience, certificates, interests, address, birthDate, "photoUrl": coalesce(cvIdPhoto.asset->url, photo.asset->url) }`);
   } catch {
     r = null;
   }

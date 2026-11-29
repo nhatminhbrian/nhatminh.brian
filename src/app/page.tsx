@@ -150,7 +150,7 @@ export default async function HomePage() {
             </Reveal>
           ))}
           {/* optical crosshair joining the two lenses */}
-          <span aria-hidden className="lens-cross pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border border-white/15 bg-night-950/80 px-4 py-2 ui-label text-[0.625rem] text-ice-100 backdrop-blur-xl md:inline-flex">
+          <span aria-hidden className="lens-cross pointer-events-none absolute left-1/2 top-0 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border border-white/15 bg-night-950/80 px-4 py-2 ui-label text-[0.625rem] text-ice-100 backdrop-blur-xl md:inline-flex">
             <span className="text-[#38BDF8]">[ + ]</span> A × B // One perspective
           </span>
         </div>
@@ -163,26 +163,26 @@ export default async function HomePage() {
           <T k="home.aboutTitle" />
         </h2>
         <div className="mt-12 grid gap-12 md:grid-cols-[1.35fr_0.85fr] md:gap-16">
-          <div className="space-y-6 self-center">
+          <div className="space-y-6 self-start">
             {aboutI18n.map((p) => (
               <p key={p.en} className="prose-ice text-[1.0625rem] leading-relaxed"><L t={p} /></p>
             ))}
           </div>
-          <div className="relative pb-24 md:pb-28">
+          <div className="relative">
             <div className="print relative aspect-[3/4] overflow-hidden rounded-[22px]">
               <Photo media={about} fill sizes="(min-width: 768px) 32vw, 100vw" />
             </div>
-            <aside className="lg absolute -bottom-2 left-0 right-6 rounded-[22px] p-5 md:-left-16 md:right-10 md:p-6">
-              <p className="font-display text-[1.15rem] leading-snug text-ice-100"><L t={visionI18n} /></p>
+            <aside className="relative -mt-5 ml-4 mr-0 rounded-[22px] border border-white/15 bg-[#070D14]/90 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-2xl md:-ml-12 md:p-6">
+              <p className="font-display text-[1.15rem] leading-snug text-[#F4F7FA]"><L t={visionI18n} /></p>
               <p className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                <span className="ui-label text-[0.625rem] text-steel-300">CANON EOS 6D · EF 24-105MM F/4 · HANOI</span>
-                <span className="signature -rotate-3 text-3xl text-steel-300">@_wandergraph_</span>
+                <span className="ui-label text-[0.625rem] text-[#F4F7FA]/80">CANON EOS 6D · EF 24-105MM F/4 · HANOI</span>
+                <span className="signature -rotate-3 text-3xl text-[#F4F7FA]/90">@_wandergraph_</span>
               </p>
             </aside>
           </div>
         </div>
 
-        <div className="mt-20 grid gap-10 md:grid-cols-12">
+        <div className="mt-28 grid gap-10 md:mt-36 md:grid-cols-12">
           <h3 className="display text-[clamp(2.25rem,4vw,3.75rem)] md:col-span-4">
             <T k="home.philosophy" />
           </h3>

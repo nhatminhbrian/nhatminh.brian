@@ -77,7 +77,7 @@ const LABELS = {
   en: { contact: 'Contact', profile: 'Profile', edu: 'Education', exp: 'Professional experience', act: 'Activities & achievements', cert: 'Certificates', interests: 'Interests', phone: 'Phone', email: 'Email', school: 'School Email', address: 'Address', links: 'Links' },
 };
 
-function ClassicSheet({ cv, contact, starred, photo, lang, withPhoto }: Props & { lang: 'vi' | 'en'; withPhoto?: boolean }) {
+function ClassicSheet({ cv, contact, starred, lang, withPhoto }: Props & { lang: 'vi' | 'en'; withPhoto?: boolean }) {
   const L = LABELS[lang];
   const p = (v: Parameters<typeof pickLang>[0]) => pickLang(v, lang);
   const vi = lang === 'vi';
@@ -89,8 +89,8 @@ function ClassicSheet({ cv, contact, starred, photo, lang, withPhoto }: Props & 
           {vi && <p className="mt-3 text-[17px] uppercase tracking-[0.02em] text-[#222]">{titleFor(cv, lang)}</p>}
         </div>
         {vi && withPhoto && (
-          <div className="relative h-[46mm] w-[38mm] shrink-0 overflow-hidden bg-[#ddd]">
-            <Image src={cv.photoUrl ?? photo.src} alt="" fill sizes="160px" className="object-cover" placeholder={photo.blur && !cv.photoUrl ? 'blur' : 'empty'} blurDataURL={photo.blur || undefined} />
+          <div className="resume-idphoto relative aspect-[3/4] h-[152px] w-[114px] shrink-0 overflow-hidden border border-[#111]/25 bg-white">
+            <Image src={cv.photoUrl ?? '/images/anh-the.jpg'} alt="Ảnh thẻ" fill sizes="114px" className="object-cover object-top" />
           </div>
         )}
         {!vi && <p className="max-w-[70mm] text-right text-[20px] font-light leading-tight">{titleFor(cv, lang)}</p>}
@@ -188,7 +188,7 @@ function Bullets({ items }: { items: string[] }) {
 
 /* ───────────── KO: standard 이력서 (photo cell, ruled tables, reverse chronological) ───────────── */
 
-function KoreanSheet({ cv, contact, starred, photo }: Props) {
+function KoreanSheet({ cv, contact, starred }: Props) {
   const p = (v: Parameters<typeof pickLang>[0]) => pickLang(v, 'ko');
   const today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
   const th = 'border border-[#111]/60 bg-[#eef1f4] px-2 py-1.5 text-[11px] font-semibold';
@@ -201,8 +201,8 @@ function KoreanSheet({ cv, contact, starred, photo }: Props) {
         <tbody>
           <tr>
             <td rowSpan={5} className="w-[34mm] border border-[#111]/60 p-1.5 align-middle">
-              <div className="relative mx-auto h-[40mm] w-[30mm] overflow-hidden bg-[#ddd]">
-                <Image src={cv.photoUrl ?? photo.src} alt="" fill sizes="120px" className="object-cover" />
+              <div className="resume-idphoto relative mx-auto aspect-[3/4] h-[40mm] w-[30mm] overflow-hidden border border-[#111]/25 bg-white">
+                <Image src={cv.photoUrl ?? '/images/anh-the.jpg'} alt="사진" fill sizes="120px" className="object-cover object-top" />
               </div>
             </td>
             <th className={th} rowSpan={2}>성명</th>

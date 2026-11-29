@@ -76,6 +76,13 @@ export function SiteHeader() {
         </nav>
 
         <span className="telemetry hidden text-steel-400 2xl:inline">SYS // ARCHIVE-26</span>
+        <Link
+          href="/cv"
+          aria-label="CV"
+          className="hidden min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3.5 text-[12px] font-medium tracking-[0.04em] text-ice-100 transition-colors hover:border-[#38BDF8]/60 hover:text-white md:inline-flex"
+        >
+          CV <span aria-hidden className="text-[#38BDF8]">↓</span>
+        </Link>
         <PaletteTrigger className="hidden md:inline-flex" />
         <LanguageSwitcher className="ml-auto md:ml-0" />
 

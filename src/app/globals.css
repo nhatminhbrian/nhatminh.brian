@@ -756,3 +756,4 @@ html[data-route-focus] #main { padding-top: 0 !important; }
 .cp-key { flex: 1; border-radius: 4px; background: linear-gradient(#f9f6ee, #d8d0bf); box-shadow: 0 4px 0 #a89f8b; will-change: transform; }
 .cp-play { background: linear-gradient(var(--rim, #38bdf8), color-mix(in srgb, var(--rim, #38bdf8) 70%, #000)); }
 .cp-iris { position: fixed; left: var(--x); top: var(--y); width: 260vmax; height: 200vmax; border-radius: 46% / 52%; transform: translate(-50%, -50%) scale(0.04); background: #060a10; box-shadow: 0 0 0 2px color-mix(in srgb, var(--rim) 80%, #fff), 0 0 120px 30px color-mix(in srgb, var(--rim) 55%, transparent); will-change: transform; }
+.resume-idphoto { print-color-adjust: exact; -webkit-print-color-adjust: exact; }

@@ -65,7 +65,7 @@ export async function SiteFooter() {
         <span>© Brian · {profile.name} - <L t={city} /></span>
         <HanoiClock />
         <span>{profile.gear}</span>
-        <Link href="/portfolios" className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0"><T k="footer.download" /></Link>
+        <span className="flex gap-5"><Link href="/cv" className="inline-flex min-h-11 items-center text-ice-100 hover:text-white md:min-h-0">CV ↓</Link><Link href="/portfolios" className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0"><T k="footer.download" /></Link></span>
       </div>
     </footer>
   );

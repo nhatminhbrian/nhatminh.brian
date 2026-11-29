@@ -170,7 +170,7 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
             ◎ {pickLang({ vi: 'Kính lúp', en: 'Loupe', ko: '루페' }, locale)} {loupe ? 'ON' : 'OFF'}
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-6 md:gap-4">
+        <div className="grid grid-flow-row-dense grid-cols-2 gap-3 md:grid-cols-6 md:gap-4">
           {photos.map((p, i) => {
             const wide = p.width / p.height > 1.25;
             const span = wide ? (i % 5 === 0 ? 'col-span-2 md:col-span-4' : 'col-span-2 md:col-span-3') : (i % 3 === 0 ? 'md:col-span-2 md:row-span-2' : 'md:col-span-2');
