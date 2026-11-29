@@ -1,6 +1,10 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+
+const Tone = createContext<[string, string]>(['#3B5B8C', '#2A3550']);
+/** The room's [primary, secondary] ambient colours. */
+export const useAlbumTone = () => useContext(Tone);
 
 /** Curated room colours for series whose covers do not carry their mood on their own. */
 const CURATED: Record<string, [string, string]> = {
@@ -74,7 +78,8 @@ export function AlbumRoom({ slug, cover, accent, children }: { slug: string; cov
   }, [cover, hasPreset]);
 
   return (
-    <div className="album-room relative isolate" style={{ ['--album-a' as string]: pal[0], ['--album-b' as string]: pal[1] }}>
+    <Tone.Provider value={pal}>
+    <div className="album-room relative isolate" style={{ ['--album-a' as string]: pal[0], ['--album-b' as string]: pal[1], ['--ambient-primary' as string]: pal[0], ['--ambient-secondary' as string]: pal[1] }}>
       <div aria-hidden className="album-washes">
         <span className="wash wash-a" />
         <span className="wash wash-b" />
@@ -82,5 +87,6 @@ export function AlbumRoom({ slug, cover, accent, children }: { slug: string; cov
       </div>
       {children}
     </div>
+    </Tone.Provider>
   );
 }

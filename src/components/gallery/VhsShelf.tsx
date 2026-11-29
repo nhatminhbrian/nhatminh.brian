@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ACTIVE_KEY, RETURN_KEY, foldBack, openCassette } from './cassette';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import type { ResolvedMedia } from '@/data/types';
@@ -54,8 +55,8 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
 
   const stageRef = useRef<HTMLDivElement>(null);
   const tapeRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const st = useRef({ s: start, T: start, drag: false, lastX: 0, moved: 0, hover: -1, tx: 0, ty: 0, mx: 0, my: 0, onCover: false });
+  const st = useRef({ s: start, T: start, drag: false, lastX: 0, moved: 0, hover: -1, tx: 0, ty: 0, mx: 0, my: 0, onCover: false, unit: 120, wheeling: false });
+  const tapRef = useRef<(j: number) => void>(() => {});
   const [centerJ, setCenterJ] = useState(start);
   const active = ((centerJ % Math.max(1, N)) + N) % Math.max(1, N);
   const router = useRouter();
@@ -79,6 +80,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
       const XS = new Float32Array(n);
       for (let i = 1; i < n; i++) { const u = (i - 0.5) * step; XS[i] = XS[i - 1] + step / (1 + Math.pow(u / U, 1.6)); }
       geo = { H, ws, d, gap, U, XS, step, max };
+      st.current.unit = (ws + gap) * 1.6; // px of drag per tape, cached so pointermove never reads layout
       stageRef.current?.style.setProperty('--H', `${H}px`);
       stageRef.current?.style.setProperty('--ws', `${ws}px`);
       stageRef.current?.style.setProperty('--d', `${d}px`);
@@ -90,6 +92,8 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
     measure();
 
     let shown = -1;
+    const hidden = new Uint8Array(tapes.length);
+    const shade = new Float32Array(tapes.length).fill(-1);
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const S = st.current;
@@ -105,18 +109,24 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
         const el = tapeRefs.current[j];
         if (!el) continue;
         const r = j - S.s;
-        if (Math.abs(r) > 14) { el.style.visibility = 'hidden'; continue; }
-        el.style.visibility = '';
         const u = r * (ws + gap) + (d - ws + 1.4 * gap) * B(r);
+        // off-frustum: hide once, then skip every style write until it comes back
+        if (Math.abs(u) > U * 1.85 || Math.abs(r) > 14) {
+          if (!hidden[j]) { el.style.visibility = 'hidden'; hidden[j] = 1; }
+          continue;
+        }
+        if (hidden[j]) { el.style.visibility = ''; hidden[j] = 0; }
         const scl = 1 / (1 + Math.pow(Math.abs(u) / U, 1.6));
         const x = xs(u);
         const turn = Math.max(0, 1 - Math.abs(r)); // 1 at centre: cover faces the viewer
         const ease = turn * turn * (3 - 2 * turn);
         const fan = -Math.sign(u) * 34 * (1 - scl) * (1 - ease);
-        const y = H * 0.07 * (1 - scl) - (S.hover === j && turn < 0.5 ? H * 0.03 : 0);
+        const settled = !S.drag && !S.wheeling && Math.abs(S.T - S.s) < 0.12; // no hover lift while scrubbing: no flicker
+        const y = H * 0.07 * (1 - scl) - (settled && S.hover === j && turn < 0.5 ? H * 0.03 : 0);
         const tilt = ease > 0.9 ? ` rotateX(${(-S.ty * 6).toFixed(2)}deg) rotateY(${(S.tx * 8).toFixed(2)}deg)` : '';
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scl.toFixed(4)})${tilt} rotateY(${(fan - 90 * ease).toFixed(2)}deg)`;
-        el.style.setProperty('--shade', (0.82 * (1 - scl)).toFixed(3));
+        const sh = Math.round(82 * (1 - scl)) / 100;
+        if (sh !== shade[j]) { shade[j] = sh; el.style.setProperty('--shade', String(sh)); }
         el.style.zIndex = String(1000 - Math.round(Math.abs(r) * 10));
       }
       const cj = Math.round(S.s);
@@ -130,31 +140,20 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
     return () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('resize', measure); };
   }, [N, tapes]);
 
-  // magnetic ring cursor (fine pointers): its own light rAF so the shelf loop stays lean
+  // pointer parallax (fine pointers only); the native cursor is kept, no custom ring
   useEffect(() => {
     if (!matchMedia('(pointer: fine)').matches) return;
-    const el = cursorRef.current, stage = stageRef.current;
-    if (!el || !stage) return;
-    let raf = 0, x = 0, y = 0, tx = 0, ty = 0, inside = false;
+    const stage = stageRef.current;
+    if (!stage) return;
     const move = (e: PointerEvent) => {
-      tx = e.clientX; ty = e.clientY;
       const r = stage.getBoundingClientRect();
-      inside = tx >= r.left && tx <= r.right && ty >= r.top && ty <= r.bottom;
-      st.current.mx = inside ? ((tx - r.left) / r.width - 0.5) * 2 : 0;
-      st.current.my = inside ? ((ty - r.top) / r.height - 0.5) * 2 : 0;
-      const cover = (e.target as HTMLElement).closest?.('[data-center="1"]');
-      st.current.onCover = !!cover;
-    };
-    const loop = () => {
-      x += (tx - x) * 0.22; y += (ty - y) * 0.22;
-      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      el.dataset.on = inside ? '1' : '0';
-      el.dataset.cover = st.current.onCover ? '1' : '0';
-      raf = requestAnimationFrame(loop);
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      st.current.mx = inside ? ((e.clientX - r.left) / r.width - 0.5) * 2 : 0;
+      st.current.my = inside ? ((e.clientY - r.top) / r.height - 0.5) * 2 : 0;
+      st.current.onCover = !!(e.target as HTMLElement).closest?.('[data-center="1"]');
     };
     window.addEventListener('pointermove', move, { passive: true });
-    raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); };
+    return () => window.removeEventListener('pointermove', move);
   }, []);
 
   // input: drag / touch, wheel with snap, keys
@@ -163,38 +162,95 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
     if (!stage || !N) return;
     const S = st.current;
     let wheelT = 0;
-    const down = (e: PointerEvent) => { S.drag = true; S.lastX = e.clientX; S.moved = 0; stage.setPointerCapture?.(e.pointerId); };
+    const samples: { t: number; x: number }[] = [];
+    const down = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      S.drag = true; S.lastX = e.clientX; S.moved = 0;
+      samples.length = 0; samples.push({ t: e.timeStamp, x: e.clientX });
+      stage.setPointerCapture?.(e.pointerId);
+    };
     const move = (e: PointerEvent) => {
       if (!S.drag) return;
       const dx = e.clientX - S.lastX; S.lastX = e.clientX; S.moved += Math.abs(dx);
-      const H = parseFloat(getComputedStyle(stage).getPropertyValue('--H')) || 400;
-      S.T -= dx / ((H * 142) / 840 + H * 0.035) / 1.6;
+      S.T -= dx / S.unit;
+      samples.push({ t: e.timeStamp, x: e.clientX });
+      while (samples.length > 2 && e.timeStamp - samples[0].t > 60) samples.shift();
     };
-    const up = () => { if (!S.drag) return; S.drag = false; S.T = Math.round(S.T); };
+    const up = (e: PointerEvent) => {
+      if (!S.drag) return;
+      S.drag = false;
+      stage.releasePointerCapture?.(e.pointerId);
+      // flick: velocity over the last 60ms (tapes per second) projects the target before the snap
+      const a = samples[0], b = samples[samples.length - 1];
+      const dt = a && b ? (b.t - a.t) / 1000 : 0;
+      const vx = dt > 0.008 ? -(b.x - a.x) / S.unit / dt : 0;
+      if (S.moved > 6 && Math.abs(vx) > 1.2) S.T += Math.max(-4.5, Math.min(4.5, vx * 0.22));
+      S.T = Math.round(S.T);
+      // a tap (< 6px travel): pointer capture retargets the click to the stage, so resolve the tape here
+      if (S.moved <= 6) {
+        // 3D faces are not reliably hit-tested by the browser, so test their projected rects; nearest to centre wins
+        let best = -1, bd = Infinity;
+        tapeRefs.current.forEach((el, j) => {
+          if (!el || el.style.visibility === 'hidden') return;
+          const face = el.querySelector<HTMLElement>(Math.round(S.s) === j ? '.cv' : '.sp');
+          const r = face?.getBoundingClientRect();
+          if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+          const dist = Math.abs(j - S.s);
+          if (dist < bd) { bd = dist; best = j; }
+        });
+        if (best >= 0) tapRef.current(best);
+      }
+    };
     const wheel = (e: WheelEvent) => {
-      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(d) < 2) return;
+      const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+      const dx = e.deltaX * k, dy = e.deltaY * k;
+      // vertical intent scrolls the page; only a clearly horizontal swipe (or shift+wheel) scrubs the shelf
+      const horiz = Math.abs(dx) > Math.abs(dy) * 1.15 ? dx : e.shiftKey ? dy : 0;
+      if (!horiz) return;
       e.preventDefault();
-      S.T += d / 220;
+      S.wheeling = true;
+      S.T += Math.sign(horiz) * Math.min(Math.abs(horiz), 120) / 160;
       window.clearTimeout(wheelT);
-      wheelT = window.setTimeout(() => { S.T = Math.round(S.T); }, 140);
+      // snap only once trackpad momentum has died down, so the spring never fights the glide
+      wheelT = window.setTimeout(() => { S.wheeling = false; S.T = Math.round(S.T); }, 120);
     };
     stage.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
     stage.addEventListener('wheel', wheel, { passive: false });
     return () => {
       stage.removeEventListener('pointerdown', down);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
       stage.removeEventListener('wheel', wheel);
     };
   }, [N]);
 
   const openActive = useCallback(() => {
     const j = Math.round(st.current.s);
-    router.push(hrefOf(folders[((j % N) + N) % N]));
+    const folder = folders[((j % N) + N) % N];
+    const cover = tapeRefs.current[j]?.querySelector('.cv-art') as HTMLElement | null;
+    openCassette(cover, folder.cover.src, hrefOf(folder), () => router.push(hrefOf(folder)));
   }, [N, folders, router]);
+
+  // remember the tape under the playhead, so coming back from an album lands on the same cassette
+  useEffect(() => {
+    try { if (N) sessionStorage.setItem(ACTIVE_KEY, folders[active]?.id ?? ''); } catch {}
+  }, [active, folders, N]);
+
+  // returning from an album: restore position, then fold the sheet back into the cover
+  useEffect(() => {
+    if (!N) return;
+    let back = false, id = '';
+    try { back = sessionStorage.getItem(RETURN_KEY) === '1'; id = sessionStorage.getItem(ACTIVE_KEY) ?? ''; sessionStorage.removeItem(RETURN_KEY); } catch {}
+    const i = folders.findIndex((x) => x.id === id);
+    if (i >= 0) { st.current.T = N + i; st.current.s = N + i; }
+    if (!back) return;
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => foldBack(tapeRefs.current[N + Math.max(0, i)]?.querySelector('.cv-art') as HTMLElement | null)));
+    return () => cancelAnimationFrame(raf);
+  }, [N, folders]);
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
@@ -203,10 +259,10 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
   };
 
   const onTapeClick = (j: number) => {
-    if (st.current.moved > 6) return; // was a drag
-    if (centerJ === j) openActive();
+    if (Math.round(st.current.s) === j) openActive();
     else centerOn(j);
   };
+  useEffect(() => { tapRef.current = onTapeClick; });
 
   const jumpToRuler = (e: React.MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -250,7 +306,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
                 aria-selected={center}
                 aria-label={`${pick(t.title, locale)} - ${t.year}`}
                 data-center={center ? '1' : '0'}
-                onClick={() => onTapeClick(j)}
+                data-j={j}
                 onPointerEnter={() => { st.current.hover = j; }}
                 onPointerLeave={() => { if (st.current.hover === j) st.current.hover = -1; }}
                 className="tape absolute left-[calc(var(--ws)/-2)] top-0 h-[var(--H)] w-[var(--ws)] [transform-style:preserve-3d] will-change-transform"
@@ -276,7 +332,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
         <button type="button" onClick={() => go(-1)} aria-label={ui.prev} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/10 text-ice-100 transition-colors hover:border-[#38BDF8]/60">←</button>
         <div className="min-w-0 flex-1 overflow-hidden text-center" aria-live="polite">
           <div key={f.id} className="vhs-cap">
-            <Link href={hrefOf(f)} className="display block truncate text-[clamp(1.4rem,3vw,2.2rem)] text-ice-100 underline-offset-[0.18em] hover:underline">{pick(f.title, locale)}</Link>
+            <Link href={hrefOf(f)} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); openActive(); }} className="display block truncate text-[clamp(1.4rem,3vw,2.2rem)] text-ice-100 underline-offset-[0.18em] hover:underline">{pick(f.title, locale)}</Link>
             <p className="mt-1 truncate text-sm text-steel-300">{pick(f.partner, locale)}</p>
             <span aria-hidden className="mx-auto mt-3 block h-px w-[18px] bg-[#38BDF8]" />
             <p className="mt-3 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-steel-400">{f.year} - {f.count} {ui.frames}</p>
@@ -298,7 +354,6 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
         </div>
       </div>
 
-      <div ref={cursorRef} aria-hidden className="vhs-cursor"><span>{ui.open}</span></div>
 
     </section>
   );

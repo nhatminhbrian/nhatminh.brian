@@ -614,8 +614,10 @@ html[lang='ko'] .vhs-kanji-l { transform: translateY(-58%); }
 .vhs-cursor[data-cover='1']::before { transform: scale(2.4); background: var(--cobalt); border-color: var(--cobalt); }
 .vhs-cursor[data-cover='1'] span { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 @media (pointer: fine) {
-  .vhs-cursor[data-on='1'] { display: block; }
-  .vhs-stage, .vhs-stage * { cursor: none !important; }
+  .vhs-stage { cursor: grab; }
+  .vhs-stage:active { cursor: grabbing; }
+  .vhs-stage .tape, .vhs-stage .tape * { cursor: pointer; }
+  .vhs-stage:active .tape, .vhs-stage:active .tape * { cursor: grabbing; }
 }
 .ink-blot { transform-box: fill-box; transform-origin: center; transition: transform 900ms cubic-bezier(0.76, 0, 0.18, 1); }
 @media (prefers-reduced-motion: reduce) { .vhs-cap { animation: none; } .vhs-dot, .ink-blot { transition: none; } }
@@ -625,7 +627,7 @@ html[lang='ko'] .vhs-kanji-l { transform: translateY(-58%); }
 
 /* ── /gallery/[slug]: colour-adaptive room + liquid glass ── */
 .album-washes { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #060a10; overflow: hidden; }
-.album-washes .wash { position: absolute; width: 62vmax; height: 62vmax; border-radius: 50%; filter: blur(90px); opacity: 0.38; will-change: transform; animation: wash-breathe 18s ease-in-out infinite alternate; transition: background 1.2s ease; }
+.album-washes .wash { position: absolute; width: 62vmax; height: 62vmax; border-radius: 50%; filter: blur(110px); opacity: 0.40; will-change: transform; animation: wash-breathe 18s ease-in-out infinite alternate; transition: background 1.2s ease; }
 .wash-a { left: -14vmax; top: -18vmax; background: var(--album-a); }
 .wash-b { right: -18vmax; top: 18vh; background: var(--album-b); animation-delay: -6s !important; }
 .wash-c { left: 22vw; bottom: -34vmax; background: color-mix(in srgb, var(--album-a) 55%, var(--album-b)); opacity: 0.22 !important; animation-delay: -12s !important; }
@@ -681,3 +683,32 @@ html[data-route-focus] #main { padding-top: 0 !important; }
 .resume-en { font-family: var(--font-sans); }
 .resume-vi { font-family: var(--font-sans); }
 .resume-ko { font-family: 'IBM Plex Sans KR', var(--font-sans); }
+
+/* shelf: spine hover clarity without repaints of the 3D faces */
+@media (pointer: fine) {
+  .tape .sp { transition: border-color 160ms ease; }
+  .tape:hover .sp { border-left-color: rgb(56 189 248 / 0.55); }
+  .tape:hover .sp-title { color: #fff; }
+}
+
+/* cassette-opening overlay (see components/gallery/cassette.ts) */
+.cassette-sheet {
+  position: fixed; inset: 0; z-index: 90; pointer-events: none; will-change: clip-path, opacity;
+  background:
+    radial-gradient(70% 60% at 50% 40%, rgb(56 189 248 / 0.10), transparent 70%),
+    linear-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px) 0 0 / 100% 3px,
+    #060a10;
+}
+.cassette-housing { position: fixed; z-index: 91; pointer-events: none; border-radius: 3px; background: #05080c; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); overflow: visible; }
+.cassette-housing .reel {
+  position: absolute; top: 50%; width: 26%; aspect-ratio: 1; margin-top: -13%; border-radius: 50%;
+  border: 2px solid rgb(244 247 250 / 0.55); background: repeating-conic-gradient(from 0deg, rgb(244 247 250 / 0.35) 0 8deg, transparent 8deg 60deg); will-change: transform;
+}
+.cassette-housing .reel-l { left: 16%; }
+.cassette-housing .reel-r { right: 16%; }
+.cassette-housing .lid { position: absolute; inset: 0; background: #0b1016 center / cover no-repeat; transform-origin: left center; border-radius: 3px; backface-visibility: hidden; will-change: transform; }
+.album-room { animation: album-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes album-enter { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .album-room { animation: none; } }
+
+.vhs-kanji, .vhs-floor, .vhs-cap { pointer-events: none; }
