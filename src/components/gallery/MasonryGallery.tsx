@@ -22,7 +22,7 @@ function distribute(photos: ResolvedMedia[], cols: number) {
 
 // Asymmetric stagger per column (Swiss offset rhythm)
 const OFFSETS: Record<number, string[]> = {
-  2: ['pt-0', 'pt-20'],
+  2: ['pt-0', 'pt-10 md:pt-20'],
   3: ['pt-12', 'pt-0', 'pt-28'],
 };
 
@@ -86,8 +86,7 @@ export function MasonryGallery({ photos, label, gear }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-3 sm:hidden">{photos.map((p, i) => tile(p, i, '100vw'))}</div>
-      {layout(2, 'hidden sm:flex lg:hidden', '50vw')}
+      {layout(2, 'flex lg:hidden', '50vw')}
       {layout(3, 'hidden lg:flex', '(min-width: 1600px) 520px, 33vw')}
       <Lightbox photos={photos} index={index} onIndex={setIndex} onClose={() => setIndex(null)} label={label} gear={gear} />
     </>

@@ -292,7 +292,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
             <span key={i} aria-hidden className={`absolute bottom-0 w-px bg-white/20 ${i % 12 === 0 ? 'h-4 bg-white/45' : i % 6 === 0 ? 'h-2.5' : 'h-1.5'}`} style={{ left: `${(i / 48) * 100}%` }} />
           ))}
           {[2022, 2023, 2024, 2025, 2026].map((y, i) => (
-            <span key={y} className="absolute top-0 -translate-x-1/2 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[10px] text-steel-400" style={{ left: `${(i / 4) * 100}%` }}>{y}</span>
+            <span key={y} className={`absolute top-0 ${i === 0 ? '' : i === 4 ? '-translate-x-full' : '-translate-x-1/2'} font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[10px] text-steel-400`} style={{ left: `${(i / 4) * 100}%` }}>{y}</span>
           ))}
           <span aria-hidden className="vhs-dot" style={{ left: `${yearPos(f.date, f.year) * 100}%` }} />
         </div>

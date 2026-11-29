@@ -31,23 +31,23 @@ export async function SiteFooter() {
         <dl className="grid grid-cols-2 gap-x-6 gap-y-6 self-end text-sm md:col-span-5">
           <div>
             <dt className="eyebrow"><T k="footer.photo" /></dt>
-            <dd className="mt-2"><a className="hover:text-ice-100" href={c.instagram}>{handleOf(c.instagram, profile.handle)}</a></dd>
+            <dd className="md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={c.instagram}>{handleOf(c.instagram, profile.handle)}</a></dd>
           </div>
           <div>
             <dt className="eyebrow"><T k="footer.personal" /></dt>
-            <dd className="mt-2"><a className="hover:text-ice-100" href={c.instagramMain}>{handleOf(c.instagramMain, profile.handleMain)}</a></dd>
+            <dd className="md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={c.instagramMain}>{handleOf(c.instagramMain, profile.handleMain)}</a></dd>
           </div>
           <div>
             <dt className="eyebrow">Facebook</dt>
-            <dd className="mt-2"><a className="hover:text-ice-100" href={c.facebook} target="_blank" rel="noopener noreferrer">{fbHandle}</a></dd>
+            <dd className="md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={c.facebook} target="_blank" rel="noopener noreferrer">{fbHandle}</a></dd>
           </div>
           <div>
             <dt className="eyebrow"><T k="footer.phone" /></dt>
-            <dd className="mt-2"><a className="hover:text-ice-100" href={tel}>{c.phone}</a></dd>
+            <dd className="md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={tel}>{c.phone}</a></dd>
           </div>
           <div>
             <dt className="eyebrow"><T k="footer.school" /></dt>
-            <dd className="mt-2 break-all"><a className="hover:text-ice-100" href={`mailto:${c.emailSchool}`}>{c.emailSchool}</a></dd>
+            <dd className="break-all md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={`mailto:${c.emailSchool}`}>{c.emailSchool}</a></dd>
           </div>
         </dl>
       </div>
@@ -55,7 +55,7 @@ export async function SiteFooter() {
         <span>© Brian · {profile.name} - <L t={city} /></span>
         <HanoiClock />
         <span>{profile.gear}</span>
-        <Link href="/portfolios" className="hover:text-ice-100"><T k="footer.download" /></Link>
+        <Link href="/portfolios" className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0"><T k="footer.download" /></Link>
       </div>
     </footer>
   );

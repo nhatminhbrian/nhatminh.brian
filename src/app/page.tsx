@@ -52,9 +52,9 @@ export default async function HomePage() {
               <div className="absolute inset-0 bg-gradient-to-t from-night-950/70 via-transparent to-transparent" />
               <span className="telemetry absolute left-4 top-4 flex items-center gap-2 text-ice-100/85"><span className="h-1.5 w-1.5 rounded-full bg-[var(--apple-green)] motion-safe:animate-pulse" />REC</span>
               <span className="telemetry absolute right-4 top-4 text-ice-100/70">SYS // ARCHIVE-26</span>
-              <span className="telemetry absolute bottom-4 left-4 text-ice-100/70">CANON EOS 6D</span>
+              <span className="telemetry absolute bottom-4 left-4 hidden text-ice-100/70 md:inline">CANON EOS 6D</span>
             </HeroParallax>
-            <span className="vf-ticks" aria-hidden />
+            <span className="vf-ticks hidden md:block" aria-hidden />
             <p className="mt-3 hidden justify-between ui-label text-[0.625rem] text-steel-400 md:flex">
               <span>Fig. 01 - Self, under open sky</span>
               <span>{profile.gear}</span>

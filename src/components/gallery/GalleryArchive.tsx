@@ -44,7 +44,7 @@ export function GalleryArchive({ folders, groups, shelf }: { folders: ArchiveFol
   return (
     <div>
       {/* ── sticky two-axis bar ── */}
-      <div className="sticky top-14 z-30 -mx-[var(--gutter)] bg-night-950/35 px-[var(--gutter)] py-4 shadow-[inset_0_-1px_0_rgb(226_237_245/0.12)] backdrop-blur-xl backdrop-saturate-150">
+      <div className="relative z-30 -mx-[var(--gutter)] md:sticky md:top-14 bg-night-950/35 px-[var(--gutter)] py-4 shadow-[inset_0_-1px_0_rgb(226_237_245/0.12)] backdrop-blur-xl backdrop-saturate-150">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-3">
             <div role="tablist" aria-label={t('gallery.year')} className="edge-fade -mx-1 flex gap-1 overflow-x-auto px-1 pb-2 pr-8 [scrollbar-width:none]">
@@ -87,7 +87,7 @@ export function GalleryArchive({ folders, groups, shelf }: { folders: ArchiveFol
                 role="radio"
                 aria-checked={view === v}
                 onClick={() => setView(v)}
-                className={`relative min-h-9 rounded-full px-3 ui-label text-[0.625rem] transition-colors md:px-4 ${view === v ? 'text-night-950' : 'text-ice-300 hover:text-ice-100'}`}
+                className={`relative min-h-11 rounded-full px-3 ui-label md:min-h-9 text-[0.625rem] transition-colors md:px-4 ${view === v ? 'text-night-950' : 'text-ice-300 hover:text-ice-100'}`}
               >
                 {view === v && <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-ice-100" transition={{ duration: 0.35 }} />}
                 <span className="relative">{v === 'deck' ? '3D Deck' : 'Index'}</span>

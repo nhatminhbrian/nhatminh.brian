@@ -96,7 +96,7 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
       </div>
 
       <section className="frame mt-12 md:mt-20" aria-label={`${f.title} photographs`}>
-        <div className="lg rounded-3xl p-3 md:p-5">
+        <div className="album-grid rounded-3xl md:p-5">
         <MasonryGallery photos={f.images} label={f.title} gear={f.gear ?? DEFAULT_GEAR} />
         </div>
       </section>
