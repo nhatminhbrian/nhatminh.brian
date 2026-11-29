@@ -6,6 +6,13 @@ export type Loc = { vi: string; en: string; ko: string };
 
 export const city: Loc = { vi: 'Hà Nội, Việt Nam', en: 'Hanoi, Vietnam', ko: '베트남 하노이' };
 
+export const positioningI18n: Loc = { vi: 'Tư duy phân tích x Kể chuyện bằng hình ảnh', en: 'Analytical Mind x Visual Storytelling', ko: '분석적 사고 x 시각적 스토리텔링' };
+export const statusI18n: Loc = {
+  vi: 'Hà Nội, VN - Kinh tế Quốc tế & Truyền thông @ HVNG - Sẵn sàng hợp tác 2026',
+  en: 'Hanoi, VN - International Economics & Media @ DAV - Open to 2026 Collaborations',
+  ko: '베트남 하노이 - 외교아카데미 국제경제 & 미디어 - 2026 협업 가능',
+};
+
 export const lensesI18n = [
   {
     index: '(A)',
@@ -103,9 +110,9 @@ export const milestonesI18n: { year: string; text: Loc }[] = [
   {
     year: '2024',
     text: {
-      vi: 'IELTS 8.5. luminescent. - album ảnh đôi cho sinh nhật tuổi 17.',
-      en: 'IELTS 8.5. luminescent. - the double album, for my 17th birthday.',
-      ko: 'IELTS 8.5. 17번째 생일을 위한 더블 앨범 〈luminescent.〉',
+      vi: 'IELTS 7.0 (C1). luminescent. - album ảnh đôi cho sinh nhật tuổi 17.',
+      en: 'IELTS 7.0 (C1). luminescent. - the double album, for my 17th birthday.',
+      ko: 'IELTS 7.0 (C1). 17번째 생일을 위한 더블 앨범 〈luminescent.〉',
     },
   },
   {
@@ -138,6 +145,7 @@ export const termsI18n: Record<string, Omit<Loc, 'vi'>> = {
   'Học thuật': { en: 'Academic', ko: '학술' },
   'Cộng đồng': { en: 'Community', ko: '공익·봉사' },
   'Chứng chỉ': { en: 'Certifications', ko: '자격·어학' },
+  'Kinh tế': { en: 'Economics', ko: '경제' },
   'HVNG & Các Khoa': { en: 'DAV & Faculties', ko: '외교아카데미·학부' },
   'Triển lãm & Nghệ thuật': { en: 'Exhibitions & Art', ko: '전시·예술' },
   'Cấp 3 & Cộng đồng': { en: 'High School & Community', ko: '고등학교·커뮤니티' },

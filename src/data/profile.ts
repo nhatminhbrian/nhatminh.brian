@@ -8,6 +8,8 @@ export const profile = {
   handleMain: '@ntjst_brian',
   instagram: 'https://www.instagram.com/_wandergraph_/',
   instagramMain: 'https://www.instagram.com/ntjst_brian/',
+  facebook: 'https://www.facebook.com/nhatminh.brian/',
+  facebookHandle: 'nhatminh.brian',
   email: 'nhatminh.brian@gmail.com',
   emailSchool: 'nguyennhatminh-ktqt52c1@dav.edu.vn',
   phone: '+84 981 222 575',
@@ -76,7 +78,7 @@ export const artisticVision =
   'Photography and videography are more than capturing moments - they are a storytelling language where emotions, memories and identities intertwine in every frame. In my work, I emphasize contrasts and oppositions to reveal the multidimensional nature of both myself and the world around me.';
 
 export const credentials = [
-  { label: 'IELTS', value: '8.5', year: '2024' },
+  { label: 'IELTS', value: '7.0', year: '2024 · C1' },
   { label: 'TOPIK II', value: 'Level 4', year: '2023' },
   { label: 'GPA · THPT Chuyên Ngoại ngữ', value: '9.4/10', year: '2025' },
   { label: 'Clubs & projects led or joined', value: '48', year: '2022–2025' },

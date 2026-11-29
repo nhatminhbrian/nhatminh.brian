@@ -484,15 +484,12 @@ html[lang='ko'] .display { font-stretch: 100%; }
 .print:hover img, a:hover .print img, .group:hover .print img { transform: scale(1.02); }
 
 /* Global backdrop is always Nocturnal Steel; editions paint inside their own wrapper */
-html, body { background-color: #070d14; }
+html { background-color: #070d14; }
+body { background-color: transparent; }
 
-/* Mobile intro splash: hidden before paint when it should not play */
-html[data-intro-skip] .mobile-intro { display: none !important; }
-@media (min-width: 768px), (prefers-reduced-motion: reduce) { .mobile-intro { display: none !important; } }
-/* While the splash plays, let it escape .page-canvas so it covers the fixed navbar */
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  html:not([data-intro-skip]) .page-canvas { z-index: auto; }
-}
+/* Intro splash: hidden before paint when it should not play */
+html[data-intro-skip] .intro-splash { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .intro-splash { display: none !important; } }
 
 /* Mobile ergonomics: no double-tap zoom delay, intentional tap highlight, hidden carousel scrollbars */
 a, button, [role='button'], summary, label { touch-action: manipulation; }
@@ -500,3 +497,37 @@ html { -webkit-tap-highlight-color: rgb(184 206 224 / 0.12); }
 @media (pointer: fine) { html { overscroll-behavior: none; } }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Liquid-glass backdrop: CSS fallback (shown until / unless WebGL paints) and the cursor aura */
+.ambient-liquid-fallback {
+  position: absolute; inset: -20%;
+  background:
+    radial-gradient(40% 30% at 30% 35%, rgb(30 136 229 / 0.14), transparent 70%),
+    radial-gradient(35% 25% at 70% 65%, rgb(56 189 248 / 0.10), transparent 70%),
+    linear-gradient(160deg, #04070d, #070d14 55%, #04070d);
+  animation: liquid-drift 28s ease-in-out infinite alternate;
+}
+.ambient-liquid[data-webgl='on'] .ambient-liquid-fallback { display: none; }
+@keyframes liquid-drift { to { transform: translate3d(4%, -3%, 0) rotate(4deg) scale(1.06); } }
+.ambient-aura {
+  position: absolute; left: 0; top: 0; width: 1040px; height: 1040px; opacity: 0;
+  background: radial-gradient(520px circle at 50% 50%, rgba(56, 189, 248, 0.16), rgba(30, 136, 229, 0.06) 40%, transparent 72%);
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) { .ambient-liquid-fallback { animation: none; } }
+html[data-route-edition] .ambient-liquid { visibility: hidden; }
+
+/* ── /cv: A4 print layout ── */
+@page { size: A4; margin: 12mm 0; }
+@media print {
+  html, body { background: #ffffff !important; color: #111111 !important; }
+  header.fixed, footer, .intro-splash, .ambient-liquid, .grain, .folio-pill, .cv-toolbar, [aria-live], #main ~ *, .mobile-intro { display: none !important; }
+  .page-canvas { transform: none !important; border-radius: 0 !important; background: #fff !important; }
+  #main { padding-top: 0 !important; }
+  .cv-screen { padding: 0 !important; max-width: none !important; }
+  .cv-sheet { box-shadow: none !important; max-width: none !important; padding: 0 14mm !important; }
+  .cv-section h2 { break-after: avoid; }
+  .cv-item, .cv-section { break-inside: avoid; }
+  .cv-cols { grid-template-columns: 1fr 1fr !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+}

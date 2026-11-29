@@ -23,6 +23,7 @@ export type ResolvedMedia = MediaRef & {
 export type AcademicYear = '2026–2027' | '2025–2026' | '2022–2025';
 export type Semester = 'Kì 1' | 'Kì 2' | 'Hè';
 export type AchievementCategory =
+  | 'Kinh tế'
   | 'Học thuật'
   | 'Cộng đồng'
   | 'Truyền thông'
@@ -47,6 +48,11 @@ export type Achievement = {
   details: string[];
   cover?: MediaRef;
   link?: { href: string; label: string };
+  highlight?: boolean;
+  ownership?: string;
+  metric?: string;
+  /** calendar year from the sort date */
+  calYear?: string;
   /** true when a date/semester was inferred and should be confirmed by Minh */
   needsReview?: boolean;
 };
@@ -130,6 +136,9 @@ export type PhotoFolder = {
   quote?: string;
   role?: string;
   featured?: boolean;
+  curatorContext?: string;
+  curatorIntent?: string;
+  curatorRole?: string;
   coverImage: MediaRef;
   images: MediaRef[];
   /** true when the date was estimated and should be confirmed */

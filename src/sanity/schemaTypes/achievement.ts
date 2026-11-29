@@ -34,6 +34,9 @@ export const achievement = defineType({
       options: { list: categoryOptions },
       validation: (r) => r.required(),
     }),
+    defineField({ name: 'highlight', title: 'Nổi bật (Highlights)', type: 'boolean', initialValue: false }),
+    defineField({ name: 'ownership', title: 'Phần mình trực tiếp dẫn dắt (Ownership)', type: 'text', rows: 2 }),
+    defineField({ name: 'metric', title: 'Quy mô / số liệu (Scale / Metric)', type: 'string', description: 'VD: 300+ đại biểu, 12 quốc gia' }),
     defineField({ name: 'summary', title: 'Tóm tắt', type: 'text', rows: 3, validation: (r) => r.required() }),
     defineField({
       name: 'details',
@@ -101,6 +104,8 @@ export const achievement = defineType({
       { name: 'period', title: 'Thời gian', type: 'string' },
       { name: 'summary', title: 'Tóm tắt', type: 'text' },
       { name: 'details', title: 'Chi tiết', type: 'array' },
+      { name: 'ownership', title: 'Ownership', type: 'text' },
+      { name: 'metric', title: 'Scale / Metric', type: 'string' },
     ]) as never),
   ],
   orderings: [{ title: 'Thứ tự hiển thị', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }] }],

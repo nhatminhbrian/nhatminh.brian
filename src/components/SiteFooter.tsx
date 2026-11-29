@@ -2,8 +2,14 @@ import { city } from '@/data/home.i18n';
 import Link from 'next/link';
 import { profile } from '@/data/profile';
 import { L, T } from '@/components/i18n/LanguageProvider';
+import { getContact } from '@/sanity/fetch';
 
-export function SiteFooter() {
+/** Contact details come from Studio (Trang chủ > Liên hệ), falling back to src/data/profile.ts. */
+export async function SiteFooter() {
+  const c = await getContact();
+  const handleOf = (url: string, fb: string) => { const m = /instagram\.com\/([^/?#]+)/.exec(url); return m ? `@${m[1]}` : fb; };
+  const fbHandle = /facebook\.com\/([^/?#]+)/.exec(c.facebook)?.[1] ?? profile.facebookHandle;
+  const tel = `tel:${c.phone.replace(/[^+\d]/g, '')}`;
   return (
     <footer id="contact" className="mt-32 border-t border-hairline">
       <div className="frame grid gap-12 py-16 md:grid-cols-12">
@@ -13,10 +19,10 @@ export function SiteFooter() {
             <T k="footer.title1" /> <em className="text-steel-300"><T k="footer.title2" /></em>
           </p>
           <a
-            href={`mailto:${profile.email}`}
+            href={`mailto:${c.email}`}
             className="glass glass-sheen mt-8 inline-flex min-h-12 items-center gap-3 rounded-full px-6 ui-label text-[0.6875rem] text-ice-100 transition-colors hover:text-white"
           >
-            <T k="footer.write" /> {profile.email}
+            <T k="footer.write" /> {c.email}
             <span aria-hidden>→</span>
           </a>
         </div>
@@ -24,19 +30,23 @@ export function SiteFooter() {
         <dl className="grid grid-cols-2 gap-x-6 gap-y-6 self-end text-sm md:col-span-5">
           <div>
             <dt className="eyebrow"><T k="footer.photo" /></dt>
-            <dd className="mt-2"><a className="hover:text-ice-100" href={profile.instagram}>{profile.handle}</a></dd>
+            <dd className="mt-2"><a className="hover:text-ice-100" href={c.instagram}>{handleOf(c.instagram, profile.handle)}</a></dd>
           </div>
           <div>
             <dt className="eyebrow"><T k="footer.personal" /></dt>
-            <dd className="mt-2"><a className="hover:text-ice-100" href={profile.instagramMain}>{profile.handleMain}</a></dd>
+            <dd className="mt-2"><a className="hover:text-ice-100" href={c.instagramMain}>{handleOf(c.instagramMain, profile.handleMain)}</a></dd>
+          </div>
+          <div>
+            <dt className="eyebrow">Facebook</dt>
+            <dd className="mt-2"><a className="hover:text-ice-100" href={c.facebook} target="_blank" rel="noopener noreferrer">{fbHandle}</a></dd>
           </div>
           <div>
             <dt className="eyebrow"><T k="footer.phone" /></dt>
-            <dd className="mt-2"><a className="hover:text-ice-100" href={profile.phoneHref}>{profile.phone}</a></dd>
+            <dd className="mt-2"><a className="hover:text-ice-100" href={tel}>{c.phone}</a></dd>
           </div>
           <div>
             <dt className="eyebrow"><T k="footer.school" /></dt>
-            <dd className="mt-2 break-all"><a className="hover:text-ice-100" href={`mailto:${profile.emailSchool}`}>{profile.emailSchool}</a></dd>
+            <dd className="mt-2 break-all"><a className="hover:text-ice-100" href={`mailto:${c.emailSchool}`}>{c.emailSchool}</a></dd>
           </div>
         </dl>
       </div>

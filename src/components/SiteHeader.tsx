@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { PaletteTrigger } from '@/components/palette/CommandPalette';
 import { usePathname } from 'next/navigation';
 import { Suspense } from 'react';
 import { useEffect, useState } from 'react';
@@ -73,6 +74,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
+        <PaletteTrigger className="hidden md:inline-flex" />
         <LanguageSwitcher className="ml-auto md:ml-0" />
 
         <button

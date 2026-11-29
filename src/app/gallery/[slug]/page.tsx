@@ -32,7 +32,9 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
   const r = await getFolderBySlug(slug);
   if (!r) notFound();
   const { folder: f, next } = r;
-  const tx = { title: f.title, organization: f.organization, location: f.location, summary: f.summary, story: f.story, i18n: f.i18n };
+  const tx = { title: f.title, organization: f.organization, location: f.location, summary: f.summary, story: f.story, curatorContext: f.curatorContext, curatorIntent: f.curatorIntent, curatorRole: f.curatorRole, i18n: f.i18n };
+  const curator = (['curatorContext', 'curatorIntent', 'curatorRole'] as const).filter((k) => f[k]);
+  const curatorLabel = { curatorContext: 'gallery.context', curatorIntent: 'gallery.intent', curatorRole: 'gallery.lensRole' } as const;
   const group = partnerGroups.find((g) => g.id === f.partnerGroup);
 
   return (
@@ -58,6 +60,21 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
           {f.location && <div className="col-span-2"><dt className="text-steel-400"><T k="gallery.place" /></dt><dd className="mt-1 normal-case tracking-normal text-ice-100"><Tr item={tx} k="location" /></dd></div>}
           <div className="col-span-2"><dt className="text-steel-400"><T k="gallery.kit" /></dt><dd className="mt-1 text-ice-100">{f.gear ?? DEFAULT_GEAR}</dd></div>
         </dl>
+        {curator.length > 0 && (
+          <aside className="border-y border-white/[0.06] py-6 md:col-span-12" aria-label="Curator's note">
+            <p className="eyebrow"><T k="gallery.curator" /></p>
+            <ol className="mt-5 grid gap-6 md:grid-cols-3 md:gap-10">
+              {curator.map((k, i) => (
+                <li key={k} className="grid content-start gap-2">
+                  <span className="ui-label text-[0.625rem] text-steel-400">
+                    {String(i + 1).padStart(2, '0')} - <T k={curatorLabel[k]} />
+                  </span>
+                  <p className="font-display text-lg leading-snug text-ice-100"><Tr item={tx} k={k} /></p>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        )}
         {(f.summary || f.story?.length) && (
           <div className="space-y-4 md:col-span-7">
             {f.summary && <p className="prose-ice text-lg"><Tr item={tx} k="summary" /></p>}

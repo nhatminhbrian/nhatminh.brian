@@ -5,17 +5,25 @@ import { Reveal } from '@/components/Reveal';
 import { HeroParallax } from '@/components/home/HeroParallax';
 import { L, T } from '@/components/i18n/LanguageProvider';
 import { credentialLabels } from '@/data/home.i18n';
-import { getHome } from '@/sanity/fetch';
+import { Suspense } from 'react';
+import { getCmsAchievements, getHome, getPresets } from '@/sanity/fetch';
+import { HeroPitch, HeroPitchStatic, PitchAchievements, PitchShowcase, type PitchAchievement } from '@/components/home/Pitch';
 import { IndexNav, type IndexItem } from '@/components/home/IndexNav';
 import { ShowcaseStack } from '@/components/showcase/ShowcaseStack';
 import { getFeaturedWorks, resolve } from '@/lib/content';
 import { credentials, profile } from '@/data/profile';
-import { MobileIntro } from '@/components/home/MobileIntro';
 import { InterestReel } from '@/components/home/InterestReel';
 
 export default async function HomePage() {
-  const [featured, home] = await Promise.all([getFeaturedWorks(), getHome()]);
-  const { aboutI18n, interestsI18n, city, lensesI18n, milestonesI18n, philosophyI18n, visionI18n } = home;
+  const [featured, home, presets, cmsAch] = await Promise.all([getFeaturedWorks(), getHome(), getPresets(), getCmsAchievements()]);
+  const { positioningI18n, statusI18n, aboutI18n, interestsI18n, city, lensesI18n, milestonesI18n, philosophyI18n, visionI18n } = home;
+  const wanted = new Set(presets.flatMap((p) => p.achievements));
+  const pitchAch: PitchAchievement[] = cmsAch.filter((a) => wanted.has(a.id)).map((a) => ({
+    id: a.id,
+    title: { vi: a.title, en: a.i18n?.en?.title as string | undefined, ko: a.i18n?.ko?.title as string | undefined },
+    organisation: { vi: a.organisation, en: a.i18n?.en?.organisation as string | undefined, ko: a.i18n?.ko?.organisation as string | undefined },
+    period: a.period,
+  }));
   const hero = resolve(profile.heroPortrait);
   const about = resolve(profile.aboutPortrait);
   const podium = resolve(profile.diplomacyPortrait);
@@ -27,15 +35,8 @@ export default async function HomePage() {
     { index: '04', label: 'Contact', labelKey: 'nav.contact', subKey: 'index.contact', labelVi: 'Liên hệ', href: '#contact', meta: `${profile.email} · ${profile.handle}`, preview: resolve({ id: 'portrait-camera-2', alt: '' }) },
   ];
 
-  // splash frames: Studio featured covers first, then local archive fallbacks
-  const introPhotos = [
-    ...featured.map((f) => f.cover),
-    ...['sseayp-004-008', 'nqtk-005-009', 'portrait-camera-2', 'project-006-019', 'sseayp-005-012', 'nqtk-007-015', 'portrait-foie', 'project-007-030', 'sseayp-003-004'].flatMap((id) => { try { return [resolve({ id, alt: '' })]; } catch { return []; } }),
-  ].filter((m, i, a) => m?.src && a.findIndex((x) => x?.src === m.src) === i).slice(0, 9);
-
   return (
     <>
-      <MobileIntro photos={introPhotos} />
       {/* ─── Hero ─────────────────────────────────────────── */}
       <section className="hairline-grid relative overflow-hidden" aria-labelledby="hero-title">
         <div className="frame grid grid-cols-12 gap-x-4 pb-16 pt-10 md:pb-24 md:pt-14">
@@ -67,6 +68,9 @@ export default async function HomePage() {
           </h1>
 
           <div className="col-span-12 mt-8 grid content-start gap-6 md:col-span-5 md:row-start-3 md:mt-6">
+            <Suspense fallback={<HeroPitchStatic positioning={positioningI18n} status={statusI18n} />}>
+              <HeroPitch presets={presets} positioning={positioningI18n} status={statusI18n} />
+            </Suspense>
             <p className="font-display font-medium text-2xl leading-snug text-ice-100 md:text-3xl">
               “<T k="home.tagline" />”
             </p>
@@ -95,8 +99,14 @@ export default async function HomePage() {
           </h2>
           <p className="mt-3 ui-label text-[0.6875rem] text-steel-400"><T k="home.reelHint" /></p>
         </div>
-        <ShowcaseStack items={featured} label="Featured" />
+        <Suspense fallback={<ShowcaseStack items={featured} label="Featured" />}>
+          <PitchShowcase items={featured} presets={presets} label="Featured" />
+        </Suspense>
       </section>
+
+      <Suspense fallback={null}>
+        <PitchAchievements presets={presets} achievements={pitchAch} />
+      </Suspense>
 
       {/* ─── Dual-lens bio ────────────────────────────────── */}
       <section className="frame mt-16" aria-labelledby="lens-title">

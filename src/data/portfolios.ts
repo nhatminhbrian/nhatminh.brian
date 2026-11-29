@@ -213,6 +213,7 @@ export const projectEdition = {
     links: [
       { label: 'IG photography', value: '@_wandergraph_', href: 'https://instagram.com/_wandergraph_' },
       { label: 'IG main', value: '@ntjst_brian', href: 'https://instagram.com/ntjst_brian' },
+      { label: 'Facebook', value: 'nhatminh.brian', href: 'https://www.facebook.com/nhatminh.brian/' },
       { label: 'Email', value: 'nhatminh.brian@gmail.com', href: 'mailto:nhatminh.brian@gmail.com' },
     ],
   },

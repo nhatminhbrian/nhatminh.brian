@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useLocale, useT, useTerms, useTr } from '@/components/i18n/LanguageProvider';
 import { Lightbox } from '@/components/gallery/Lightbox';
 import type { AcademicYear, Achievement, AchievementCategory, ResolvedMedia, Semester } from '@/data/types';
@@ -16,6 +16,7 @@ type Props = {
 };
 
 const ALL = 'Tất cả';
+const CATEGORY_ORDER: AchievementCategory[] = ['Kinh tế', 'Lãnh đạo', 'Nhiếp ảnh', 'Truyền thông', 'Quốc tế', 'Học thuật', 'Cộng đồng', 'Chứng chỉ'];
 
 function FilterGroup<T extends string>({
   label,
@@ -62,7 +63,25 @@ export function Archive({ items, years, semesters, categories }: Props) {
   const [year, setYear] = useState<AcademicYear | typeof ALL>(ALL);
   const [semester, setSemester] = useState<Semester | typeof ALL>(ALL);
   const [category, setCategory] = useState<AchievementCategory | typeof ALL>(ALL);
+  const [calYear, setCalYear] = useState<string>(ALL);
+  const [hlOnly, setHlOnly] = useState(false);
   const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const cats = useMemo(() => [...categories].sort((a, b) => (CATEGORY_ORDER.indexOf(a) + 99) % 99 - (CATEGORY_ORDER.indexOf(b) + 99) % 99), [categories]);
+  const calYears = useMemo(() => [...new Set(items.map((a) => a.calYear).filter((y): y is string => !!y))].sort().reverse(), [items]);
+  const hlCount = items.filter((a) => a.highlight).length;
+
+  // deep link: ?item=<id> opens and scrolls to that entry
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('item');
+    if (!q) return;
+    const hit = items.find((a) => a.id === q || a.id === `cms-${q}`);
+    if (!hit) return;
+    const r = requestAnimationFrame(() => {
+      setOpen(new Set([hit.id]));
+      document.getElementById(`row-${hit.id}`)?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(r);
+  }, [items]);
   const baseId = useId();
   const t = useT();
   const L = useTr();
@@ -76,42 +95,68 @@ export function Archive({ items, years, semesters, categories }: Props) {
   };
   const viewing = viewer ? items.find((a) => a.id === viewer.id) : undefined;
 
-  const match = (a: Item, y = year, s = semester, c = category) =>
-    (y === ALL || a.year === y) && (s === ALL || a.semester === s) && (c === ALL || a.category === c);
+  const match = (a: Item, y = year, s = semester, c = category, cy = calYear) =>
+    (y === ALL || a.year === y) && (s === ALL || a.semester === s) && (c === ALL || a.category === c) &&
+    (cy === ALL || a.calYear === cy) && (!hlOnly || !!a.highlight);
 
-  const filtered = useMemo(() => items.filter((a) => match(a)), [items, year, semester, category]); // eslint-disable-line react-hooks/exhaustive-deps
+  const filtered = useMemo(() => items.filter((a) => match(a)), [items, year, semester, category, calYear, hlOnly]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // facet counts reflect the other two active filters
   const counts = useMemo(() => {
     const y: Record<string, number> = { [ALL]: 0 };
     const s: Record<string, number> = { [ALL]: 0 };
     const c: Record<string, number> = { [ALL]: 0 };
+    const cy: Record<string, number> = { [ALL]: 0 };
     for (const a of items) {
+      if (match(a, year, semester, category, ALL)) { cy[ALL]++; if (a.calYear) cy[a.calYear] = (cy[a.calYear] ?? 0) + 1; }
       if (match(a, ALL, semester, category)) { y[ALL]++; y[a.year] = (y[a.year] ?? 0) + 1; }
       if (match(a, year, ALL, category)) { s[ALL]++; s[a.semester] = (s[a.semester] ?? 0) + 1; }
       if (match(a, year, semester, ALL)) { c[ALL]++; c[a.category] = (c[a.category] ?? 0) + 1; }
     }
-    return { y, s, c };
-  }, [items, year, semester, category]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { y, s, c, cy };
+  }, [items, year, semester, category, calYear, hlOnly]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const toggle = (id: string) =>
+  const toggle = (id: string) => {
+    const opening = !open.has(id);
     setOpen((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
+    const url = new URL(window.location.href);
+    if (opening) url.searchParams.set('item', id);
+    else if (url.searchParams.get('item') === id) url.searchParams.delete('item');
+    window.history.replaceState(window.history.state, '', url);
+  };
 
-  const reset = () => { setYear(ALL); setSemester(ALL); setCategory(ALL); };
-  const filtering = year !== ALL || semester !== ALL || category !== ALL;
+  const reset = () => { setYear(ALL); setSemester(ALL); setCategory(ALL); setCalYear(ALL); setHlOnly(false); };
+  const filtering = year !== ALL || semester !== ALL || category !== ALL || calYear !== ALL || hlOnly;
 
   return (
     <div>
       <div className="z-30 -mx-[var(--gutter)] border-y border-hairline bg-night-950/30 px-[var(--gutter)] py-5 backdrop-blur-xl backdrop-saturate-150 lg:sticky lg:top-14">
-        <div className="grid gap-5 lg:grid-cols-[auto_auto_1fr]">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <FilterGroup label={t('ach.category')} options={cats} value={category} onChange={setCategory} counts={counts.c} />
+          <div className="flex min-w-0 gap-6">
+            {calYears.length > 0 && <FilterGroup label={t('ach.calYear')} options={calYears} value={calYear} onChange={setCalYear} counts={counts.cy} />}
+            {hlCount > 0 && (
+              <fieldset className="shrink-0">
+                <legend className="eyebrow mb-3">{t('ach.highlights')}</legend>
+                <button
+                  type="button"
+                  aria-pressed={hlOnly}
+                  onClick={() => setHlOnly((v) => !v)}
+                  className="flex min-h-11 items-center gap-2 rounded-full border border-hairline bg-ice-100/[0.03] px-4 text-sm text-ice-300 transition-colors hover:border-hairline-strong hover:text-ice-100 aria-pressed:border-ice-100 aria-pressed:bg-ice-100 aria-pressed:text-night-950"
+                >
+                  <span aria-hidden>★</span> {t('ach.highlights')}
+                  <span className="ui-label text-[0.625rem] opacity-70">{hlCount}</span>
+                </button>
+              </fieldset>
+            )}
+          </div>
           <FilterGroup label={t('ach.year')} options={years} value={year} onChange={setYear} counts={counts.y} />
           <FilterGroup label={t('ach.semester')} options={semesters} value={semester} onChange={setSemester} counts={counts.s} />
-          <FilterGroup label={t('ach.category')} options={categories} value={category} onChange={setCategory} counts={counts.c} />
         </div>
         <p className="mt-4 flex items-center gap-4 ui-label text-[0.6875rem] text-steel-300" aria-live="polite">
           <span>{filtered.length} / {items.length} {t('ach.entries')}</span>
@@ -145,7 +190,7 @@ export function Archive({ items, years, semesters, categories }: Props) {
                   const isOpen = open.has(a.id);
                   const panelId = `${baseId}-${a.id}`;
                   return (
-                    <li key={a.id} className="border-b border-hairline">
+                    <li key={a.id} id={`row-${a.id}`} className="scroll-mt-40 border-b border-hairline">
                       <button
                         type="button"
                         aria-expanded={isOpen}
@@ -156,6 +201,7 @@ export function Archive({ items, years, semesters, categories }: Props) {
                         <span className="pt-1 ui-label text-[0.6875rem] text-steel-400 md:col-span-1">{String(i + 1).padStart(2, '0')}</span>
                         <span className="md:col-span-6">
                           <span className="block font-display font-medium text-2xl leading-tight text-ice-100 transition-colors group-hover:text-steel-300 md:text-3xl">
+                            {a.highlight && <span aria-label={t('ach.highlights')} className="mr-2 align-[0.2em] text-[0.55em] text-sky-300">★</span>}
                             {L(a, 'title') as string}
                           </span>
                           <span className="mt-1 block text-sm text-ice-300">{L(a, 'organisation') as string}</span>
@@ -192,6 +238,25 @@ export function Archive({ items, years, semesters, categories }: Props) {
                                   </li>
                                 ))}
                               </ul>
+                              {(a.ownership || a.metric || a.link || photosOf(a).length > 0) && (
+                                <dl className="mt-8 grid gap-5 border-t border-white/[0.06] pt-6 sm:grid-cols-3">
+                                  {a.ownership && (
+                                    <div><dt className="ui-label text-[0.625rem] text-steel-400">{t('ach.ownership')}</dt><dd className="mt-2 text-sm leading-relaxed text-ice-100">{L(a, 'ownership') as string}</dd></div>
+                                  )}
+                                  {a.metric && (
+                                    <div><dt className="ui-label text-[0.625rem] text-steel-400">{t('ach.metric')}</dt><dd className="mt-2 font-display text-xl text-ice-100">{L(a, 'metric') as string}</dd></div>
+                                  )}
+                                  {(a.link || photosOf(a).length > 0) && (
+                                    <div>
+                                      <dt className="ui-label text-[0.625rem] text-steel-400">{t('ach.proof')}</dt>
+                                      <dd className="mt-2 text-sm text-ice-100">
+                                        {a.link ? <a href={a.link.href} target="_blank" rel="noopener noreferrer" className="border-b border-ice-300 hover:border-ice-100">{a.link.label} ↗</a>
+                                          : <button type="button" onClick={() => setViewer({ id: a.id, i: 0 })} className="border-b border-ice-300 hover:border-ice-100">{photosOf(a).length} ↗</button>}
+                                      </dd>
+                                    </div>
+                                  )}
+                                </dl>
+                              )}
                               {a.link && (
                                 <Link href={a.link.href} className="mt-6 inline-flex min-h-11 items-center gap-2 border-b border-ice-300 ui-label text-[0.6875rem] text-ice-100 hover:border-ice-100">
                                   {a.link.label} →

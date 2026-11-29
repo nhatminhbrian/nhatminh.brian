@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ResolvedMedia } from '@/data/types';
 import { useT } from '@/components/i18n/LanguageProvider';
 
@@ -20,6 +20,20 @@ export type IndexItem = {
 
 export function IndexNav({ items }: { items: IndexItem[] }) {
   const [active, setActive] = useState<number | null>(null);
+  const [focus, setFocus] = useState<number | null>(null); // touch: row centred in the viewport
+  const rows = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    if (!matchMedia('(max-width: 767px)').matches) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setFocus(Number((e.target as HTMLElement).dataset.i));
+      },
+      { rootMargin: '-42% 0px -42% 0px' },
+    );
+    rows.current.forEach((el) => el && obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
   const t = useT();
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
@@ -46,7 +60,7 @@ export function IndexNav({ items }: { items: IndexItem[] }) {
     >
       <ol className="border-b border-hairline">
         {items.map((item, i) => (
-          <li key={item.href} className="border-t border-hairline">
+          <li key={item.href} ref={(el) => { rows.current[i] = el; }} data-i={i} data-focus={focus === i || undefined} className="group/row border-t border-hairline">
             <Link
               href={item.href}
               onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
@@ -65,7 +79,7 @@ export function IndexNav({ items }: { items: IndexItem[] }) {
               </span>
               <span className="hidden text-sm text-ice-300 md:col-span-3 md:block">{item.meta}</span>
               {/* touch: inline thumbnail instead of hover preview */}
-              <span className="relative h-16 w-12 overflow-hidden md:hidden">
+              <span className="relative h-16 w-12 origin-right overflow-hidden rounded-[2px] opacity-50 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[focus]/row:scale-[1.6] group-data-[focus]/row:opacity-100 md:hidden">
                 <Image src={item.preview.src} alt="" fill sizes="48px" className="object-cover" />
               </span>
               <span aria-hidden className="hidden text-right text-xl text-steel-300 transition-transform group-hover:translate-x-1 md:col-span-1 md:block">

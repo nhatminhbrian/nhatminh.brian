@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ResolvedMedia } from '@/data/types';
 import { Lightbox } from './Lightbox';
 
@@ -27,7 +27,27 @@ const OFFSETS: Record<number, string[]> = {
 };
 
 export function MasonryGallery({ photos, label, gear }: Props) {
-  const [index, setIndex] = useState<number | null>(null);
+  const [index, setIndexState] = useState<number | null>(null);
+
+  // deep link: ?photo=<1-based index or photo id> opens the lightbox on that frame
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('photo');
+    if (!q) return;
+    const n = Number(q);
+    const i = Number.isInteger(n) && n >= 1 && n <= photos.length ? n - 1 : photos.findIndex((p) => p.id === q);
+    if (i >= 0) {
+      const r = requestAnimationFrame(() => setIndexState(i));
+      return () => cancelAnimationFrame(r);
+    }
+  }, [photos]);
+
+  const setIndex = useCallback((i: number | null) => {
+    setIndexState(i);
+    const url = new URL(window.location.href);
+    if (i === null) url.searchParams.delete('photo');
+    else url.searchParams.set('photo', String(i + 1));
+    window.history.replaceState(window.history.state, '', url);
+  }, []);
 
   const tile = (p: ResolvedMedia, i: number, sizes: string) => (
     <button

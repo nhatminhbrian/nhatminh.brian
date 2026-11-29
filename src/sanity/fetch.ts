@@ -25,13 +25,13 @@ const IMAGE = `{ ..., alt, caption, asset->{ _id, metadata { lqip, dimensions { 
 
 const FOLDERS = `*[_type == "photoFolder" && defined(slug.current)] | order(date desc) {
   _id, title, "slug": slug.current, indexNumber, date, monthOnly, year, semester, partnerGroup, organization,
-  location, gear, role, summary, story, quote, featured, translations,
+  location, gear, role, summary, story, quote, featured, translations, curatorContext, curatorIntent, curatorRole,
   coverImage ${IMAGE},
   images[] ${IMAGE}
 }`;
 
 const ACHIEVEMENTS = `*[_type == "achievement"] | order(coalesce(order, 99999) asc, date desc) {
-  _id, title, subtitle, organisation, role, period, year, semester, category, summary, details, link, translations,
+  _id, title, subtitle, organisation, role, period, date, year, semester, category, summary, details, link, translations, highlight, ownership, metric,
   "images": images[]${IMAGE},
   cover ${IMAGE}
 }`;
@@ -94,6 +94,9 @@ export async function getCmsFolders(): Promise<FolderView[]> {
         story: String(a.story ?? '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean),
         quote: (a.quote as string) || undefined,
         featured: Boolean(a.featured),
+        curatorContext: (a.curatorContext as string) || undefined,
+        curatorIntent: (a.curatorIntent as string) || undefined,
+        curatorRole: (a.curatorRole as string) || undefined,
         i18n: toI18n(a.translations, (o) => ({ ...o, story: o.story ? String(o.story).split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) : undefined })),
         coverImage,
         images,
@@ -125,6 +128,10 @@ export async function getCmsAchievements(): Promise<CmsAchievement[]> {
       category: a.category as Achievement['category'],
       summary: String(a.summary ?? ''),
       details: (a.details as string[] | null) ?? [],
+      highlight: Boolean(a.highlight),
+      ownership: (a.ownership as string) || undefined,
+      metric: (a.metric as string) || undefined,
+      calYear: a.date ? String(a.date).slice(0, 4) : undefined,
       cover: toMedia(a.cover as SanityImage, String(a.title ?? ''), `${a._id}-cover`),
       // new gallery first, legacy single image last - old entries keep their photo
       photos: [
@@ -144,23 +151,25 @@ export async function getCmsAchievements(): Promise<CmsAchievement[]> {
 /* ── Trang chủ (singleton) - every field falls back to the code defaults ── */
 import * as homeDefaults from '@/data/home.i18n';
 /* eslint-disable @typescript-eslint/no-explicit-any */
-type HomeContent = Pick<typeof homeDefaults, 'city' | 'aboutI18n' | 'visionI18n' | 'interestsI18n' | 'lensesI18n' | 'philosophyI18n' | 'milestonesI18n'>;
+type HomeContent = Pick<typeof homeDefaults, 'city' | 'aboutI18n' | 'visionI18n' | 'interestsI18n' | 'lensesI18n' | 'philosophyI18n' | 'milestonesI18n' | 'positioningI18n' | 'statusI18n'>;
 
 export async function getHome(): Promise<HomeContent> {
   'use cache';
   cacheLife('minutes');
   cacheTag('sanity', 'homePage');
   const d = homeDefaults;
-  type Raw = Partial<{ city: any; about: any[]; vision: any; interests: any[]; lenses: any[]; philosophy: any[]; milestones: any[] }>;
+  type Raw = Partial<{ positioning: any; status: any; city: any; about: any[]; vision: any; interests: any[]; lenses: any[]; philosophy: any[]; milestones: any[] }>;
   let h: Raw | null = null;
   try {
-    h = await client.fetch<Raw | null>(`*[_id == "homePage"][0]{ city, about, vision, interests, lenses, philosophy, milestones }`);
+    h = await client.fetch<Raw | null>(`*[_id == "homePage"][0]{ positioning, status, city, about, vision, interests, lenses, philosophy, milestones }`);
   } catch {
     h = null;
   }
   const loc = (v: any, fb: homeDefaults.Loc): homeDefaults.Loc => (v?.vi ? { vi: v.vi, en: v.en || v.vi, ko: v.ko || v.en || v.vi } : fb);
   const list = <T,>(v: any[] | undefined, fb: T[], map: (x: any) => T): T[] => (v?.length ? v.map(map) : fb);
   return {
+    positioningI18n: loc(h?.positioning, d.positioningI18n),
+    statusI18n: loc(h?.status, d.statusI18n),
     city: loc(h?.city, d.city),
     visionI18n: loc(h?.vision, d.visionI18n),
     aboutI18n: list(h?.about, d.aboutI18n, (x) => loc(x, x)),
@@ -201,6 +210,104 @@ export async function getCmsFeaturedWorks(): Promise<CmsFeaturedWork[]> {
       `*[_id == "homePage"][0].featuredWorks[]{ _key, hidden, source, portfolio, "folderSlug": folder->slug.current, title, category, role, semester, clientOrGear, quote, year, href, pdfUrl, coverImage ${IMAGE} }`,
     );
     return (rows ?? []).map(({ coverImage, _key, ...r }) => ({ ...r, cover: toMedia(coverImage, r.title?.vi ?? '', `featured-${_key}`) }));
+  } catch {
+    return [];
+  }
+}
+
+/* ── Contact (Trang chủ > Liên hệ), falls back to src/data/profile.ts ── */
+import { profile as profileDefaults } from '@/data/profile';
+export type Contact = { email: string; emailSchool: string; phone: string; instagram: string; instagramMain: string; facebook: string };
+
+export async function getContact(): Promise<Contact> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('sanity', 'homePage');
+  let c: Partial<Contact> | null = null;
+  try {
+    c = await client.fetch<Partial<Contact> | null>(`*[_id == "homePage"][0]{ email, emailSchool, phone, instagram, instagramMain, facebook }`);
+  } catch {
+    c = null;
+  }
+  const p = profileDefaults;
+  return {
+    email: c?.email || p.email,
+    emailSchool: c?.emailSchool || p.emailSchool,
+    phone: c?.phone || p.phone,
+    instagram: c?.instagram || p.instagram,
+    instagramMain: c?.instagramMain || p.instagramMain,
+    facebook: c?.facebook || p.facebook,
+  };
+}
+
+/* ── Case studies (/portfolios/[slug]) ── */
+type Loc = { vi?: string; en?: string; ko?: string };
+export type CaseBlock =
+  | { _type: 'narrativeText'; _key: string; heading?: Loc; body?: Loc; image?: ResolvedMedia }
+  | { _type: 'splitImage'; _key: string; left?: ResolvedMedia; right?: ResolvedMedia; caption?: Loc }
+  | { _type: 'artifactHotspot'; _key: string; image?: ResolvedMedia; caption?: Loc; spots: { x: number; y: number; label?: Loc }[] }
+  | { _type: 'metricStrip'; _key: string; items: { value: string; label?: Loc }[] }
+  | { _type: 'pullQuote'; _key: string; quote?: Loc; cite?: Loc };
+export type CaseStudy = { slug: string; title: Loc; kicker?: Loc; summary?: Loc; year?: string; cover?: ResolvedMedia; meta: { label?: Loc; value?: Loc }[]; blocks: CaseBlock[] };
+
+const CASE = `{ "slug": slug.current, title, kicker, summary, year, meta, cover ${IMAGE},
+  blocks[]{ ..., image ${IMAGE}, left ${IMAGE}, right ${IMAGE} } }`;
+
+function toCase(r: any): CaseStudy {
+  const m = (img: any, key: string) => toMedia(img, r.title?.vi ?? '', key);
+  return {
+    slug: r.slug,
+    title: r.title ?? {},
+    kicker: r.kicker,
+    summary: r.summary,
+    year: r.year,
+    cover: m(r.cover, `${r.slug}-cover`),
+    meta: r.meta ?? [],
+    blocks: (r.blocks ?? []).map((b: any) => ({
+      ...b,
+      image: b.image ? m(b.image, `${b._key}-img`) : undefined,
+      left: b.left ? m(b.left, `${b._key}-l`) : undefined,
+      right: b.right ? m(b.right, `${b._key}-r`) : undefined,
+      spots: b.spots ?? [],
+      items: b.items ?? [],
+    })),
+  };
+}
+
+export async function getCaseStudies(): Promise<CaseStudy[]> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('sanity', 'caseStudy');
+  try {
+    const rows = await client.fetch<any[]>(`*[_type == "caseStudy" && defined(slug.current)] | order(coalesce(order, 999) asc) ${CASE}`);
+    return rows.map(toCase);
+  } catch {
+    return [];
+  }
+}
+
+export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('sanity', 'caseStudy', `caseStudy:${slug}`);
+  try {
+    const r = await client.fetch<any>(`*[_type == "caseStudy" && slug.current == $slug][0] ${CASE}`, { slug });
+    return r ? toCase(r) : null;
+  } catch {
+    return null;
+  }
+}
+
+/* ── Tailored pitch presets (/?for=<slug>) ── */
+export type PitchPreset = { slug: string; recipientLabel: string; headline?: Loc; positioning?: Loc; featuredWorks: string[]; achievements: string[] };
+
+export async function getPresets(): Promise<PitchPreset[]> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('sanity', 'applicationPreset');
+  try {
+    const rows = await client.fetch<any[]>(`*[_type == "applicationPreset" && defined(slug.current)]{ "slug": slug.current, recipientLabel, headline, positioning, featuredWorks, "achievements": highlightedAchievements[]->_id }`);
+    return rows.map((r) => ({ ...r, featuredWorks: r.featuredWorks ?? [], achievements: (r.achievements ?? []).filter(Boolean).map((id: string) => `cms-${id}`) }));
   } catch {
     return [];
   }

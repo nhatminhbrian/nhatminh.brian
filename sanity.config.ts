@@ -2,7 +2,7 @@
 
 /**
  * Sanity Studio, mounted at /studio. Minh signs in with GitHub and manages
- * Trang chủ (home copy, VI/EN/KO), Thư mục ảnh and Thành tích here.
+ * Trang chủ (home copy, VI/EN/KO), Thư mục ảnh, Thành tích, Case study and pitch links here.
  */
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
@@ -12,6 +12,8 @@ import { apiVersion, dataset, projectId } from './src/sanity/env';
 import { photoFolder } from './src/sanity/schemaTypes/photoFolder';
 import { achievement } from './src/sanity/schemaTypes/achievement';
 import { homePage } from './src/sanity/schemaTypes/homePage';
+import { caseStudy } from './src/sanity/schemaTypes/caseStudy';
+import { applicationPreset } from './src/sanity/schemaTypes/applicationPreset';
 
 export default defineConfig({
   name: 'nhatminh',
@@ -20,7 +22,7 @@ export default defineConfig({
   projectId,
   dataset,
   schema: {
-    types: [homePage, photoFolder, achievement],
+    types: [homePage, photoFolder, achievement, caseStudy, applicationPreset],
     // singleton: no "create new" / duplicate for Trang chủ
     templates: (t) => t.filter((x) => x.schemaType !== 'homePage'),
   },
@@ -55,11 +57,14 @@ export default defineConfig({
                   .title('Thành tích')
                   .items([
                     S.listItem().title('Tất cả (theo thứ tự hiển thị)').child(S.documentTypeList('achievement').title('Tất cả thành tích').defaultOrdering([{ field: 'order', direction: 'asc' }])),
-                    ...['Nhiếp ảnh', 'Truyền thông', 'Quốc tế', 'Lãnh đạo', 'Học thuật', 'Cộng đồng', 'Chứng chỉ'].map((c) =>
+                    ...['Kinh tế', 'Nhiếp ảnh', 'Truyền thông', 'Quốc tế', 'Lãnh đạo', 'Học thuật', 'Cộng đồng', 'Chứng chỉ'].map((c) =>
                       S.listItem().title(c).child(S.documentTypeList('achievement').title(c).filter('_type == "achievement" && category == $c').params({ c })),
                     ),
                   ]),
               ),
+            S.divider(),
+            S.listItem().title('Case study').child(S.documentTypeList('caseStudy').title('Case study')),
+            S.listItem().title('Link ứng tuyển (/?for=)').child(S.documentTypeList('applicationPreset').title('Link ứng tuyển')),
           ]),
     }),
     media(),

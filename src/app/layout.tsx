@@ -5,7 +5,9 @@ import { Suspense } from 'react';
 import { AmbientBackdrop } from '@/components/AmbientBackdrop';
 import { MarginaliaRails } from '@/components/MarginaliaRails';
 import { RouteTheme } from '@/components/RouteTheme';
-import { introGateScript } from '@/components/home/introGate';
+import { introGateScript } from '@/components/intro/introGate';
+import { Intro } from '@/components/intro/Intro';
+import { PaletteData } from '@/components/palette/PaletteData';
 import { LanguageProvider } from '@/components/i18n/LanguageProvider';
 import { fontVariables } from './fonts';
 import '@fontsource/ephesis/400.css';
@@ -53,11 +55,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         >
           Skip to content
         </a>
-        <AmbientBackdrop />
+        <Suspense fallback={null}><AmbientBackdrop /></Suspense>
         <Suspense fallback={null}><MarginaliaRails /></Suspense>
         <Suspense fallback={null}><RouteTheme /></Suspense>
         <div aria-hidden className="grain" />
         <SiteHeader />
+        <Suspense fallback={null}><Intro /></Suspense>
+        <Suspense fallback={null}><PaletteData /></Suspense>
         <div className="page-canvas relative z-10 rounded-t-2xl md:rounded-t-3xl">
           <main id="main" className="pt-[calc(3.5rem+env(safe-area-inset-top))]">
           {children}
