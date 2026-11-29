@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { BackToShelf, NextTape, PlateSequence, ToneSwatch } from '@/components/gallery/AlbumChrome';
+import { BackToShelf, NextTape, ToneSwatch } from '@/components/gallery/AlbumChrome';
+import { ColorDNA, Exhibition } from '@/components/gallery/Exhibition';
+import { MODE_LABEL, resolveMode } from '@/lib/exhibition';
+import { L } from '@/components/i18n/LanguageProvider';
 import { T, Tr, TrParas } from '@/components/i18n/LanguageProvider';
 import { getFolderBySlug, getFolderSlugs, partnerGroups } from '@/lib/content';
 import { DEFAULT_GEAR } from '@/data/folders';
@@ -40,17 +43,23 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
   const gear = (f.gear ?? DEFAULT_GEAR).replace(/•/g, '·');
   // Curator's note: Studio curator fields first, otherwise the story / summary
   const hasNote = curator.length > 0;
+  const mode = resolveMode(f);
+  const dramatic = mode === 'editorial-lookbook' || mode === 'cinema-widescreen';
+  const optical = mode === 'light-table' || mode === 'museum-monograph';
 
   return (
-    <AlbumRoom slug={f.id} cover={f.coverImage.src} accent={f.accentColor}>
+    <AlbumRoom slug={f.id} cover={f.coverImage.src} accent={f.accentColor} secondary={f.secondaryColor} motion={f.motionPreset}>
     <article className="pb-24">
       {/* top bar: back, catalog stamp, tone swatch */}
       <div className="frame flex flex-wrap items-center justify-between gap-3 pt-6 md:pt-8">
         <BackToShelf slug={f.id} />
         <p className="order-3 w-full font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-ice-100/70 md:order-none md:w-auto">
-          Cassette archive // Vol. {f.indexNumber} · {f.year} · {frames} frames
+          {optical ? '[ + ] ' : ''}Cassette archive // Vol. {f.indexNumber} · {f.year} · {frames} frames · <L t={MODE_LABEL[mode]} />
         </p>
-        <ToneSwatch />
+        <div className="flex flex-wrap items-center gap-2">
+          <ColorDNA />
+          <ToneSwatch />
+        </div>
       </div>
 
       {/* two-column liquid-glass dossier */}
@@ -60,7 +69,7 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
             <p className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-ice-100/60">
               <T k={`group.${f.partnerGroup}`} fallback={group?.label} />
             </p>
-            <h1 className="display mt-4 text-[clamp(2.6rem,6vw,5.25rem)] leading-[0.98] [text-wrap:balance]"><Tr item={tx} k="title" /></h1>
+            <h1 className={dramatic ? 'mt-4 font-[family-name:var(--font-serif-italic)] text-[clamp(3rem,7.5vw,6.5rem)] italic leading-[0.92] text-ice-100 [text-wrap:balance]' : 'display mt-4 text-[clamp(2.6rem,6vw,5.25rem)] leading-[0.98] [text-wrap:balance]'}><Tr item={tx} k="title" /></h1>
             <p className="mt-4 font-[family-name:var(--font-serif-italic)] text-xl italic text-steel-300"><Tr item={tx} k="organization" /></p>
           </div>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/10 pt-5 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.08em]">
@@ -103,7 +112,7 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
 
       {/* plate sequence */}
       <section className="frame mt-10 md:mt-16" aria-label={`${f.title} photographs`}>
-        <PlateSequence photos={f.images} label={f.title} gear={f.gear ?? DEFAULT_GEAR} />
+        <Exhibition photos={f.images} label={f.title} gear={f.gear ?? DEFAULT_GEAR} mode={mode} quote={f.quote} location={f.location} dossier={f.summary ? <Tr item={tx} k="summary" /> : undefined} />
       </section>
 
       <nav aria-label="Next tape" className="frame mt-20 grid items-end gap-6 md:grid-cols-12">

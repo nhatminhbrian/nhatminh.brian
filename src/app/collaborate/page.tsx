@@ -32,7 +32,7 @@ export default async function CollaboratePage() {
 
       <section aria-labelledby="collab-h" className="frame relative z-10 flex flex-1 flex-col items-center justify-center gap-8 py-8 md:gap-10">
         <header className="text-center">
-          <p className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.18em] text-[#7dd3fc]">
+          <p className="font-sans text-[13px] font-medium text-[#7dd3fc]">
             <Lx v={{ vi: 'Sẵn sàng hợp tác - 2026', en: 'Open for collaboration - 2026', ko: '협업 가능 - 2026' }} />
           </p>
           <h1 id="collab-h" className="display mt-5 text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.98] [text-wrap:balance]">

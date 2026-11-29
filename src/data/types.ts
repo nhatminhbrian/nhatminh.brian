@@ -144,6 +144,10 @@ export type PhotoFolder = {
   curatorRole?: string;
   /** optional #RRGGBB override for the album room */
   accentColor?: string;
+  /** album layout; 'auto' or empty lets the site choose (see lib/exhibition.ts) */
+  exhibitionMode?: ExhibitionMode;
+  secondaryColor?: string;
+  motionPreset?: 'auto' | 'gentle-drift' | 'diagonal-sweep' | 'tidal-pulse' | 'orbital-swirl';
   coverImage: MediaRef;
   images: MediaRef[];
   /** true when the date was estimated and should be confirmed */
@@ -157,3 +161,5 @@ export type FolderView = Omit<PhotoFolder, 'coverImage' | 'images' | 'indexNumbe
   images: ResolvedMedia[];
   source: 'archive' | 'filesystem' | 'sanity';
 };
+
+export type ExhibitionMode = 'auto' | 'light-table' | 'cinema-widescreen' | 'editorial-lookbook' | 'museum-monograph' | 'split-narrative';

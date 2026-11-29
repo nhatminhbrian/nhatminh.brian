@@ -7,6 +7,7 @@ const TOPICS = {
   photography: { vi: 'Nhiếp ảnh & Hình ảnh', en: 'Photography & Visuals', ko: '사진 & 비주얼' },
   brand: { vi: 'Chiến lược Thương hiệu / Truyền thông', en: 'Brand / Media Strategy', ko: '브랜드 / 미디어 전략' },
   youth: { vi: 'Dự án Thanh niên & Quốc tế', en: 'Youth & International Project', ko: '청년 & 국제 프로젝트' },
+  academic: { vi: 'NCKH & Cuộc thi Học thuật', en: 'Academic Research & Competitions', ko: '학술 연구 & 공모전' },
   other: { vi: 'Khác', en: 'Other', ko: '기타' },
 } as const;
 type Topic = keyof typeof TOPICS;
@@ -32,19 +33,19 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const COPY = {
   vi: {
     subject: 'Cảm ơn bạn đã kết nối với Brian (Nguyễn Nhật Minh)',
-    hi: 'Xin chào,',
-    body: 'Cảm ơn bạn đã để lại email và đường dẫn Facebook. Mình đã nhận được lời mời hợp tác của bạn. Mình sẽ xem hồ sơ của bạn và phản hồi sớm nhất có thể, qua email hoặc Messenger.',
+    hi: 'Chào bạn,',
+    body: 'Cảm ơn bạn đã để lại email và link Facebook nhé. Mình nhận được lời nhắn rồi, sẽ xem qua profile của bạn và trả lời sớm nhất có thể, qua email hoặc Messenger.',
     topic: 'Chủ đề',
-    sign: 'Thân mến,',
-    more: 'Trong lúc chờ, bạn có thể xem thêm tác phẩm tại',
+    sign: 'Hẹn sớm nói chuyện nhé,',
+    more: 'Trong lúc chờ, bạn ghé xem thêm ảnh của mình ở đây nha:',
   },
   en: {
     subject: 'Thank you for reaching out to Brian (Nguyen Nhat Minh)',
     hi: 'Hi there,',
-    body: 'Thank you for leaving your email and Facebook profile. Your collaboration inquiry has been received. I will review your profile and get back to you as soon as possible, by email or on Messenger.',
+    body: 'Thanks for leaving your email and Facebook link. Your message landed safely - I will take a look at your profile and get back to you soon, by email or on Messenger.',
     topic: 'Topic',
-    sign: 'Warm regards,',
-    more: 'In the meantime, you can browse more work at',
+    sign: 'Talk soon,',
+    more: 'In the meantime, here is where my work lives:',
   },
   ko: {
     subject: 'Brian(응우옌 녓 민)에게 연락해 주셔서 감사합니다',

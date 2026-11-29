@@ -1,10 +1,31 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { hexToRgb, motionFor, setAmbient, type MotionPreset } from '@/lib/ambientTheme';
 
-const Tone = createContext<[string, string]>(['#3B5B8C', '#2A3550']);
+type Pal = [string, string];
+type Room = {
+  pal: Pal;
+  /** per-frame tint while scrolling (null = back to the cover palette) */
+  setFrame: (p: Pal | null) => void;
+  /** Color DNA: up to 5 signature swatches, and the active one (index) */
+  dna: string[];
+  setDna: (d: string[]) => void;
+  hue: number | null;
+  setHue: (h: number | null) => void;
+};
+const RoomCtx = createContext<Room>({ pal: ['#3B5B8C', '#2A3550'], setFrame: () => {}, dna: [], setDna: () => {}, hue: null, setHue: () => {} });
 /** The room's [primary, secondary] ambient colours. */
-export const useAlbumTone = () => useContext(Tone);
+export const useAlbumTone = () => useContext(RoomCtx).pal;
+export const useRoom = () => useContext(RoomCtx);
+
+const cache = new Map<string, Promise<Pal | null>>();
+/** Cached per-URL palette sampling (64px Sanity CDN thumbnail). */
+export function samplePalette(src: string) {
+  let p = cache.get(src);
+  if (!p) { p = sample(src); cache.set(src, p); }
+  return p;
+}
 
 /** Curated room colours for series whose covers do not carry their mood on their own. */
 const CURATED: Record<string, [string, string]> = {
@@ -19,7 +40,7 @@ const CURATED: Record<string, [string, string]> = {
 const hex = (r: number, g: number, b: number) => `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 
 /** Two most characterful colours of an image: hue buckets weighted by saturation, skipping near-black and near-white. */
-function sample(src: string): Promise<[string, string] | null> {
+function sample(src: string): Promise<Pal | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -65,9 +86,19 @@ function sample(src: string): Promise<[string, string] | null> {
  * cover (or the Studio accent / a curated pair) breathe over #060A10, and exposes --album-a / --album-b
  * so the liquid-glass surfaces inside pick up the same tint.
  */
-export function AlbumRoom({ slug, cover, accent, children }: { slug: string; cover: string; accent?: string; children: ReactNode }) {
-  const preset = accent ? ([accent, CURATED[slug]?.[1] ?? accent] as [string, string]) : CURATED[slug];
-  const [pal, setPal] = useState<[string, string]>(preset ?? ['#3B5B8C', '#2A3550']);
+export function AlbumRoom({ slug, cover, accent, secondary, motion, children }: { slug: string; cover: string; accent?: string; secondary?: string; motion?: MotionPreset; children: ReactNode }) {
+  const preset = accent ? ([accent, secondary ?? CURATED[slug]?.[1] ?? accent] as [string, string]) : CURATED[slug];
+  const [pal, setPal] = useState<Pal>(preset ?? ['#3B5B8C', '#2A3550']);
+  const [frame, setFrame] = useState<Pal | null>(null);
+  const [dna, setDna] = useState<string[]>([]);
+  const [hue, setHue] = useState<number | null>(null);
+  const live = frame ?? pal;
+
+  // drive the site-wide WebGL liquid backdrop with this folder's palette + choreography (calibrated low)
+  useEffect(() => {
+    setAmbient({ a: hexToRgb(live[1]), b: hexToRgb(live[0]), gain: 0.42, ...motionFor(slug, motion) });
+  }, [live, slug, motion]);
+  useEffect(() => () => setAmbient(null), []);
 
   const hasPreset = !!preset;
   useEffect(() => {
@@ -78,8 +109,8 @@ export function AlbumRoom({ slug, cover, accent, children }: { slug: string; cov
   }, [cover, hasPreset]);
 
   return (
-    <Tone.Provider value={pal}>
-    <div className="album-room relative isolate" style={{ ['--album-a' as string]: pal[0], ['--album-b' as string]: pal[1], ['--ambient-primary' as string]: pal[0], ['--ambient-secondary' as string]: pal[1] }}>
+    <RoomCtx.Provider value={{ pal: live, setFrame, dna, setDna, hue, setHue }}>
+    <div className="album-room relative isolate" style={{ ['--album-a' as string]: live[0], ['--album-b' as string]: live[1], ['--ambient-primary' as string]: live[0], ['--ambient-secondary' as string]: live[1] }}>
       <div aria-hidden className="album-washes">
         <span className="wash wash-a" />
         <span className="wash wash-b" />
@@ -87,6 +118,6 @@ export function AlbumRoom({ slug, cover, accent, children }: { slug: string; cov
       </div>
       {children}
     </div>
-    </Tone.Provider>
+    </RoomCtx.Provider>
   );
 }

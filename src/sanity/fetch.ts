@@ -2,9 +2,10 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 import { createClient } from 'next-sanity';
 import { createImageUrlBuilder } from '@sanity/image-url';
-import type { Achievement, FolderView, PartnerGroup, ResolvedMedia } from '@/data/types';
+import type { Achievement, ExhibitionMode, FolderView, PartnerGroup, ResolvedMedia } from '@/data/types';
 import { apiVersion, dataset, projectId } from './env';
 import { cleanDashes, type I18nFields } from '@/i18n/pick';
+import type { MotionPreset } from '@/lib/ambientTheme';
 import { STUDY_DEFAULT, deepApplyStudyYear, yearLevel, type StudyCfg } from '@/lib/studyYear';
 import { CV_DEFAULT, type CvData } from '@/data/cv';
 
@@ -53,7 +54,7 @@ const IMAGE = `{ ..., alt, caption, asset->{ _id, metadata { lqip, dimensions { 
 
 const FOLDERS = `*[_type == "photoFolder" && defined(slug.current)] | order(date desc) {
   _id, title, "slug": slug.current, indexNumber, date, monthOnly, year, semester, partnerGroup, organization,
-  location, gear, role, summary, story, quote, featured, translations, curatorContext, curatorIntent, curatorRole, showExif, accentColor,
+  location, gear, role, summary, story, quote, featured, translations, curatorContext, curatorIntent, curatorRole, showExif, accentColor, secondaryColor, motionPreset, exhibitionMode,
   coverImage ${IMAGE},
   images[] ${IMAGE}
 }`;
@@ -131,6 +132,9 @@ export async function getCmsFolders(): Promise<FolderView[]> {
         curatorIntent: (a.curatorIntent as string) || undefined,
         curatorRole: (a.curatorRole as string) || undefined,
         accentColor: (a.accentColor as string) || undefined,
+        exhibitionMode: (a.exhibitionMode as ExhibitionMode) || undefined,
+        secondaryColor: (a.secondaryColor as string) || undefined,
+        motionPreset: (a.motionPreset as MotionPreset) || undefined,
         i18n: toI18n(a.translations, (o) => ({ ...o, story: o.story ? String(o.story).split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) : undefined })),
         coverImage,
         images,

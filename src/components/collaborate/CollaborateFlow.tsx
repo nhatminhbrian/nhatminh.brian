@@ -13,6 +13,7 @@ const TOPICS = [
   { id: 'photography', label: { vi: 'Nhiếp ảnh & Hình ảnh', en: 'Photography & Visuals', ko: '사진 & 비주얼' } },
   { id: 'brand', label: { vi: 'Thương hiệu / Truyền thông', en: 'Brand / Media Strategy', ko: '브랜드 / 미디어 전략' } },
   { id: 'youth', label: { vi: 'Dự án Thanh niên & Quốc tế', en: 'Youth & International Project', ko: '청년 & 국제 프로젝트' } },
+  { id: 'academic', label: { vi: 'NCKH & Cuộc thi Học thuật', en: 'Academic Research & Competitions', ko: '학술 연구 & 공모전' } },
   { id: 'other', label: { vi: 'Khác', en: 'Other', ko: '기타' } },
 ] as const;
 
@@ -22,24 +23,26 @@ const UI = {
     { vi: 'Facebook', en: 'Facebook', ko: '페이스북' },
     { vi: 'Chủ đề', en: 'Scope', ko: '주제' },
   ],
-  q1: { vi: 'Mình nên gửi thư cho bạn ở đâu?', en: 'Where should I write back?', ko: '어디로 답장을 드릴까요?' },
-  q2: { vi: 'Facebook của bạn, để mình nhắn trực tiếp.', en: 'Your Facebook, so I can message you directly.', ko: '바로 메시지를 드릴 수 있도록 페이스북을 알려주세요.' },
-  q3: { vi: 'Chúng ta sẽ làm gì cùng nhau?', en: 'What shall we make together?', ko: '어떤 협업을 생각하고 계신가요?' },
+  q1: { vi: 'Email của bạn là gì để mình tiện phản hồi?', en: 'Where should I send my reply?', ko: '회신받으실 이메일을 알려주세요.' },
+  q2: { vi: 'Cho mình xin link Facebook để tiện trao đổi nhanh nhé', en: 'Drop your Facebook link so we can connect faster', ko: '빠른 소통을 위해 페이스북 링크를 남겨주세요.' },
+  q3: { vi: 'Mình cùng làm gì với nhau nhỉ?', en: 'What are we collaborating on?', ko: '어떤 협업을 함께할까요?' },
   next: { vi: 'Tiếp', en: 'Next', ko: '다음' },
   back: { vi: 'Quay lại', en: 'Back', ko: '이전' },
-  note: { vi: 'Một dòng ghi chú (không bắt buộc)', en: 'One-line note (optional)', ko: '한 줄 메모 (선택)' },
-  send: { vi: 'Gửi & nhận xác nhận', en: 'Send & Get Confirmation', ko: '보내고 확인 메일 받기' },
+  note: { vi: 'Nhắn nhủ thêm cho mình (không bắt buộc)', en: "Anything else you'd like to share? (optional)", ko: '간단한 메모 (선택 사항)' },
+  notePh: { vi: 'VD: Mình muốn book chụp bộ ảnh kỷ yếu / sự kiện tháng tới...', en: 'e.g., Looking to shoot a portrait series next month...', ko: '예: 다음 달 행사 스케치 촬영을 문의하고 싶어요...' },
+  notePhAcademic: { vi: 'VD: Tìm đồng đội thi Case Competition hoặc đồng tác giả NCKH Kinh tế / Truyền thông...', en: "e.g., Looking for a case competition teammate or Int'l Economics / Marketing co-author...", ko: '예: 학술 공모전 팀 빌딩 또는 국제경제·국제마케팅 공동 연구 제안...' },
+  send: { vi: 'Gửi cho mình', en: 'Send it over', ko: '보내기' },
   sending: { vi: 'Đang gửi…', en: 'Sending…', ko: '보내는 중…' },
-  errEmail: { vi: 'Email chưa đúng định dạng, ví dụ ban@ten-mien.com.', en: 'That email does not look right, e.g. you@domain.com.', ko: '이메일 형식을 확인해 주세요. 예: you@domain.com' },
-  errFb: { vi: 'Hãy dán link hồ sơ facebook.com hoặc fb.com của bạn.', en: 'Paste a facebook.com or fb.com profile link.', ko: 'facebook.com 또는 fb.com 프로필 링크를 붙여넣어 주세요.' },
-  errSend: { vi: 'Chưa gửi được. Thử lại, hoặc email trực tiếp nhatminh.brian@gmail.com.', en: 'Could not send. Try again, or email nhatminh.brian@gmail.com directly.', ko: '전송하지 못했습니다. 다시 시도하거나 nhatminh.brian@gmail.com 으로 직접 연락해 주세요.' },
-  errDown: { vi: 'Hệ thống nhận tin đang bảo trì. Bạn email trực tiếp nhatminh.brian@gmail.com giúp mình nhé.', en: 'The inbox is under maintenance. Please email nhatminh.brian@gmail.com directly.', ko: '접수 시스템 점검 중입니다. nhatminh.brian@gmail.com 으로 직접 연락해 주세요.' },
-  errRate: { vi: 'Bạn gửi hơi nhanh, thử lại sau vài phút nhé.', en: 'Too many tries, please wait a few minutes.', ko: '요청이 너무 많습니다. 몇 분 후 다시 시도해 주세요.' },
+  errEmail: { vi: 'Email này có vẻ chưa đúng, bạn kiểm tra lại giúp mình nhé (VD: ban@gmail.com).', en: 'That email looks a little off - mind checking it? (e.g. you@gmail.com)', ko: '이메일 주소를 다시 확인해 주세요. (예: you@gmail.com)' },
+  errFb: { vi: 'Bạn dán link trang cá nhân Facebook (facebook.com/...) giúp mình nhé.', en: 'Paste your Facebook profile link (facebook.com/...) here.', ko: '페이스북 프로필 링크(facebook.com/...)를 붙여넣어 주세요.' },
+  errSend: { vi: 'Hộp thư tự động đang tạm gián đoạn một chút - bạn nhắn thẳng qua email nhatminh.brian@gmail.com hoặc Facebook của mình nhé.', en: 'The auto-form hit a quick snag - feel free to email me directly at nhatminh.brian@gmail.com or message me on Facebook.', ko: '자동 접수에 일시적인 오류가 발생했습니다. nhatminh.brian@gmail.com 또는 페이스북으로 직접 연락해 주세요.' },
+  errDown: { vi: 'Hộp thư tự động đang tạm gián đoạn một chút - bạn nhắn thẳng qua email nhatminh.brian@gmail.com hoặc Facebook của mình nhé.', en: 'The auto-form hit a quick snag - feel free to email me directly at nhatminh.brian@gmail.com or message me on Facebook.', ko: '자동 접수에 일시적인 오류가 발생했습니다. nhatminh.brian@gmail.com 또는 페이스북으로 직접 연락해 주세요.' },
+  errRate: { vi: 'Bạn gửi hơi nhanh rồi, đợi vài phút rồi thử lại nhé.', en: 'That was a lot of tries - give it a few minutes and try again.', ko: '잠시 후 다시 시도해 주세요.' },
   doneK: { vi: 'Đã nhận', en: 'Received', ko: '접수 완료' },
-  doneT: { vi: 'Cảm ơn bạn đã kết nối.', en: 'Thank you for reaching out.', ko: '연락해 주셔서 감사합니다.' },
-  doneMail: { vi: 'Thư xác nhận tự động đã được gửi tới', en: 'An automated confirmation has been sent to', ko: '자동 확인 메일이 다음 주소로 발송되었습니다' },
-  doneSaved: { vi: 'Mình đã nhận lời mời của bạn và sẽ phản hồi sớm qua', en: 'Your inquiry is in. I will reply soon at', ko: '문의가 접수되었습니다. 곧 다음 주소로 답장드리겠습니다' },
-  doneNext: { vi: 'Mình sẽ xem hồ sơ và phản hồi sớm nhất có thể.', en: 'I will review your profile and reply as soon as possible.', ko: '프로필을 확인한 뒤 최대한 빨리 답변드리겠습니다.' },
+  doneT: { vi: 'Cảm ơn bạn nhiều nha!', en: 'Thanks so much for reaching out!', ko: '연락 주셔서 정말 감사해요!' },
+  doneMail: { vi: 'Mình vừa gửi một email xác nhận tới', en: 'A quick confirmation email is on its way to', ko: '확인 메일을 다음 주소로 보내드렸어요:' },
+  doneSaved: { vi: 'Mình nhận được lời nhắn rồi, sẽ trả lời bạn sớm qua', en: 'Got your message - I will reply soon at', ko: '메시지 잘 받았어요. 곧 다음 주소로 답장드릴게요:' },
+  doneNext: { vi: 'Để mình xem qua profile của bạn rồi nhắn lại sớm nhất nhé.', en: 'I will take a look at your profile and get back to you soon.', ko: '프로필 확인 후 최대한 빨리 연락드릴게요.' },
 } satisfies Record<string, Localized | Localized[]>;
 
 type Status = 'idle' | 'sending' | 'done';
@@ -110,7 +113,7 @@ export function CollaborateFlow() {
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : { initial: { opacity: 0, y: 18, filter: 'blur(6px)' }, animate: { opacity: 1, y: 0, filter: 'blur(0px)' }, exit: { opacity: 0, y: -14, filter: 'blur(6px)' } };
 
-  const field = 'w-full min-w-0 border-0 border-b border-white/20 bg-transparent pb-3 text-center font-display text-[clamp(24px,3.6vw,44px)] leading-tight text-ice-100 caret-[#38BDF8] no-ring outline-none transition-colors placeholder:text-steel-500/70 focus:border-[#38BDF8] aria-[invalid=true]:border-[#7dd3fc]';
+  const field = 'w-full min-w-0 border-0 border-b border-white/20 bg-transparent pb-3 text-center font-sans not-italic font-normal text-[clamp(22px,3vw,36px)] leading-tight text-white caret-[#38BDF8] no-ring outline-none transition-colors placeholder:text-steel-500/70 focus:border-[#38BDF8] aria-[invalid=true]:border-[#7dd3fc]';
 
   if (status === 'done') {
     return (
@@ -123,7 +126,7 @@ export function CollaborateFlow() {
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-[#38BDF8]/40 text-[#38BDF8]">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </span>
-        <p className="mt-5 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.16em] text-[#7dd3fc]">{t(UI.doneK)}</p>
+        <p className="mt-5 font-sans text-[13px] font-medium text-[#7dd3fc]">{t(UI.doneK)}</p>
         <p className="display mt-3 text-[clamp(28px,4vw,40px)] text-ice-100">{t(UI.doneT)}</p>
         <p className="mt-4 text-[15px] leading-relaxed text-steel-300">
           {t(mailed ? UI.doneMail : UI.doneSaved)} <span className="whitespace-nowrap text-ice-100">{email.trim()}</span>.
@@ -151,7 +154,7 @@ export function CollaborateFlow() {
               disabled={i > step}
               onClick={() => { setError(''); setStep(i); }}
               aria-current={i === step ? 'step' : undefined}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.12em] transition-colors disabled:cursor-default ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 font-sans text-[13px] font-medium tracking-normal transition-colors disabled:cursor-default ${
                 i === step ? 'border-[#38BDF8]/50 bg-[#38BDF8]/10 text-ice-100' : i < step ? 'border-white/15 text-ice-300 hover:text-ice-100' : 'border-white/[0.06] text-steel-500'
               }`}
             >
@@ -207,7 +210,7 @@ export function CollaborateFlow() {
             {step === 2 && (
               <>
                 <p id="c-topic" className="text-center text-[15px] text-steel-300">{t(UI.q3)}</p>
-                <div role="radiogroup" aria-labelledby="c-topic" className="flex flex-wrap justify-center gap-2">
+                <div role="radiogroup" aria-labelledby="c-topic" className="flex max-w-xl flex-wrap justify-center gap-2">
                   {TOPICS.map((o) => (
                     <button
                       key={o.id}
@@ -215,7 +218,7 @@ export function CollaborateFlow() {
                       role="radio"
                       aria-checked={topic === o.id}
                       onClick={() => setTopic(o.id)}
-                      className={`min-h-11 rounded-full border px-4 text-[14px] transition-colors ${
+                      className={`min-h-11 rounded-full border px-4 font-sans text-[14px] font-medium transition-colors ${
                         topic === o.id ? 'border-ice-100 bg-ice-100 text-night-950' : 'border-white/12 text-ice-300 hover:border-white/30 hover:text-ice-100'
                       }`}
                     >
@@ -223,16 +226,16 @@ export function CollaborateFlow() {
                     </button>
                   ))}
                 </div>
-                <label htmlFor="c-note" className="sr-only">{t(UI.note)}</label>
+                <label htmlFor="c-note" className="mt-2 text-center text-[14px] text-steel-300">{t(UI.note)}</label>
                 <input
                   ref={input}
                   id="c-note"
                   maxLength={280}
                   enterKeyHint="send"
-                  placeholder={t(UI.note)}
+                  placeholder={t(topic === 'academic' ? UI.notePhAcademic : UI.notePh)}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full max-w-lg border-0 border-b border-white/15 bg-transparent pb-2 text-center text-[16px] text-ice-100 caret-[#38BDF8] no-ring outline-none placeholder:text-steel-500 focus:border-[#38BDF8]"
+                  className="w-full max-w-lg border-0 border-b border-white/15 bg-transparent pb-2 text-center font-sans not-italic text-[16px] text-white caret-[#38BDF8] no-ring outline-none placeholder:text-steel-500 focus:border-[#38BDF8]"
                 />
               </>
             )}

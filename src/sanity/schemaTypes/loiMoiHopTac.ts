@@ -17,6 +17,7 @@ export const loiMoiHopTac = defineType({
           { title: 'Photography & Visuals', value: 'photography' },
           { title: 'Brand / Media Strategy', value: 'brand' },
           { title: 'Youth & International Project', value: 'youth' },
+          { title: 'NCKH & Cuộc thi Học thuật', value: 'academic' },
           { title: 'Other', value: 'other' },
         ],
       },

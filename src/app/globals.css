@@ -626,8 +626,8 @@ html[lang='ko'] .vhs-kanji-l { transform: translateY(-58%); }
 .brand-mark { font-family: var(--font-newsreader), Georgia, serif !important; letter-spacing: -0.015em !important; font-stretch: 100% !important; }
 
 /* ── /gallery/[slug]: colour-adaptive room + liquid glass ── */
-.album-washes { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #060a10; overflow: hidden; }
-.album-washes .wash { position: absolute; width: 62vmax; height: 62vmax; border-radius: 50%; filter: blur(110px); opacity: 0.40; will-change: transform; animation: wash-breathe 18s ease-in-out infinite alternate; transition: background 1.2s ease; }
+.album-washes { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: transparent; overflow: hidden; }
+.album-washes .wash { position: absolute; width: 62vmax; height: 62vmax; border-radius: 50%; filter: blur(110px); opacity: 0.22; will-change: transform; animation: wash-breathe 18s ease-in-out infinite alternate; transition: background 1.2s ease; }
 .wash-a { left: -14vmax; top: -18vmax; background: var(--album-a); }
 .wash-b { right: -18vmax; top: 18vh; background: var(--album-b); animation-delay: -6s !important; }
 .wash-c { left: 22vw; bottom: -34vmax; background: color-mix(in srgb, var(--album-a) 55%, var(--album-b)); opacity: 0.22 !important; animation-delay: -12s !important; }
@@ -639,7 +639,6 @@ html[lang='ko'] .vhs-kanji-l { transform: translateY(-58%); }
   border: 1px solid rgb(255 255 255 / 0.12);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 24px 60px -15px rgb(0 0 0 / 0.65);
 }
-html:has(.album-room) .ambient-liquid { visibility: hidden; }
 
 /* ── Mobile legibility & ergonomics ── */
 @media (min-width: 768px) {
@@ -712,3 +711,22 @@ html[data-route-focus] #main { padding-top: 0 !important; }
 @media (prefers-reduced-motion: reduce) { .album-room { animation: none; } }
 
 .vhs-kanji, .vhs-floor, .vhs-cap { pointer-events: none; }
+
+/* per-frame ambient: registered colours so the room glides between photos */
+@property --album-a { syntax: '<color>'; inherits: true; initial-value: #3b5b8c; }
+@property --album-b { syntax: '<color>'; inherits: true; initial-value: #2a3550; }
+.album-room { transition: --album-a 900ms ease, --album-b 900ms ease; }
+.album-washes .wash { transition: background-color 900ms ease; }
+.lg { transition: border-color 900ms ease, background-color 900ms ease; border-color: color-mix(in srgb, var(--album-a, #fff) 22%, rgb(255 255 255 / 0.1)); }
+
+/* exhibition modes */
+.light-table { background: radial-gradient(120% 90% at 50% 0%, rgb(244 247 250 / 0.07), transparent 60%), #0c1218; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 30px 80px -40px rgb(244 247 250 / 0.12); }
+.filmframe > button { border-radius: 2px; box-shadow: 0 0 0 6px #05080c, 0 0 0 7px rgb(255 255 255 / 0.08); }
+.filmframe { position: relative; padding: 14px 10px 0; background:
+  radial-gradient(circle, rgb(244 247 250 / 0.22) 1.6px, transparent 2px) 0 4px / 14px 8px repeat-x,
+  radial-gradient(circle, rgb(244 247 250 / 0.22) 1.6px, transparent 2px) 0 100% / 14px 8px repeat-x; }
+.cinema-plate { box-shadow: 0 40px 120px -40px rgb(0 0 0 / 0.9); }
+.lookbook-mat > button { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
+.dna-hit { opacity: 1; }
+.dna-hit > button, .dna-hit > div { box-shadow: 0 0 0 1px color-mix(in srgb, var(--album-a) 70%, #fff), 0 0 40px -6px var(--album-a) !important; }
+.loupe-lens { position: fixed; left: 0; top: 0; z-index: 60; width: 180px; height: 180px; border-radius: 50%; pointer-events: none; opacity: 0; background-repeat: no-repeat; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6), 0 18px 40px rgb(0 0 0 / 0.6); transition: opacity 150ms; will-change: transform; }

@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { getAmbient } from '@/lib/ambientTheme';
 
 /**
  * Liquid-glass backdrop: a zero-dependency WebGL fragment shader (domain-warped
@@ -15,6 +16,7 @@ const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 
 const FRAG = `precision mediump float;
 uniform vec2 r;uniform float t;uniform vec2 m;uniform float mi;uniform float hero;
+uniform vec3 cA;uniform vec3 cB;uniform float ang;uniform float frq;uniform float gain;uniform float swl;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -25,6 +27,8 @@ void main(){
   float d=length(p-mp);
   float near=mi*exp(-d*d*5.);
   p+=(p-mp)*.18*near;                       /* cursor bends the surface */
+  float ca=cos(ang),sa=sin(ang);p=mat2(ca,-sa,sa,ca)*p*frq;   /* per-folder flow direction + wave frequency */
+  float rr=length(p);p=mat2(cos(swl*rr+t*.02*swl),-sin(swl*rr+t*.02*swl),sin(swl*rr+t*.02*swl),cos(swl*rr+t*.02*swl))*p; /* orbital swirl */
   vec2 q=vec2(fbm(p*.7+vec2(0.,t*.03)),fbm(p*.7+vec2(5.2,1.3)-t*.026));
   vec2 w=vec2(fbm(p*.6+1.8*q+vec2(1.7,9.2)+t*.018),fbm(p*.6+1.8*q+vec2(8.3,2.8)-t*.016));
   float f=fbm(p*.5+1.9*w);
@@ -37,10 +41,10 @@ void main(){
   vec3 obs=vec3(.016,.027,.051);            /* #04070D */
   vec3 steel=vec3(.027,.051,.078);          /* #070D14 */
   vec3 col=mix(obs,steel,smoothstep(.2,.8,f));
-  col+=vec3(.118,.533,.898)*sheen*.09*(.5+w.y);   /* #1E88E5 */
-  col+=vec3(.220,.741,.973)*ribbon*.2;           /* #38BDF8 */
-  col+=vec3(.729,.902,.992)*pow(ribbon,3.)*.18;   /* #BAE6FD */
-  col+=vec3(.220,.741,.973)*near*(.05+ribbon*.35);
+  col+=cA*sheen*.09*(.5+w.y)*gain;                 /* site: #1E88E5 */
+  col+=cB*ribbon*.2*gain;                          /* site: #38BDF8 */
+  col+=mix(cB,vec3(1.),.6)*pow(ribbon,3.)*.18*gain;
+  col+=cB*near*(.05+ribbon*.35)*gain;
   float v=smoothstep(1.35,.15,length(p*vec2(.75,1.)));
   col*=.55+.45*v;
   gl_FragColor=vec4(min(col,vec3(.42)),1.);
@@ -66,6 +70,7 @@ export function AmbientBackdrop() {
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
     let prog: WebGLProgram | null = null;
     let buf: WebGLBuffer | null = null;
+    let uA: WebGLUniformLocation | null = null, uB: WebGLUniformLocation | null = null, uAng: WebGLUniformLocation | null = null, uFrq: WebGLUniformLocation | null = null, uGain: WebGLUniformLocation | null = null, uSwl: WebGLUniformLocation | null = null;
     let uR: WebGLUniformLocation | null = null, uT: WebGLUniformLocation | null = null, uM: WebGLUniformLocation | null = null, uMi: WebGLUniformLocation | null = null, uH: WebGLUniformLocation | null = null;
     if (gl) {
       const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
@@ -86,6 +91,7 @@ export function AmbientBackdrop() {
         gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
         uR = gl.getUniformLocation(prog, 'r'); uT = gl.getUniformLocation(prog, 't');
         uM = gl.getUniformLocation(prog, 'm'); uMi = gl.getUniformLocation(prog, 'mi'); uH = gl.getUniformLocation(prog, 'hero');
+        uA = gl.getUniformLocation(prog, 'cA'); uB = gl.getUniformLocation(prog, 'cB'); uAng = gl.getUniformLocation(prog, 'ang'); uFrq = gl.getUniformLocation(prog, 'frq'); uGain = gl.getUniformLocation(prog, 'gain'); uSwl = gl.getUniformLocation(prog, 'swl');
       }
     }
     root.dataset.webgl = prog ? 'on' : 'off';
@@ -113,10 +119,15 @@ export function AmbientBackdrop() {
     window.addEventListener('resize', resize, { passive: true });
 
     let time = 0, last = performance.now(), raf = 0;
+    // lerped theme (colours glide between folders / frames)
+    const th = { ...getAmbient(), a: [...getAmbient().a] as number[], b: [...getAmbient().b] as number[] };
     const draw = () => {
       if (gl && prog) {
         gl.uniform2f(uR, canvas.width, canvas.height);
-        gl.uniform1f(uT, time);
+        gl.uniform1f(uT, time * th.speed + th.phase);
+        gl.uniform3f(uA, th.a[0], th.a[1], th.a[2]);
+        gl.uniform3f(uB, th.b[0], th.b[1], th.b[2]);
+        gl.uniform1f(uAng, th.angle); gl.uniform1f(uFrq, th.freq); gl.uniform1f(uGain, th.gain); gl.uniform1f(uSwl, th.swirl);
         gl.uniform2f(uM, cur.x * scale, (h - cur.y) * scale);
         gl.uniform1f(uMi, cur.on);
         gl.uniform1f(uH, hero);
@@ -129,6 +140,11 @@ export function AmbientBackdrop() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       time += dt; // accumulates forever, never resets
+      const goal = getAmbient(), e = Math.min(1, dt * 1.6);
+      for (let i = 0; i < 3; i++) { th.a[i] += (goal.a[i] - th.a[i]) * e; th.b[i] += (goal.b[i] - th.b[i]) * e; }
+      th.gain += (goal.gain - th.gain) * e; th.swirl += (goal.swirl - th.swirl) * e;
+      th.angle += (goal.angle - th.angle) * e; th.freq += (goal.freq - th.freq) * e;
+      th.speed = goal.speed; th.phase = goal.phase;
       if (!fine) { // touch: autonomous drift
         target.x = w * (0.5 + 0.32 * Math.sin(time * 0.13));
         target.y = h * (0.45 + 0.28 * Math.sin(time * 0.09 + 1.3));
