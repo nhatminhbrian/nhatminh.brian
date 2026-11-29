@@ -60,26 +60,26 @@ export const lensesI18n = [
 
 export const aboutI18n: Loc[] = [
   {
-    vi: 'Mình lớn lên trong một gia đình gắn bó sâu sắc với nhiếp ảnh. Ông mình là một phóng viên ảnh, và chính nhờ ông mà mình biết trân trọng nhiếp ảnh đường phố cùng sức mạnh của việc ghi lại đời thực.',
-    en: 'I grew up in a family with a deep connection to photography. My grandfather was a photojournalist, and it was through him that I first learned to appreciate street photography and the power of capturing real life.',
-    ko: '저는 사진과 깊은 인연이 있는 가정에서 자랐습니다. 할아버지는 사진기자셨고, 할아버지를 통해 처음으로 거리 사진의 가치와 실제 삶을 담아내는 힘을 알게 되었습니다.',
+    vi: 'Mình là Nguyễn Nhật Minh (Brian / @_wandergraph_), sinh viên năm hai hệ song bằng Kinh tế quốc tế và Truyền thông quốc tế tại Học viện Ngoại giao. Chiếc máy ảnh đến với mình từ những cuốn album cũ của ông ngoại - người từng đi khắp các tỉnh thành để chụp lại đời sống và văn hóa Việt Nam.',
+    en: "I'm Nguyen Nhat Minh (Brian / @_wandergraph_), a second-year dual-degree student in International Economics and International Communication at the Diplomatic Academy of Vietnam. My habit of carrying a camera started with my grandfather's old photo albums - documenting everyday life and local heritage across Vietnam.",
+    ko: '외교아카데미(DAV)에서 국제경제학과 국제커뮤니케이션학을 복수전공하고 있는 2학년 응우옌 녓 민(Brian / @_wandergraph_)입니다. 베트남 곳곳의 삶과 문화를 기록하시던 외할아버지의 오래된 사진 앨범을 보며 자연스럽게 카메라를 들게 되었습니다.',
   },
   {
-    vi: 'Lớn hơn, mình mê K-drama, MV ca nhạc và ngôn ngữ hình ảnh của các thương hiệu công nghệ. Điều đó dẫn mình đến một câu hỏi: liệu sự chân thực thô mộc của nhiếp ảnh đường phố có thể hòa quyện với sự sáng tạo, cảm xúc mãnh liệt và nhịp độ của truyền thông hiện đại?',
-    en: 'As I grew older, I became fascinated by K-dramas, music videos and the visual language of technology brands. That led me to a question: could the raw authenticity of street photography merge with the creativity, emotional intensity and pace of modern media?',
-    ko: '자라면서 K-드라마, 뮤직비디오, 그리고 테크 브랜드의 시각 언어에 매료되었습니다. 그러다 질문이 생겼습니다. 거리 사진의 날것 그대로의 진정성이 현대 미디어의 창의성, 감정의 강도, 속도와 만날 수 있을까?',
+    vi: 'Từ những ngày cầm máy đi lang thang khắp phố cổ Hà Nội đến lúc chạy hậu trường các sự kiện sinh viên, mình nhận ra làm kinh tế và làm hình ảnh có chung một điểm: đều phải quan sát thật kỹ trước khi lên tiếng. Một bên rèn cho mình cách đọc vấn đề bằng số liệu và tư duy hệ thống; bên còn lại giúp mình kể những câu chuyện con người sao cho gần gũi và có sức nặng.',
+    en: "From weekend walks through Hanoi's Old Quarter to running backstage coverage for student conferences, I've found that economics and visual storytelling share the same starting point: observing closely before speaking. One trains me to read markets and data systematically; the other lets me translate human stories with clarity and warmth.",
+    ko: "하노이 구시가지의 주말 골목부터 대학 행사의 백스테이지까지 기록하면서, 경제 분석과 시각 스토리텔링 모두 '말하기 전에 먼저 깊이 관찰하는 일'에서 시작된다는 것을 깨달았습니다.",
   },
   {
-    vi: 'Mình tin rằng giao điểm của hai thế giới ấy là nơi những câu chuyện thị giác ý nghĩa ra đời - không chỉ ghi lại khoảnh khắc, mà còn truyền tải cảm xúc, góc nhìn và tư duy đang đổi thay của người trẻ hôm nay.',
-    en: 'I believe the intersection of these two worlds is where meaningful visual stories emerge - stories that do not merely capture moments, but convey emotions, perspectives and the evolving mindset of today’s youth.',
-    ko: '저는 이 두 세계가 만나는 지점에서 의미 있는 시각적 이야기가 탄생한다고 믿습니다. 순간을 담는 데 그치지 않고, 감정과 시선, 그리고 변화하는 오늘날 청년들의 생각을 전하는 이야기입니다.',
+    vi: 'Với chiếc Canon 6D và ống kính 24-105mm f/4, mình không cố chụp những khung hình bóng bẩy kiểu sắp đặt - mình thích giữ lại ánh sáng thật, nhịp điệu thật và cảm xúc tự nhiên nhất của khoảnh khắc.',
+    en: 'Shooting on a Canon 6D with a 24-105mm f/4 lens, I rarely aim for overly staged perfection - I care more about honest light, natural pacing, and the unscripted energy of a moment.',
+    ko: 'Canon 6D와 24-105mm f/4 렌즈로 연출된 완벽함보다는 솔직한 빛과 자연스러운 순간의 온도를 담아내고 있습니다.',
   },
 ];
 
 export const visionI18n: Loc = {
-  vi: 'Nhiếp ảnh và quay phim không chỉ là ghi lại khoảnh khắc - đó là một ngôn ngữ kể chuyện, nơi cảm xúc, ký ức và bản sắc đan vào nhau trong từng khung hình. Trong tác phẩm của mình, mình nhấn mạnh sự tương phản và đối lập để làm hiện lên nhiều chiều kích của chính mình và thế giới quanh mình.',
-  en: 'Photography and videography are more than capturing moments - they are a storytelling language where emotions, memories and identities intertwine in every frame. In my work, I emphasize contrasts and oppositions to reveal the multidimensional nature of both myself and the world around me.',
-  ko: '사진과 영상은 순간을 담는 것 이상입니다. 감정과 기억, 정체성이 매 프레임마다 얽히는 이야기의 언어입니다. 저는 작업에서 대비와 대립을 강조해 저 자신과 주변 세계의 다층적인 모습을 드러냅니다.',
+  vi: 'Mình chụp để giữ lại những gì mắt thường dễ lướt qua - một vệt nắng chiều trên cầu Long Biên, ánh mắt tập trung trước giờ lên sân khấu, hay nhịp sống bình dị của Hà Nội.',
+  en: 'I shoot to hold onto what the eye easily passes by - late afternoon sun on Long Bien Bridge, quiet focus before stepping on stage, and the everyday rhythm of Hanoi.',
+  ko: '무심코 지나치기 쉬운 장면들을 붙잡기 위해 셔터를 누릅니다 - 롱비엔 다리 위의 늦은 오후 햇살, 무대에 오르기 직전의 집중된 눈빛, 그리고 하노이의 담백한 일상처럼요.',
 };
 
 export const philosophyI18n: Loc[] = [

@@ -730,3 +730,29 @@ html[data-route-focus] #main { padding-top: 0 !important; }
 .dna-hit { opacity: 1; }
 .dna-hit > button, .dna-hit > div { box-shadow: 0 0 0 1px color-mix(in srgb, var(--album-a) 70%, #fff), 0 0 40px -6px var(--album-a) !important; }
 .loupe-lens { position: fixed; left: 0; top: 0; z-index: 60; width: 180px; height: 180px; border-radius: 50%; pointer-events: none; opacity: 0; background-repeat: no-repeat; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6), 0 18px 40px rgb(0 0 0 / 0.6); transition: opacity 150ms; will-change: transform; }
+
+/* ── 4-stage cassette player (components/gallery/cassette.ts) ── */
+.cp-scene { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.cp-out { background: rgb(6 10 16 / 0.92); }
+.cp-case { position: fixed; transform-style: preserve-3d; will-change: transform, opacity; }
+.cp-shell { position: absolute; inset: 6%; border-radius: 6px; display: grid; place-items: start center; padding-top: 12%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25), inset 0 -40px 60px rgb(0 0 0 / 0.35); }
+.cp-shell b, .cp-tape b { font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em; color: #05080c; background: #f4f7fa; padding: 3px 6px; border-radius: 2px; }
+.cp-r { position: absolute; top: 48%; left: 22%; width: 18%; aspect-ratio: 1; border-radius: 50%; background: #0b1016; box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.5); }
+.cp-r2 { left: auto; right: 22%; }
+.cp-lid { position: absolute; inset: 0; border-radius: 4px; background: #0b1016 center / cover no-repeat; transform-origin: left center; backface-visibility: hidden; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); will-change: transform; }
+.cp-stage { position: fixed; inset: 0; display: grid; place-items: center; perspective: 1600px; will-change: transform, opacity; }
+.cp-iso { transform: rotateX(52deg) rotateZ(-32deg); transform-style: preserve-3d; }
+.cp-body { position: relative; width: min(64vw, 420px); aspect-ratio: 1.6; border-radius: 18px; background: linear-gradient(145deg, #efe9dc, #cfc7b6); box-shadow: 0 2px 0 #fff inset, 0 -6px 0 #b4ab98 inset, 14px 18px 0 #9a917e, 30px 40px 60px rgb(0 0 0 / 0.55); }
+.cp-grille { position: absolute; top: 9%; right: 7%; width: 30%; height: 42%; border-radius: 10px; background: radial-gradient(circle, #6f685a 1.4px, transparent 1.8px) 0 0 / 8px 8px; }
+.cp-wheel { position: absolute; right: -10px; top: 60%; width: 14px; height: 24%; border-radius: 4px; background: repeating-linear-gradient(0deg, #8f8776 0 2px, #bdb4a1 2px 4px); }
+.cp-jack { position: absolute; left: -6px; top: 18%; width: 8px; height: 8px; border-radius: 50%; background: #2a2a2a; box-shadow: 0 0 0 2px #a59c88; }
+.cp-jack-2 { top: 30%; }
+.cp-bay { position: absolute; left: 7%; top: 9%; width: 54%; height: 52%; border-radius: 8px; background: #12161c; box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.6); overflow: hidden; perspective: 600px; }
+.cp-window { position: absolute; left: 14%; right: 14%; top: 34%; height: 34%; border-radius: 6px; background: rgb(255 255 255 / 0.06); display: flex; justify-content: space-around; align-items: center; z-index: 2; }
+.cp-reel { width: 26%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#f4f7fa 0 10deg, transparent 10deg 60deg); box-shadow: 0 0 0 2px rgb(244 247 250 / 0.6); will-change: transform; }
+.cp-tape { position: absolute; inset: 10% 6%; border-radius: 4px; display: grid; place-items: start center; padding-top: 6%; z-index: 1; will-change: transform, opacity; }
+.cp-baylid { position: absolute; inset: 0; z-index: 3; border-radius: 8px; background: linear-gradient(160deg, rgb(40 48 60 / 0.55), rgb(10 14 20 / 0.35)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3); transform-origin: top center; will-change: transform; }
+.cp-keys { position: absolute; left: 7%; bottom: 10%; width: 54%; height: 18%; display: flex; gap: 4%; }
+.cp-key { flex: 1; border-radius: 4px; background: linear-gradient(#f9f6ee, #d8d0bf); box-shadow: 0 4px 0 #a89f8b; will-change: transform; }
+.cp-play { background: linear-gradient(var(--rim, #38bdf8), color-mix(in srgb, var(--rim, #38bdf8) 70%, #000)); }
+.cp-iris { position: fixed; left: var(--x); top: var(--y); width: 260vmax; height: 200vmax; border-radius: 46% / 52%; transform: translate(-50%, -50%) scale(0.04); background: #060a10; box-shadow: 0 0 0 2px color-mix(in srgb, var(--rim) 80%, #fff), 0 0 120px 30px color-mix(in srgb, var(--rim) 55%, transparent); will-change: transform; }

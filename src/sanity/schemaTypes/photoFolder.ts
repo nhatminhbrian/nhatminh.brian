@@ -78,6 +78,7 @@ export const photoFolder = defineType({
     defineField({ name: 'organization', title: 'Đơn vị / khách hàng', type: 'string', group: 'info', description: 'VD: Khoa Kinh tế Quốc tế', validation: (r) => r.required() }),
     defineField({ name: 'location', title: 'Địa điểm', type: 'string', group: 'info' }),
     defineField({ name: 'accentColor', title: 'Màu nhấn của phòng trưng bày (hex)', type: 'string', group: 'info', description: 'Tùy chọn, VD: #C8102E. Để trống để web tự lấy màu từ ảnh bìa.', validation: (r) => r.regex(/^#([0-9a-fA-F]{6})$/, { name: 'hex' }).warning('Dùng dạng #RRGGBB') }),
+    defineField({ name: 'instagramUrl', title: 'Bài gốc trên Instagram', type: 'url', group: 'info' }),
     defineField({ name: 'secondaryColor', title: 'Màu phụ của phòng trưng bày (hex)', type: 'string', group: 'info', description: 'Tùy chọn, đi cùng Màu nhấn.', validation: (r) => r.regex(/^#([0-9a-fA-F]{6})$/, { name: 'hex' }).warning('Dùng dạng #RRGGBB') }),
     defineField({
       name: 'motionPreset',

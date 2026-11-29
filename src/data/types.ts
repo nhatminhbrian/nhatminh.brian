@@ -111,7 +111,7 @@ export type ShowcaseItem = {
 
 /* ───────── Gallery folders (one event / shoot = one folder) ───────── */
 
-export type PartnerGroup = 'hvng' | 'sseayp' | 'art' | 'community' | 'street';
+export type PartnerGroup = 'hvng' | 'sseayp' | 'art' | 'community' | 'street' | 'instagram';
 
 /**
  * A single event folder. Each entry is independent - add one and it is indexed
@@ -147,6 +147,7 @@ export type PhotoFolder = {
   /** album layout; 'auto' or empty lets the site choose (see lib/exhibition.ts) */
   exhibitionMode?: ExhibitionMode;
   secondaryColor?: string;
+  instagramUrl?: string;
   motionPreset?: 'auto' | 'gentle-drift' | 'diagonal-sweep' | 'tidal-pulse' | 'orbital-swirl';
   coverImage: MediaRef;
   images: MediaRef[];

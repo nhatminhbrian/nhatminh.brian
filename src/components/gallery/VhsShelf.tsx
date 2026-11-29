@@ -10,6 +10,8 @@ import type { ResolvedMedia } from '@/data/types';
 
 export type ShelfFolder = {
   id: string;
+  /** room colour for the cassette shell / Play key during the opening */
+  accent?: string;
   /** defaults to /gallery/<id> */
   href?: string;
   title: { vi: string; en?: string; ko?: string };
@@ -232,7 +234,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
     const j = Math.round(st.current.s);
     const folder = folders[((j % N) + N) % N];
     const cover = tapeRefs.current[j]?.querySelector('.cv-art') as HTMLElement | null;
-    openCassette(cover, folder.cover.src, hrefOf(folder), () => router.push(hrefOf(folder)));
+    openCassette(cover, folder.cover.src, hrefOf(folder), () => router.push(hrefOf(folder)), { color: folder.accent, vol: String(((j % N) + N) % N + 1).padStart(2, '0') });
   }, [N, folders, router]);
 
   // remember the tape under the playhead, so coming back from an album lands on the same cassette
@@ -297,6 +299,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
         <div className="absolute left-1/2 top-[8%] h-0 w-0 [transform-style:preserve-3d]">
           {tapes.map((t, j) => {
             const center = j === centerJ;
+            const near = Math.abs(j - centerJ) <= 16; // only tapes near the playhead load artwork
             return (
               <div
                 key={j}
@@ -312,14 +315,14 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
                 className="tape absolute left-[calc(var(--ws)/-2)] top-0 h-[var(--H)] w-[var(--ws)] [transform-style:preserve-3d] will-change-transform"
               >
                 <div className="sp">
-                  <span className="sp-thumb"><Image src={t.cover.src} alt="" fill sizes="40px" quality={50} className="object-cover" /></span>
+                  <span className="sp-thumb">{near && <Image src={t.cover.src} alt="" fill sizes="40px" quality={50} className="object-cover" />}</span>
                   <span className="sp-title">{pick(t.title, locale)}</span>
                   <span className="sp-vol">VOL. {String((j % N) + 1).padStart(2, '0')}</span>
                   <span className="sp-badge">ARCH-6D</span>
                 </div>
                 <div className="cv">
                   <span className="cv-head"><span>NHAT MINH BRIAN - VISUAL ARCHIVE</span><span className="cv-badge">VHS / RAW</span></span>
-                  <span className="cv-art"><Image src={t.cover.src} alt={t.cover.alt} fill sizes="(min-width: 768px) 30vw, 60vw" className="object-cover" /></span>
+                  <span className="cv-art">{Math.abs(j - centerJ) <= 3 && <Image src={t.cover.src} alt={t.cover.alt} fill sizes="(min-width: 768px) 30vw, 60vw" className="object-cover" />}</span>
                 </div>
               </div>
             );

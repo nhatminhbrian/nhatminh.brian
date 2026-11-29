@@ -27,6 +27,7 @@ export const partnerGroupOptions = [
   { title: 'Triển lãm & Nghệ thuật', value: 'art' },
   { title: 'Cấp 3 & Cộng đồng', value: 'community' },
   { title: 'Street & Travel', value: 'street' },
+  { title: '@_wandergraph_ (Instagram)', value: 'instagram' },
 ];
 
 /** Studio “Bản dịch” group: EN and KO versions of the text fields. Vietnamese stays in the

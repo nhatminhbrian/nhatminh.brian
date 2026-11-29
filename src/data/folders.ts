@@ -33,6 +33,7 @@ export const partnerGroups: { id: PartnerGroup; label: string; hint: string }[] 
   { id: 'art', label: 'Triển lãm & Nghệ thuật', hint: 'Concept, studio, bảo tàng, triển lãm' },
   { id: 'community', label: 'Cấp 3 & Cộng đồng', hint: 'THPT Chuyên Ngoại ngữ, CLB, dự án cộng đồng' },
   { id: 'street', label: 'Street & Travel', hint: 'Phố, di sản, du lịch' },
+  { id: 'instagram', label: '@_wandergraph_', hint: 'Mỗi bài đăng Instagram là một bộ ảnh' },
 ];
 
 export const DEFAULT_GEAR = 'CANON 6D • EF 24-105MM F/4';

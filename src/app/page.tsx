@@ -118,62 +118,67 @@ export default async function HomePage() {
         <PitchAchievements presets={presets} achievements={pitchAch} />
       </Suspense>
 
-      {/* ─── Dual-lens bio ────────────────────────────────── */}
+      {/* ─── Dual-lens bio: editorial split-lens bento ─────── */}
       <section className="frame mt-16" aria-labelledby="lens-title">
         <Marker index="(A/B)" label={<T k="home.dualLens" />} />
-        <div className="mt-10 grid gap-10 md:grid-cols-12">
-          <Reveal className="md:col-span-5">
-            <h2 id="lens-title" className="display text-[clamp(2.75rem,6vw,5.5rem)]">
-              <T k="home.dualTitle" />
-            </h2>
-            <div className="print relative mt-10 aspect-[3/4] w-3/4 md:w-full">
-              <Photo media={podium} fill sizes="(min-width: 768px) 40vw, 75vw" />
+        <Reveal className="mt-10 grid items-stretch gap-4 md:grid-cols-12 md:gap-6">
+          <h2 id="lens-title" className="display self-end text-[clamp(2.75rem,6vw,5.5rem)] md:col-span-5">
+            <T k="home.dualTitle" />
+          </h2>
+          <figure className="lg overflow-hidden rounded-[28px] p-2 md:col-span-7">
+            <div className="print relative aspect-[16/9] overflow-hidden rounded-[22px]">
+              <Photo media={podium} fill sizes="(min-width: 768px) 58vw, 100vw" />
             </div>
-            <p className="mt-3 ui-label text-[0.625rem] text-steel-400">Fig. 02 - Diplomatic Academy of Viet Nam</p>
-          </Reveal>
+            <figcaption className="px-3 pb-1 pt-3 ui-label text-[0.6875rem] text-steel-400">Fig. 02 - Diplomatic Academy of Viet Nam</figcaption>
+          </figure>
+        </Reveal>
 
-          <div className="grid gap-4 self-start md:col-span-7">
-            {lensesI18n.map((lens, i) => (
-              <Reveal key={lens.index} delay={i * 0.1} className="border-t border-white/[0.06] pt-8 md:pt-12">
-                <p className="flex items-baseline justify-between gap-4">
-                  <span className="shrink-0 whitespace-nowrap ui-label text-[0.6875rem] text-steel-300">{lens.index} <L t={lens.label} /></span>
-                  <span className="text-right ui-label text-[0.625rem] text-steel-400">{lens.meta}</span>
-                </p>
-                <h3 className="mt-6 font-display font-medium text-4xl text-ice-100 md:text-5xl"><L t={lens.title} /></h3>
-                <p className="mt-1 font-display font-medium text-xl text-steel-300"><L t={lens.sub} /></p>
-                <div className="mt-6 space-y-4">
-                  {lens.body.map((p) => (
-                    <p key={p.en} className="prose-ice"><L t={p} /></p>
-                  ))}
-                </div>
-              </Reveal>
-            ))}
-          </div>
+        <div className="relative mt-4 grid gap-4 md:mt-6 md:grid-cols-2 md:gap-6">
+          {lensesI18n.map((lens, i) => (
+            <Reveal key={lens.index} delay={i * 0.1} className="lg rounded-[28px] p-6 md:p-9">
+              <p className="flex items-baseline justify-between gap-4">
+                <span className="shrink-0 whitespace-nowrap ui-label text-[0.6875rem] text-steel-300">{lens.index} <L t={lens.label} /></span>
+                <span className="text-right ui-label text-[0.625rem] text-steel-400">{lens.meta}</span>
+              </p>
+              <h3 className="mt-6 font-display font-medium text-4xl text-ice-100 md:text-5xl"><L t={lens.title} /></h3>
+              <p className="mt-1 font-display font-medium text-xl text-steel-300"><L t={lens.sub} /></p>
+              <div className="mt-6 space-y-4">
+                {lens.body.map((p) => (
+                  <p key={p.en} className="prose-ice"><L t={p} /></p>
+                ))}
+              </div>
+            </Reveal>
+          ))}
+          {/* optical crosshair joining the two lenses */}
+          <span aria-hidden className="lens-cross pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border border-white/15 bg-night-950/80 px-4 py-2 ui-label text-[0.625rem] text-ice-100 backdrop-blur-xl md:inline-flex">
+            <span className="text-[#38BDF8]">[ + ]</span> A × B // One perspective
+          </span>
         </div>
       </section>
 
-      {/* ─── About & philosophy ───────────────────────────── */}
+      {/* ─── About: right-anchored magazine spread ────────── */}
       <section className="frame mt-32" aria-labelledby="about-title">
         <Marker index="(05)" label={<T k="home.about" />} />
-        <div className="mt-10 grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <div className="print relative aspect-[2/3]">
-              <Photo media={about} fill sizes="(min-width: 768px) 33vw, 100vw" />
-            </div>
+        <h2 id="about-title" className="display mt-10 max-w-[18ch] text-[clamp(2.5rem,6vw,5.5rem)] [text-wrap:balance]">
+          <T k="home.aboutTitle" />
+        </h2>
+        <div className="mt-12 grid gap-12 md:grid-cols-[1.35fr_0.85fr] md:gap-16">
+          <div className="space-y-6 self-center">
+            {aboutI18n.map((p) => (
+              <p key={p.en} className="prose-ice text-[1.0625rem] leading-relaxed"><L t={p} /></p>
+            ))}
           </div>
-          <div className="md:col-span-7 md:col-start-6">
-            <h2 id="about-title" className="display text-[clamp(2.5rem,5vw,4.5rem)]">
-              <T k="home.aboutTitle" />
-            </h2>
-            <div className="mt-8 space-y-5">
-              {aboutI18n.map((p) => (
-                <p key={p.en} className="prose-ice"><L t={p} /></p>
-              ))}
+          <div className="relative pb-24 md:pb-28">
+            <div className="print relative aspect-[3/4] overflow-hidden rounded-[22px]">
+              <Photo media={about} fill sizes="(min-width: 768px) 32vw, 100vw" />
             </div>
-            <blockquote className="mt-10 border-l border-steel-600 pl-6 font-display font-medium text-2xl leading-snug text-ice-100">
-              <L t={visionI18n} />
-            </blockquote>
-            <p className="signature mt-8 -rotate-3 text-right text-5xl text-steel-300 md:text-6xl">@_wandergraph_</p>
+            <aside className="lg absolute -bottom-2 left-0 right-6 rounded-[22px] p-5 md:-left-16 md:right-10 md:p-6">
+              <p className="font-display text-[1.15rem] leading-snug text-ice-100"><L t={visionI18n} /></p>
+              <p className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="ui-label text-[0.625rem] text-steel-300">CANON EOS 6D · EF 24-105MM F/4 · HANOI</span>
+                <span className="signature -rotate-3 text-3xl text-steel-300">@_wandergraph_</span>
+              </p>
+            </aside>
           </div>
         </div>
 

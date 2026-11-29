@@ -9,7 +9,7 @@ import type { ResolvedMedia } from '@/data/types';
 import { Lightbox } from './Lightbox';
 import { useAlbumTone } from './AlbumRoom';
 import Link from 'next/link';
-import { ACTIVE_KEY, FROM_KEY, RETURN_KEY } from './cassette';
+import { ACTIVE_KEY, FROM_KEY, closeCassette } from './cassette';
 
 const BACK = { vi: 'Đóng cuộn băng', en: 'Back to shelf', ko: '선반으로 돌아가기' };
 
@@ -18,11 +18,14 @@ export function BackToShelf({ slug }: { slug: string }) {
   const router = useRouter();
   const { locale } = useLocale();
   const close = useCallback(() => {
-    try { sessionStorage.setItem(RETURN_KEY, '1'); sessionStorage.setItem(ACTIVE_KEY, slug); } catch {}
+    try { sessionStorage.setItem(ACTIVE_KEY, slug); } catch {}
     let fromShelf = false;
-    try { fromShelf = sessionStorage.getItem(FROM_KEY) === window.location.pathname; sessionStorage.removeItem(FROM_KEY); } catch {}
-    if (fromShelf) router.back();
-    else router.push('/gallery');
+    try { fromShelf = sessionStorage.getItem(FROM_KEY) === window.location.pathname; } catch {}
+    closeCassette(() => {
+      try { sessionStorage.removeItem(FROM_KEY); } catch {}
+      if (fromShelf) router.back();
+      else router.push('/gallery');
+    });
   }, [router, slug]);
 
   useEffect(() => {

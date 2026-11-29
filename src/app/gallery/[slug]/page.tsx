@@ -77,6 +77,7 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
             <div><dt className="text-ice-100/50"><T k="gallery.colFrames" /></dt><dd className="mt-1 tabular-nums text-ice-100">{frames}</dd></div>
             {f.location && <div className="col-span-2"><dt className="text-ice-100/50"><T k="gallery.place" /></dt><dd className="mt-1 normal-case tracking-normal text-ice-100"><Tr item={tx} k="location" /></dd></div>}
             <div className="col-span-2"><dt className="text-ice-100/50"><T k="gallery.kit" /></dt><dd className="mt-1 text-ice-100">{gear}</dd></div>
+            {f.instagramUrl && <div className="col-span-2"><dt className="text-ice-100/50">Instagram</dt><dd className="mt-1"><a href={f.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-ice-100 underline-offset-4 hover:underline md:min-h-0">@_wandergraph_ ↗</a></dd></div>}
           </dl>
         </div>
 

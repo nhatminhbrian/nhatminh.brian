@@ -41,6 +41,7 @@ export default async function GalleryPage() {
       year: f.year,
       date: f.date,
       count: f.images.length,
+      accent: f.accentColor,
       cover: f.coverImage,
       featured: f.featured,
       gear: f.gear,
