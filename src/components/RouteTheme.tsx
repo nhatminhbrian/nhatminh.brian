@@ -19,7 +19,9 @@ export function RouteTheme() {
     const m = /^\/portfolios\/([^/]+)\/?$/.exec(pathname);
     if (m && EDITIONS.has(m[1])) root.dataset.routeEdition = m[1];
     else delete root.dataset.routeEdition;
-    return () => { delete root.dataset.routeEdition; };
+    if (pathname.startsWith('/studio')) root.dataset.routeStudio = '1';
+    else delete root.dataset.routeStudio;
+    return () => { delete root.dataset.routeEdition; delete root.dataset.routeStudio; };
   }, [pathname]);
   return null;
 }

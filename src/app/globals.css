@@ -531,3 +531,10 @@ html[data-route-edition] .ambient-liquid { visibility: hidden; }
   .cv-cols { grid-template-columns: 1fr 1fr !important; }
   a { color: inherit !important; text-decoration: none !important; }
 }
+
+/* /studio: Sanity owns the whole viewport, so the site chrome steps aside */
+html[data-route-studio] header.fixed,
+html[data-route-studio] footer,
+html[data-route-studio] .folio-pill,
+html[data-route-studio] .grain { display: none !important; }
+html[data-route-studio] #main { padding-top: 0 !important; }
