@@ -3,7 +3,7 @@ import { GalleryArchive, type ArchiveFolder } from '@/components/gallery/Gallery
 import { T } from '@/components/i18n/LanguageProvider';
 import { getFolders, partnerGroups, resolve } from '@/lib/content';
 import { editions } from '@/data/portfolios';
-import { VhsShelf, type ShelfFolder } from '@/components/gallery/VhsShelf';
+import { type ShelfFolder } from '@/components/gallery/VhsShelf';
 
 export const metadata: Metadata = {
   title: 'Gallery',
@@ -70,8 +70,7 @@ export default async function GalleryPage() {
         <h1 className="display text-4xl font-medium tracking-[-0.015em] md:col-span-8 md:text-6xl"><T k="gallery.title" /></h1>
         <p className="prose-ice self-end md:col-span-4"><T k="gallery.lede" /></p>
       </header>
-      <VhsShelf folders={shelf} />
-      <GalleryArchive folders={items} groups={partnerGroups.map(({ id, label }) => ({ id, label }))} />
+      <GalleryArchive folders={items} groups={partnerGroups.map(({ id, label }) => ({ id, label }))} shelf={shelf} />
     </div>
   );
 }

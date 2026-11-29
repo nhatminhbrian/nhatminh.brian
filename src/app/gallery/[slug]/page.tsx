@@ -6,6 +6,7 @@ import { MasonryGallery } from '@/components/gallery/MasonryGallery';
 import { T, Tr, TrParas } from '@/components/i18n/LanguageProvider';
 import { getFolderBySlug, getFolderSlugs, partnerGroups } from '@/lib/content';
 import { DEFAULT_GEAR } from '@/data/folders';
+import { AlbumRoom } from '@/components/gallery/AlbumRoom';
 
 export async function generateStaticParams() {
   const slugs = await getFolderSlugs();
@@ -38,9 +39,11 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
   const group = partnerGroups.find((g) => g.id === f.partnerGroup);
 
   return (
+    <AlbumRoom slug={f.id} cover={f.coverImage.src} accent={f.accentColor}>
     <article>
       <header className="frame grid gap-6 pb-12 pt-10 md:grid-cols-12 md:pt-16">
-        <nav aria-label="Breadcrumb" className="eyebrow flex flex-wrap gap-x-2 md:col-span-12">
+        <nav aria-label="Breadcrumb" className="eyebrow flex flex-wrap items-center gap-x-2 md:col-span-12">
+          <Link href="/gallery" className="lg mr-3 inline-flex min-h-9 items-center rounded-full px-4 normal-case tracking-normal text-ice-100 hover:text-white"><T k="gallery.backAll" /></Link>
           <Link href="/gallery" className="hover:text-ice-100">(01) Gallery</Link>
           <span aria-hidden>/</span>
           <span>{f.year}</span>
@@ -54,14 +57,14 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
           <h1 className="display mt-4 text-[clamp(3rem,9vw,8rem)]"><Tr item={tx} k="title" /></h1>
           <p className="mt-3 font-display font-medium text-xl text-steel-300"><Tr item={tx} k="organization" /></p>
         </div>
-        <dl className="glass grid grid-cols-2 gap-4 self-end rounded-2xl p-5 ui-label text-[0.6875rem] md:col-span-3">
+        <dl className="lg grid grid-cols-2 gap-4 self-end rounded-2xl p-5 ui-label text-[0.6875rem] md:col-span-3">
           <div><dt className="text-steel-400"><T k="gallery.date" /></dt><dd className="mt-1 text-ice-100">{formatDate(f.date)}</dd></div>
           <div><dt className="text-steel-400"><T k="gallery.colFrames" /></dt><dd className="mt-1 text-ice-100">{String(f.images.length).padStart(2, '0')}</dd></div>
           {f.location && <div className="col-span-2"><dt className="text-steel-400"><T k="gallery.place" /></dt><dd className="mt-1 normal-case tracking-normal text-ice-100"><Tr item={tx} k="location" /></dd></div>}
           <div className="col-span-2"><dt className="text-steel-400"><T k="gallery.kit" /></dt><dd className="mt-1 text-ice-100">{f.gear ?? DEFAULT_GEAR}</dd></div>
         </dl>
         {curator.length > 0 && (
-          <aside className="border-y border-white/[0.06] py-6 md:col-span-12" aria-label="Curator's note">
+          <aside className="lg rounded-2xl p-6 md:col-span-12 md:p-8" aria-label="Curator's note">
             <p className="eyebrow"><T k="gallery.curator" /></p>
             <ol className="mt-5 grid gap-6 md:grid-cols-3 md:gap-10">
               {curator.map((k, i) => (
@@ -76,7 +79,7 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
           </aside>
         )}
         {(f.summary || f.story?.length) && (
-          <div className="space-y-4 md:col-span-7">
+          <div className="lg space-y-4 rounded-2xl p-6 md:col-span-8 md:p-8">
             {f.summary && <p className="prose-ice text-lg"><Tr item={tx} k="summary" /></p>}
             {f.story?.length ? <TrParas item={tx} k="story" className="prose-ice" /> : null}
           </div>
@@ -87,16 +90,21 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
         <div className="print relative aspect-[16/9] md:aspect-[21/9]">
           <Photo media={f.coverImage} fill priority sizes="100vw" />
         </div>
+        <p className="lg mt-3 inline-flex rounded-full px-4 py-2 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.08em] text-ice-100/85">
+          {(f.gear ?? DEFAULT_GEAR).replace(/•/g, '·')}{f.location ? ` · ${f.location}` : ''}
+        </p>
       </div>
 
       <section className="frame mt-12 md:mt-20" aria-label={`${f.title} photographs`}>
+        <div className="lg rounded-3xl p-3 md:p-5">
         <MasonryGallery photos={f.images} label={f.title} gear={f.gear ?? DEFAULT_GEAR} />
+        </div>
       </section>
 
       <nav aria-label="Next folder" className="frame mt-24 grid gap-6 md:grid-cols-12">
         <Link href="/gallery" className="eyebrow self-end hover:text-ice-100 md:col-span-3"><T k="gallery.backAll" /></Link>
         {next && next.id !== f.id && (
-          <Link href={`/gallery/${next.id}`} className="glass glass-sheen group flex items-center gap-5 rounded-3xl p-4 md:col-span-9">
+          <Link href={`/gallery/${next.id}`} className="lg group flex items-center gap-5 rounded-3xl p-4 md:col-span-9">
             <span className="print relative h-24 w-32 shrink-0">
               <Photo media={next.coverImage} fill sizes="128px" />
             </span>
@@ -108,5 +116,6 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
         )}
       </nav>
     </article>
+    </AlbumRoom>
   );
 }

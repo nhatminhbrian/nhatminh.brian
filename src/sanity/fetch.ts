@@ -29,7 +29,7 @@ const IMAGE = `{ ..., alt, caption, asset->{ _id, metadata { lqip, dimensions { 
 
 const FOLDERS = `*[_type == "photoFolder" && defined(slug.current)] | order(date desc) {
   _id, title, "slug": slug.current, indexNumber, date, monthOnly, year, semester, partnerGroup, organization,
-  location, gear, role, summary, story, quote, featured, translations, curatorContext, curatorIntent, curatorRole, showExif,
+  location, gear, role, summary, story, quote, featured, translations, curatorContext, curatorIntent, curatorRole, showExif, accentColor,
   coverImage ${IMAGE},
   images[] ${IMAGE}
 }`;
@@ -106,6 +106,7 @@ export async function getCmsFolders(): Promise<FolderView[]> {
         curatorContext: (a.curatorContext as string) || undefined,
         curatorIntent: (a.curatorIntent as string) || undefined,
         curatorRole: (a.curatorRole as string) || undefined,
+        accentColor: (a.accentColor as string) || undefined,
         i18n: toI18n(a.translations, (o) => ({ ...o, story: o.story ? String(o.story).split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) : undefined })),
         coverImage,
         images,

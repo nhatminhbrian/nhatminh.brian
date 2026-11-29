@@ -142,6 +142,8 @@ export type PhotoFolder = {
   curatorContext?: string;
   curatorIntent?: string;
   curatorRole?: string;
+  /** optional #RRGGBB override for the album room */
+  accentColor?: string;
   coverImage: MediaRef;
   images: MediaRef[];
   /** true when the date was estimated and should be confirmed */

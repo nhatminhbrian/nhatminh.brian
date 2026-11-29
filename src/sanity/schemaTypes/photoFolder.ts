@@ -77,6 +77,7 @@ export const photoFolder = defineType({
     }),
     defineField({ name: 'organization', title: 'Đơn vị / khách hàng', type: 'string', group: 'info', description: 'VD: Khoa Kinh tế Quốc tế', validation: (r) => r.required() }),
     defineField({ name: 'location', title: 'Địa điểm', type: 'string', group: 'info' }),
+    defineField({ name: 'accentColor', title: 'Màu nhấn của phòng trưng bày (hex)', type: 'string', group: 'info', description: 'Tùy chọn, VD: #C8102E. Để trống để web tự lấy màu từ ảnh bìa.', validation: (r) => r.regex(/^#([0-9a-fA-F]{6})$/, { name: 'hex' }).warning('Dùng dạng #RRGGBB') }),
     defineField({ name: 'showExif', title: 'Hiện thông số máy ảnh trong trình xem ảnh', type: 'boolean', group: 'info', initialValue: false, description: 'Ảnh không có thông số riêng sẽ dùng Thiết bị + Địa điểm của thư mục.' }),
     defineField({ name: 'gear', title: 'Thiết bị', type: 'string', group: 'info', initialValue: 'CANON 6D • EF 24-105MM F/4' }),
     defineField({ name: 'role', title: 'Vai trò', type: 'string', group: 'info', initialValue: 'Photographer' }),

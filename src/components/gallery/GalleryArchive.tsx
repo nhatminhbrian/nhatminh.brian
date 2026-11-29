@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import type { PartnerGroup } from '@/data/types';
-import { FolderDeck, type DeckFolder } from './FolderDeck';
+import { type DeckFolder } from './FolderDeck';
+import { VhsShelf, type ShelfFolder } from './VhsShelf';
 import { T, useT, useTr } from '@/components/i18n/LanguageProvider';
 
 export type ArchiveFolder = DeckFolder & { partnerGroup: PartnerGroup; semester?: string };
@@ -17,23 +18,23 @@ const ALL = 'all' as const;
  * Two-axis archive: Year tabs (primary) × Partner-group pills (secondary),
  * with a 3D Deck / Index List view switch. Defaults to the newest year.
  */
-export function GalleryArchive({ folders, groups }: { folders: ArchiveFolder[]; groups: Group[] }) {
+export function GalleryArchive({ folders, groups, shelf }: { folders: ArchiveFolder[]; groups: Group[]; shelf: ShelfFolder[] }) {
   const t = useT();
   const L = useTr();
   const years = useMemo(() => [...new Set(folders.map((f) => f.year))].sort((a, b) => b - a), [folders]);
-  const [year, setYear] = useState<number | typeof ALL>(years[0] ?? ALL);
+  const [year, setYear] = useState<number | typeof ALL>(ALL);
   const [group, setGroup] = useState<PartnerGroup | typeof ALL>(ALL);
   const [view, setView] = useState<'deck' | 'list'>('deck');
 
   const inYear = folders.filter((f) => year === ALL || f.year === year);
   const filtered = inYear.filter((f) => group === ALL || f.partnerGroup === group);
-  const groupCount = (g: PartnerGroup | typeof ALL) => inYear.filter((f) => g === ALL || f.partnerGroup === g).length;
-  const yearCount = (y: number | typeof ALL) => folders.filter((f) => (y === ALL || f.year === y) && (group === ALL || f.partnerGroup === group)).length;
+  // both facets count the same unified collection array, so "All" always equals the total
+  const groupCount = (g: PartnerGroup | typeof ALL) => folders.filter((f) => g === ALL || f.partnerGroup === g).length;
+  const yearCount = (y: number | typeof ALL) => folders.filter((f) => y === ALL || f.year === y).length;
 
-  // deck view: one stack per partner group present in the filtered set
-  const stacks = groups
-    .map((g) => ({ ...g, items: filtered.filter((f) => f.partnerGroup === g.id) }))
-    .filter((s) => s.items.length > 0);
+  // 3D deck: the shelf shows exactly the filtered set (portfolio fallback tapes only when unfiltered)
+  const ids = new Set(filtered.map((f) => f.id));
+  const shelfItems = shelf.filter((x) => ids.has(x.id) || (x.href && year === ALL && group === ALL));
 
   const pill = (active: boolean) =>
     `flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm transition-colors ${
@@ -106,7 +107,7 @@ export function GalleryArchive({ folders, groups }: { folders: ArchiveFolder[]; 
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="pt-10"
         >
-          {filtered.length === 0 ? (
+          {(view === 'deck' ? shelfItems.length === 0 : filtered.length === 0) ? (
             <div className="glass rounded-3xl p-10 text-center">
               <p className="display text-4xl"><T k="gallery.empty" /></p>
               <button type="button" onClick={() => { setYear(ALL); setGroup(ALL); }} className="mt-6 min-h-11 rounded-full bg-ice-100 px-6 ui-label text-[0.6875rem] text-night-950">
@@ -114,17 +115,7 @@ export function GalleryArchive({ folders, groups }: { folders: ArchiveFolder[]; 
               </button>
             </div>
           ) : view === 'deck' ? (
-            <div className="space-y-20">
-              {stacks.map((s) => (
-                <div key={s.id}>
-                  <div className="mb-6 flex items-baseline justify-between border-t border-hairline pt-3">
-                    <h2 className="font-sans text-xs font-medium uppercase tracking-[0.18em] text-ice-100">{t(`group.${s.id}`, s.label)}</h2>
-                    <span className="ui-label text-[0.6875rem] text-steel-400">{String(s.items.length).padStart(2, '0')} <T k="gallery.folders" /></span>
-                  </div>
-                  <FolderDeck folders={s.items} label={s.label} />
-                </div>
-              ))}
-            </div>
+            <VhsShelf key={`${year}-${group}`} folders={shelfItems} />
           ) : (
             <div role="table" className="w-full text-left">
               <p className="sr-only"><T k="gallery.indexCaption" /></p>
