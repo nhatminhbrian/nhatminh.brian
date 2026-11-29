@@ -532,8 +532,8 @@ html[data-route-studio] #main { padding-top: 0 !important; }
 
 /* /essays longform */
 .essay-body p { font-family: var(--font-display); font-size: clamp(1.12rem, 1rem + 0.35vw, 1.3rem); line-height: 1.75; color: var(--color-ice-100); text-wrap: pretty; }
-.essay-body p + p { margin-top: 1.4em; }
-.essay-body p:first-child::first-letter { float: left; font-size: 3.4em; line-height: 0.86; padding: 0.06em 0.12em 0 0; color: var(--color-ice-100); }
+.essay-body p + p, .essay-body > span + span > p { margin-top: 1.4em; }
+.essay-body:not(.no-dropcap) > span:first-child p::first-letter, .essay-body:not(.no-dropcap) > p:first-child::first-letter { float: left; font-size: 3.4em; line-height: 0.86; padding: 0.06em 0.12em 0 0; color: var(--color-ice-100); }
 
 /* ── Retro-futuristic layer: tokens, scanlines, viewfinder ticks ── */
 :root {
@@ -653,3 +653,16 @@ html:has(.album-room) .ambient-liquid { visibility: hidden; }
   /* glass blur is expensive on phone GPUs: keep the tint, drop most of the blur */
   .lg { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 }
+
+.essay-figure { margin: 2.6em calc(-1 * min(6vw, 7rem)); }
+.essay-figure figcaption { margin-top: 0.8rem; padding-inline: min(6vw, 7rem); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-steel-400); }
+@media (max-width: 767px) { .essay-figure { margin-inline: calc(-1 * var(--gutter)); } .essay-figure figcaption { padding-inline: var(--gutter); } }
+.research-card { border: 1px solid rgb(255 255 255 / 0.08); background: rgb(255 255 255 / 0.025); border-radius: 1.25rem; padding: clamp(1.25rem, 3vw, 2rem); }
+.research-k { margin-bottom: 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #7dd3fc; }
+
+/* /collaborate: focused, chrome-less route with its own minimal bar */
+html[data-route-focus] header.fixed,
+html[data-route-focus] footer,
+html[data-route-focus] .folio-pill { display: none !important; }
+html[data-route-focus] #main { padding-top: 0 !important; }
+.no-ring:focus-visible { outline: none; }

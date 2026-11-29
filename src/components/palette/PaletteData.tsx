@@ -8,6 +8,9 @@ export async function PaletteData() {
   const [folders, achievements, cases, contact] = await Promise.all([getFolders(), getCmsAchievements(), getCaseStudies(), getContact()]);
   const top = [...achievements].sort((a, b) => Number(!!b.highlight) - Number(!!a.highlight)).slice(0, 24);
   const entries: PaletteEntry[] = [
+    { group: 'links' as const, label: { vi: `Facebook - ${contact.facebookLabel}` }, hint: 'facebook', href: contact.facebook, external: true },
+    { group: 'links' as const, label: { vi: `LinkedIn - ${contact.linkedinLabel}` }, hint: 'linkedin', href: contact.linkedinUrl, external: true },
+    { group: 'links' as const, label: { vi: 'Instagram - @_wandergraph_' }, hint: 'instagram', href: contact.instagram, external: true },
     ...editions.map((e) => ({ group: 'portfolios' as const, label: { vi: e.title }, hint: e.kicker, href: `/portfolios/${e.slug}` })),
     ...cases.map((c) => ({ group: 'portfolios' as const, label: c.title, hint: c.year, href: `/portfolios/${c.slug}` })),
     ...top.map((a) => ({

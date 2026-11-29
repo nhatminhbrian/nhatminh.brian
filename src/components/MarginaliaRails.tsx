@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useT } from '@/components/i18n/LanguageProvider';
 
-const routeKey: Record<string, string> = { '': 'nav.home', gallery: 'nav.gallery', portfolios: 'nav.portfolios', achievements: 'nav.achievements' };
+const routeKey: Record<string, string> = { '': 'nav.home', gallery: 'nav.gallery', portfolios: 'nav.portfolios', achievements: 'nav.achievements', essays: 'nav.essays', publications: 'nav.essays', collaborate: 'nav.collaborate' };
 
 /** Desktop vertical marginalia: route name on the left, live section counter on the right. */
 export function MarginaliaRails() {
@@ -27,7 +27,9 @@ export function MarginaliaRails() {
         let i = 0;
         s.forEach((el, k) => { if (el.getBoundingClientRect().top <= mid) i = k; });
         setCount({ i: i + 1, n: Math.max(1, s.length) });
-        setShown(window.scrollY > 240);
+        const bar = document.querySelector('[data-footer-bar]');
+        const docked = !!bar && bar.getBoundingClientRect().top < window.innerHeight - 8;
+        setShown(window.scrollY > 240 && !docked);
       });
     };
     update();

@@ -13,7 +13,7 @@ export const NAV = [
   { href: '/portfolios', index: '02', label: 'Portfolios', key: 'nav.portfolios' },
   { href: '/achievements', index: '03', label: 'Achievements', key: 'nav.achievements' },
   { href: '/#contact', index: '04', label: 'Contact', key: 'nav.contact' },
-  { href: '/essays', index: '05', label: 'Essays', key: 'nav.essays' },
+  { href: '/essays', index: '05', label: 'Publications', key: 'nav.essays' },
 ] as const;
 
 export function SiteHeader() {
@@ -150,9 +150,7 @@ function ActiveMark({ href }: { href: string }) {
       layoutId="nav-mark"
       aria-hidden
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute -top-3 left-1/2 -translate-x-1/2 ui-label text-[0.75rem] leading-none text-ice-100 [text-shadow:0_0_10px_rgb(226_237_245/0.8)]"
-    >
-      +
-    </motion.span>
+      className="absolute inset-x-0 -bottom-1.5 h-px bg-[#38BDF8] shadow-[0_0_8px_rgb(56_189_248/0.7)]"
+    />
   );
 }

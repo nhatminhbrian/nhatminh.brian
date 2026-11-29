@@ -1,88 +1,70 @@
 'use client';
 
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import type { ResolvedMedia } from '@/data/types';
 import { INTRO_KEY } from './introGate';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const TOTAL = 5; // seconds
-const LOCK = 2.0 / TOTAL; // wordmark locks into Ice White
-const EXIT = 3.9 / TOTAL; // zoom-out reveal starts
-const STAGE = '#080B1A';
-/** 1977 Apple rainbow, minus the red: green, yellow, orange, purple, blue */
-const RAINBOW = ['#61BB46', '#FDB827', '#F5821F', '#963D97', '#009DDC'] as const;
+const TOTAL = 3.4; // seconds
+const LOCK = 1.3 / TOTAL; // glyphs snap into alignment
+const EXIT = 2.7 / TOTAL; // scale-out cross-fade into the Hero
+const STAGE = '#070D14'; // 1:1 with the Hero canvas
 const ICE = '#F4F7FA';
+const WIRE = 'rgba(244, 247, 250, 0.75)';
+const SLATE = 'rgba(244, 247, 250, 0.45)';
+const CYAN = '#38BDF8';
 
 type Glyph = {
   ch: string;
-  /** glyph shown once locked: the real letter, so the final wordmark matches the site exactly */
   lock: string;
-  /** contrasting entry pose, animated to identity by LOCK */
   from: { x?: string; y?: string; scaleX?: number; scaleY?: number; skewX?: number };
-  delay: number; // seconds
-  outline?: boolean;
-  color: string;
-  echo: string; // registration offset in the next stripe colour
+  delay: number;
 };
 
+/** Wide-block B, condensed r, tall slanted i, hollow a, compressed n. */
 const GLYPHS: Glyph[] = [
-  { ch: 'B', lock: 'B', from: { x: '-38%', scaleX: 1.65 }, delay: 0, color: RAINBOW[0], echo: RAINBOW[1] },
-  { ch: 'r', lock: 'r', from: { y: '-22%', scaleX: 0.55 }, delay: 0.12, color: RAINBOW[1], echo: RAINBOW[2] },
-  { ch: 'ı', lock: 'i', from: { scaleY: 1.55, skewX: -16 }, delay: 0.24, color: RAINBOW[2], echo: RAINBOW[3] }, // dotless i: the dot is its own pill
-  { ch: 'a', lock: 'a', from: { y: '18%', scaleX: 1.2 }, delay: 0.36, outline: true, color: RAINBOW[3], echo: RAINBOW[4] },
-  { ch: 'n', lock: 'n', from: { y: '38%', scaleX: 0.7 }, delay: 0.48, color: RAINBOW[4], echo: RAINBOW[0] },
+  { ch: 'B', lock: 'B', from: { x: '-34%', scaleX: 1.6 }, delay: 0 },
+  { ch: 'r', lock: 'r', from: { y: '-20%', scaleX: 0.5 }, delay: 0.08 },
+  { ch: 'i', lock: 'i', from: { scaleY: 1.5, skewX: -14 }, delay: 0.16 },
+  { ch: 'a', lock: 'a', from: { y: '16%', scaleX: 1.25 }, delay: 0.24 },
+  { ch: 'n', lock: 'n', from: { y: '30%', scaleX: 0.62 }, delay: 0.32 },
 ];
 
-/** One letter: rainbow launch layer (or hollow stroke) cross-fading into the Ice White lock layer. */
+/** One letter: wireframe stroke during the morph, solid Ice White fill on lock-in. */
 function Letter({ g, children }: { g: Glyph; children?: ReactNode }) {
   const t0 = g.delay / TOTAL;
-  const times = [0, t0, Math.min(LOCK, t0 + 0.12), LOCK, 1];
+  const times = [0, t0, Math.min(LOCK - 0.05, t0 + 0.1), LOCK, 1];
   const f = g.from;
+  const v = (a: string | number | undefined, d: string | number) => a ?? d;
   return (
     <motion.span
       className="relative inline-block origin-bottom"
-      initial={{ opacity: 0, x: f.x ?? '0%', y: f.y ?? '0%', scaleX: f.scaleX ?? 1, scaleY: f.scaleY ?? 1, skewX: f.skewX ?? 0 }}
+      initial={{ opacity: 0, x: v(f.x, '0%'), y: v(f.y, '0%'), scaleX: v(f.scaleX, 1), scaleY: v(f.scaleY, 1), skewX: v(f.skewX, 0) }}
       animate={{
         opacity: [0, 0, 1, 1, 1],
-        x: [f.x ?? '0%', f.x ?? '0%', f.x ?? '0%', '0%', '0%'],
-        y: [f.y ?? '0%', f.y ?? '0%', f.y ?? '0%', '0%', '0%'],
-        scaleX: [f.scaleX ?? 1, f.scaleX ?? 1, f.scaleX ?? 1, 1, 1],
-        scaleY: [f.scaleY ?? 1, f.scaleY ?? 1, f.scaleY ?? 1, 1, 1],
-        skewX: [f.skewX ?? 0, f.skewX ?? 0, f.skewX ?? 0, 0, 0],
+        x: [v(f.x, '0%'), v(f.x, '0%'), v(f.x, '0%'), '0%', '0%'],
+        y: [v(f.y, '0%'), v(f.y, '0%'), v(f.y, '0%'), '0%', '0%'],
+        scaleX: [v(f.scaleX, 1), v(f.scaleX, 1), v(f.scaleX, 1), 1, 1],
+        scaleY: [v(f.scaleY, 1), v(f.scaleY, 1), v(f.scaleY, 1), 1, 1],
+        skewX: [v(f.skewX, 0), v(f.skewX, 0), v(f.skewX, 0), 0, 0],
       }}
       transition={{ duration: TOTAL, times, ease: ['linear', 'linear', EASE, 'linear'] }}
     >
-      {/* launch layer: stripe colour with a registration offset, or a hollow stroke for "a" */}
       <motion.span
         aria-hidden
         className="absolute inset-0"
-        style={g.outline
-          ? { color: 'transparent', WebkitTextStroke: `2.5px ${g.color}` }
-          : { color: g.color, textShadow: `0.035em 0.035em 0 ${g.echo}` }}
+        style={{ color: 'transparent', WebkitTextStroke: `1.5px ${WIRE}` }}
         animate={{ opacity: [1, 1, 0, 0] }}
-        transition={{ duration: TOTAL, times: [0, LOCK - 0.02, LOCK + 0.06, 1] }}
+        transition={{ duration: TOTAL, times: [0, LOCK - 0.02, LOCK + 0.05, 1] }}
       >
         {g.ch}
       </motion.span>
-      {g.outline && (
-        <motion.span
-          aria-hidden
-          className="absolute inset-0"
-          style={{ color: g.color }}
-          animate={{ opacity: [0, 0, 1, 0, 0] }}
-          transition={{ duration: TOTAL, times: [0, LOCK - 0.1, LOCK - 0.03, LOCK + 0.06, 1] }}
-        >
-          {g.ch}
-        </motion.span>
-      )}
-      {/* lock layer: Ice White */}
       <motion.span
         style={{ color: ICE }}
+        initial={{ opacity: 0 }}
         animate={{ opacity: [0, 0, 1, 1] }}
-        transition={{ duration: TOTAL, times: [0, LOCK - 0.02, LOCK + 0.06, 1] }}
+        transition={{ duration: TOTAL, times: [0, LOCK - 0.02, LOCK + 0.05, 1] }}
       >
         {g.lock}
       </motion.span>
@@ -91,19 +73,23 @@ function Letter({ g, children }: { g: Glyph; children?: ReactNode }) {
   );
 }
 
-/** Orbit slots for the archival constellation (polar, % of the stage). */
-const ORBIT = [
-  { a: -150, r: 38, w: 13 }, { a: -100, r: 36, w: 9 }, { a: -40, r: 40, w: 12 }, { a: 5, r: 42, w: 10 },
-  { a: 50, r: 38, w: 12 }, { a: 105, r: 36, w: 9 }, { a: 155, r: 40, w: 11 }, { a: 200, r: 41, w: 10 },
-];
+/** Viewfinder corner tick. */
+function Tick({ className }: { className: string }) {
+  return (
+    <span aria-hidden className={`absolute h-4 w-4 ${className}`}>
+      <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2" style={{ background: SLATE }} />
+      <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2" style={{ background: SLATE }} />
+    </span>
+  );
+}
 
 /**
- * 5s retro-futuristic kinetic intro. 0-2s: per-glyph collision through contrasting
- * wide / thin / tall / outline poses in the retro Apple rainbow; 2-3.9s: lock into Ice White with an
- * archival constellation; 3.9-5s: scale 1 -> 0.9 and fade into the site, then unmount.
- * Transforms and opacity only. Once per session, click/tap/Escape to skip.
+ * 3.4s monochrome + site-blue intro. 0-1.3s: wireframe glyphs morph through contrasting
+ * poses; 1.3s: snap to solid Ice White, blue terminal dot ignites; 2.7-3.4s: scale-out
+ * cross-fade into the #070D14 Hero. Transforms and opacity only; click/tap/Escape skips.
+ * prefers-reduced-motion never mounts it (see introGate).
  */
-export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
+export function IntroSplash() {
   const pathname = usePathname();
   const [done, setDone] = useState(false);
 
@@ -127,8 +113,7 @@ export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
   }, [finish]);
 
   if (done || pathname.startsWith('/studio')) return null;
-  const frames = photos.slice(0, 8);
-  const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[10px] uppercase tracking-[0.16em]';
+  const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[10px] uppercase tracking-[0.18em]';
 
   return (
     <motion.div
@@ -137,97 +122,91 @@ export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
       className="intro-splash fixed inset-0 z-[100] h-[100dvh] w-screen cursor-pointer overflow-hidden"
       style={{ background: STAGE }}
       initial={{ opacity: 1, scale: 1 }}
-      animate={{ opacity: [1, 1, 0], scale: [1, 1, 0.9] }}
+      animate={{ opacity: [1, 1, 0], scale: [1, 1, 1.04] }}
       transition={{ duration: TOTAL, times: [0, EXIT, 1], ease: ['linear', EASE] }}
     >
-      {/* CRT micro-scanlines */}
-      <div aria-hidden className="absolute inset-0 opacity-[0.07]" style={{ background: 'repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px)' }} />
-
-      {/* archival constellation, 2s - 3.9s */}
-      <motion.div
+      {/* architectural grid hairlines */}
+      <div
         aria-hidden
         className="absolute inset-0"
-        initial={{ rotate: -6 }}
-        animate={{ rotate: [-6, -6, 4] }}
-        transition={{ duration: TOTAL, times: [0, LOCK, 1], ease: 'linear' }}
-      >
-        {frames.map((m, i) => {
-          const o = ORBIT[i % ORBIT.length];
-          const rad = (o.a * Math.PI) / 180;
-          const at = LOCK + i * 0.016;
-          return (
-            <motion.div
-              key={m.id}
-              className="absolute overflow-hidden rounded-[2px] ring-1 ring-white/10"
-              style={{ left: `calc(50% + ${Math.cos(rad) * o.r}vw)`, top: `calc(50% + ${Math.sin(rad) * o.r * 0.9}vh)`, width: `clamp(64px, ${o.w}vw, 170px)`, aspectRatio: '4 / 5', translateX: '-50%', translateY: '-50%' }}
-              initial={{ opacity: 0, scale: 0.86 }}
-              animate={{ opacity: [0, 0, 0.9, 0.9, 0], scale: [0.86, 0.86, 1, 1.04, 1.1] }}
-              transition={{ duration: TOTAL, times: [0, at, at + 0.08, EXIT, 1], ease: 'easeOut' }}
-            >
-              <Image src={m.src} alt="" fill sizes="170px" quality={55} className="object-cover" />
-            </motion.div>
-          );
-        })}
-      </motion.div>
+        style={{
+          backgroundImage: 'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+          backgroundPosition: 'center center',
+        }}
+      />
 
-      {/* telemetry framing */}
+      {/* micro-labels */}
       <motion.p
-        className={`absolute left-[max(1.25rem,4vw)] top-[calc(1.25rem+env(safe-area-inset-top))] flex items-center gap-2 text-[#F4F7FA]/75 ${mono}`}
+        className={`absolute left-[max(1.25rem,4vw)] top-[calc(1.25rem+env(safe-area-inset-top))] ${mono}`}
+        style={{ color: SLATE }}
         initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 0, 1, 1] }}
-        transition={{ duration: TOTAL, times: [0, LOCK - 0.05, LOCK + 0.03, 1] }}
+        animate={{ opacity: [0, 1, 1] }}
+        transition={{ duration: TOTAL, times: [0, 0.12, 1] }}
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#61BB46]" />REC // BRIAN.ARCHIVE
+        HANOI // 2026
+      </motion.p>
+      <motion.p
+        className={`absolute right-[max(1.25rem,4vw)] top-[calc(1.25rem+env(safe-area-inset-top))] flex items-center gap-2 ${mono}`}
+        style={{ color: SLATE }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 1, 1] }}
+        transition={{ duration: TOTAL, times: [0, 0.12, 1] }}
+      >
+        <span className="h-1.5 w-1.5 rounded-full" style={{ background: CYAN, boxShadow: `0 0 6px ${CYAN}` }} />
+        CANON EOS 6D // ARCHIVE
       </motion.p>
 
-      {/* the wordmark */}
+      {/* the wordmark, framed by viewfinder ticks */}
       <div className="absolute inset-0 grid place-items-center">
-        <h2
-          aria-label="Brian."
-          className="brand-mark flex items-end whitespace-nowrap text-[clamp(64px,15vw,168px)] font-normal leading-none"
-        >
-          <Letter g={GLYPHS[0]} />
-          <Letter g={GLYPHS[1]} />
-          <Letter g={GLYPHS[2]}>
-            {/* oversized pill dot bouncing into place */}
-            <motion.span
-              aria-hidden
-              className="absolute left-1/2 top-[0.08em] h-[0.15em] w-[0.09em] -translate-x-1/2 rounded-full"
-              style={{ background: RAINBOW[2] }}
-              initial={{ opacity: 0, y: '-260%', scaleY: 1.8 }}
-              animate={{ opacity: [0, 0, 1, 1, 0, 0], y: ['-260%', '-260%', '30%', '0%', '0%', '0%'], scaleY: [1.8, 1.8, 0.7, 1, 1, 1] }}
-              transition={{ duration: TOTAL, times: [0, 0.05, 0.25, LOCK - 0.02, LOCK + 0.06, 1], ease: ['linear', 'easeIn', EASE, 'linear', 'linear'] }}
-            />
-          </Letter>
-          <Letter g={GLYPHS[3]} />
-          <Letter g={GLYPHS[4]} />
-          {/* telemetry dot pops at 1.2s, amber -> phosphor cyan */}
-          <span className="relative ml-[0.02em] inline-block h-[0.18em] w-[0.18em] self-end mb-[0.04em]">
-            <motion.span
-              className="absolute inset-0 rounded-full"
-              style={{ background: RAINBOW[1], boxShadow: `0 0 0.25em ${RAINBOW[1]}` }}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: [0, 0, 1.35, 1, 1], opacity: [0, 0, 1, 0, 0] }}
-              transition={{ duration: TOTAL, times: [0, 1.7 / TOTAL, 1.85 / TOTAL, 2.2 / TOTAL, 1], ease: EASE }}
-            />
-            <motion.span
-              className="absolute inset-0 rounded-full"
-              style={{ background: '#38BDF8', boxShadow: '0 0 0.3em #38BDF8' }}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: [0, 0, 1, 1], opacity: [0, 0, 1, 1] }}
-              transition={{ duration: TOTAL, times: [0, 1.9 / TOTAL, 2.2 / TOTAL, 1], ease: EASE }}
-            />
-          </span>
-        </h2>
+        <div className="relative px-[clamp(20px,5vw,72px)] py-[clamp(24px,5vw,64px)]">
+          <motion.div
+            aria-hidden
+            className="absolute inset-0"
+            initial={{ opacity: 0, scale: 1.12 }}
+            animate={{ opacity: [0, 1, 1], scale: [1.12, 1, 1] }}
+            transition={{ duration: TOTAL, times: [0, LOCK, 1], ease: EASE }}
+          >
+            <Tick className="-left-2 -top-2" />
+            <Tick className="-right-2 -top-2" />
+            <Tick className="-bottom-2 -left-2" />
+            <Tick className="-bottom-2 -right-2" />
+          </motion.div>
+
+          {/* 1px blue laser sweep, top to bottom across the frame */}
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-[-12%] inset-y-0"
+            initial={{ opacity: 0, y: '0%' }}
+            animate={{ opacity: [0, 0, 0.9, 0.9, 0, 0], y: ['0%', '0%', '0%', '100%', '100%', '100%'] }}
+            transition={{ duration: TOTAL, times: [0, 0.08, 0.12, LOCK + 0.02, LOCK + 0.1, 1], ease: ['linear', 'linear', 'easeInOut', 'linear', 'linear'] }}
+          >
+            <span className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${CYAN} 20%, ${CYAN} 80%, transparent)`, boxShadow: `0 0 12px ${CYAN}` }} />
+          </motion.div>
+
+          <h2 aria-label="Brian." className="brand-mark relative flex items-end whitespace-nowrap text-[clamp(64px,15vw,168px)] font-normal leading-none">
+            {GLYPHS.map((g) => <Letter key={g.ch} g={g} />)}
+            {/* terminal dot in the site blue */}
+            <span className="relative ml-[0.03em] mb-[0.215em] inline-block h-[0.12em] w-[0.12em] self-end">
+              <motion.span
+                className="absolute inset-0 rounded-full"
+                style={{ background: CYAN, boxShadow: '0 0 0.35em rgba(56, 189, 248, 0.35), 0 0 0.12em rgba(56, 189, 248, 0.6)' }}
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: [0, 0, 1.4, 1, 1], opacity: [0, 0, 1, 1, 1] }}
+                transition={{ duration: TOTAL, times: [0, LOCK - 0.01, LOCK + 0.05, LOCK + 0.12, 1], ease: EASE }}
+              />
+            </span>
+          </h2>
+        </div>
       </div>
 
-      <p className={`absolute inset-x-0 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-[#F4F7FA]/40 ${mono}`}>
+      <p className={`absolute inset-x-0 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] text-center ${mono}`} style={{ color: 'rgba(244, 247, 250, 0.3)' }}>
         Click / tap to skip
       </p>
       <motion.div
         aria-hidden
         className="absolute inset-x-0 bottom-0 h-px origin-left"
-        style={{ background: `linear-gradient(90deg, ${RAINBOW.join(', ')})` }}
+        style={{ background: `linear-gradient(90deg, #2962FF, ${CYAN})` }}
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ duration: TOTAL, ease: 'linear' }}

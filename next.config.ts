@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
       { source: '/gallery/street-heritage', destination: '/gallery/long-bien-footprints-of-time', permanent: true },
       { source: '/gallery/concept-studio', destination: '/gallery/luminescent-red-sun', permanent: true },
       { source: '/gallery/youth-events', destination: '/gallery/school-stage-concerts', permanent: true },
+      { source: '/publications', destination: '/essays', permanent: false },
+      { source: '/publications/:slug', destination: '/essays/:slug', permanent: false },
       { source: '/gallery/:slug(khoa-kinh-te-quoc-te|sac-lam-tan-thoi|pich-xo)', destination: '/gallery', permanent: false },
     ];
   },

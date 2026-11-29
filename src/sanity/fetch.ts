@@ -228,7 +228,7 @@ export async function getCmsFeaturedWorks(): Promise<CmsFeaturedWork[]> {
 
 /* ── Contact (Trang chủ > Liên hệ), falls back to src/data/profile.ts ── */
 import { profile as profileDefaults } from '@/data/profile';
-export type Contact = { email: string; emailSchool: string; phone: string; instagram: string; instagramMain: string; facebook: string };
+export type Contact = { email: string; emailSchool: string; phone: string; instagram: string; instagramMain: string; facebook: string; facebookLabel: string; linkedinUrl: string; linkedinLabel: string };
 
 export async function getContact(): Promise<Contact> {
   'use cache';
@@ -236,7 +236,7 @@ export async function getContact(): Promise<Contact> {
   cacheTag('sanity', 'homePage');
   let c: Partial<Contact> | null = null;
   try {
-    c = await client.fetch<Partial<Contact> | null>(`*[_id == "homePage"][0]{ email, emailSchool, phone, instagram, instagramMain, facebook }`);
+    c = await client.fetch<Partial<Contact> | null>(`*[_id == "homePage"][0]{ email, emailSchool, phone, instagram, instagramMain, facebook, facebookLabel, linkedinUrl, linkedinLabel }`);
   } catch {
     c = null;
   }
@@ -248,6 +248,9 @@ export async function getContact(): Promise<Contact> {
     instagram: c?.instagram || p.instagram,
     instagramMain: c?.instagramMain || p.instagramMain,
     facebook: c?.facebook || p.facebook,
+    facebookLabel: c?.facebookLabel || p.facebookLabel,
+    linkedinUrl: c?.linkedinUrl || p.linkedin,
+    linkedinLabel: c?.linkedinLabel || p.linkedinLabel,
   };
 }
 
@@ -325,9 +328,24 @@ export async function getPresets(): Promise<PitchPreset[]> {
 }
 
 /* ── Essays / field notes (/essays) ── */
-export type Essay = { slug: string; title: Loc; subtitle?: Loc; publication?: string; publishedDate?: string; readingTime?: number; excerpt?: Loc; body?: Loc; cover?: ResolvedMedia; externalUrl?: string };
-const ESSAY = `{ "slug": slug.current, title, subtitle, publication, publishedDate, readingTime, excerpt, body, externalUrl, coverImage ${IMAGE} }`;
-const toEssay = (r: any): Essay => ({ ...r, coverImage: undefined, cover: toMedia(r.coverImage, r.title?.vi ?? '', `${r.slug}-cover`) });
+export type Essay = {
+  slug: string; type: 'editorial' | 'research'; title: Loc; subtitle?: Loc; publication?: string; publishedDate?: string; readingTime?: number;
+  excerpt?: Loc; body?: Loc; cover?: ResolvedMedia; externalUrl?: string;
+  photos: (ResolvedMedia & { caption?: string })[];
+  abstract?: Loc; methodology?: Loc; keyFindings: Loc[]; coAuthors: string[]; citationApa?: string; pdfUrl?: string;
+};
+const ESSAY = `{ "slug": slug.current, publicationType, title, subtitle, publication, publishedDate, readingTime, excerpt, body, externalUrl, coverImage ${IMAGE}, photos[] ${IMAGE}, "captions": photos[].caption, abstract, methodology, keyFindings, coAuthors, citationApa, "pdfUrl": pdfFile.asset->url }`;
+const toEssay = (r: any): Essay => ({
+  ...r,
+  type: r.publicationType === 'research' ? 'research' : 'editorial',
+  coverImage: undefined,
+  cover: toMedia(r.coverImage, r.title?.vi ?? '', `${r.slug}-cover`),
+  photos: ((r.photos ?? []) as any[])
+    .map((p, i) => { const m = toMedia(p, r.title?.vi ?? '', `${r.slug}-p${i}`); return m ? { ...m, caption: r.captions?.[i] ?? undefined } : null; })
+    .filter(Boolean) as Essay['photos'],
+  keyFindings: (r.keyFindings ?? []) as Loc[],
+  coAuthors: (r.coAuthors ?? []) as string[],
+});
 
 export async function getEssays(): Promise<Essay[]> {
   'use cache';

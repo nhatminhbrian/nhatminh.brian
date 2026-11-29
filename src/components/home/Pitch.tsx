@@ -34,13 +34,17 @@ function HeroPitchView({ locale, preset, positioning, status }: { locale: 'vi' |
   const headline = (preset?.headline && pickLang(preset.headline, locale)) || pickLang(positioning, locale);
   return (
     <div className="grid gap-4">
-      <p className="inline-flex w-fit max-w-full items-center gap-2.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 ui-label text-[0.625rem] leading-snug text-steel-300 md:backdrop-blur-xl">
+      <Link
+        href="/collaborate"
+        className="group inline-flex min-h-11 w-fit max-w-full items-center gap-2.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 ui-label text-[0.625rem] leading-snug text-steel-300 transition-[transform,border-color,background-color,color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-white/[0.06] hover:text-ice-100 hover:shadow-[0_10px_30px_-12px_rgb(56_189_248/0.45)] md:min-h-0 md:backdrop-blur-xl"
+      >
         <span aria-hidden className="relative flex h-1.5 w-1.5 shrink-0">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400/60 motion-reduce:animate-none" />
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-sky-400" />
         </span>
         <span className="min-w-0">{pickLang(status, locale)}</span>
-      </p>
+        <span aria-hidden className="shrink-0 text-sky-300 transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+      </Link>
       {preset && (
         <p className="ui-label text-[0.625rem] text-sky-300">{FOR[locale]} - {preset.recipientLabel}</p>
       )}

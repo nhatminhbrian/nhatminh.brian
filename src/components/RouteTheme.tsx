@@ -21,7 +21,9 @@ export function RouteTheme() {
     else delete root.dataset.routeEdition;
     if (pathname.startsWith('/studio')) root.dataset.routeStudio = '1';
     else delete root.dataset.routeStudio;
-    return () => { delete root.dataset.routeEdition; delete root.dataset.routeStudio; };
+    if (pathname.startsWith('/collaborate')) root.dataset.routeFocus = '1';
+    else delete root.dataset.routeFocus;
+    return () => { delete root.dataset.routeEdition; delete root.dataset.routeStudio; delete root.dataset.routeFocus; };
   }, [pathname]);
   return null;
 }

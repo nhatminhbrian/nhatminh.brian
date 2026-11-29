@@ -15,6 +15,7 @@ import { homePage } from './src/sanity/schemaTypes/homePage';
 import { caseStudy } from './src/sanity/schemaTypes/caseStudy';
 import { applicationPreset } from './src/sanity/schemaTypes/applicationPreset';
 import { essay } from './src/sanity/schemaTypes/essay';
+import { collaborationInquiry } from './src/sanity/schemaTypes/collaborationInquiry';
 
 export default defineConfig({
   name: 'nhatminh',
@@ -23,7 +24,7 @@ export default defineConfig({
   projectId,
   dataset,
   schema: {
-    types: [homePage, photoFolder, achievement, caseStudy, applicationPreset, essay],
+    types: [homePage, photoFolder, achievement, caseStudy, applicationPreset, essay, collaborationInquiry],
     // singleton: no "create new" / duplicate for Trang chủ
     templates: (t) => t.filter((x) => x.schemaType !== 'homePage'),
   },
@@ -64,7 +65,19 @@ export default defineConfig({
                   ]),
               ),
             S.divider(),
-            S.listItem().title('Tiểu luận').child(S.documentTypeList('essay').title('Tiểu luận').defaultOrdering([{ field: 'publishedDate', direction: 'desc' }])),
+            S.listItem().title('Ấn phẩm & Nghiên cứu').child(S.documentTypeList('essay').title('Ấn phẩm & Nghiên cứu').defaultOrdering([{ field: 'publishedDate', direction: 'desc' }])),
+            S.listItem()
+              .title('Lời mời hợp tác')
+              .child(
+                S.list()
+                  .title('Lời mời hợp tác')
+                  .items([
+                    S.listItem().title('Mới').child(S.documentTypeList('collaborationInquiry').title('Mới').filter('_type == "collaborationInquiry" && (status == "new" || !defined(status))').defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])),
+                    S.listItem().title('Đã trả lời').child(S.documentTypeList('collaborationInquiry').title('Đã trả lời').filter('_type == "collaborationInquiry" && status == "replied"')),
+                    S.listItem().title('Lưu trữ').child(S.documentTypeList('collaborationInquiry').title('Lưu trữ').filter('_type == "collaborationInquiry" && status == "archived"')),
+                    S.listItem().title('Tất cả').child(S.documentTypeList('collaborationInquiry').title('Tất cả').defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])),
+                  ]),
+              ),
             S.listItem().title('Case study').child(S.documentTypeList('caseStudy').title('Case study')),
             S.listItem().title('Link ứng tuyển (/?for=)').child(S.documentTypeList('applicationPreset').title('Link ứng tuyển')),
           ]),

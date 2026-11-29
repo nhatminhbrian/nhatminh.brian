@@ -9,7 +9,6 @@ import { HanoiClock } from '@/components/HanoiClock';
 export async function SiteFooter() {
   const c = await getContact();
   const handleOf = (url: string, fb: string) => { const m = /instagram\.com\/([^/?#]+)/.exec(url); return m ? `@${m[1]}` : fb; };
-  const fbHandle = /facebook\.com\/([^/?#]+)/.exec(c.facebook)?.[1] ?? profile.facebookHandle;
   const tel = `tel:${c.phone.replace(/[^+\d]/g, '')}`;
   return (
     <footer id="contact" className="mt-32 border-t border-hairline">
@@ -28,7 +27,7 @@ export async function SiteFooter() {
           </a>
         </div>
 
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 self-end text-sm md:col-span-5">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 self-end text-sm md:col-span-5 xl:grid-cols-[auto_minmax(0,1fr)] xl:gap-x-10">
           <div>
             <dt className="eyebrow"><T k="footer.photo" /></dt>
             <dd className="md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={c.instagram}>{handleOf(c.instagram, profile.handle)}</a></dd>
@@ -39,19 +38,23 @@ export async function SiteFooter() {
           </div>
           <div>
             <dt className="eyebrow">Facebook</dt>
-            <dd className="md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={c.facebook} target="_blank" rel="noopener noreferrer">{fbHandle}</a></dd>
+            <dd className="md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={c.facebook} target="_blank" rel="noopener noreferrer">{c.facebookLabel}</a></dd>
           </div>
           <div>
             <dt className="eyebrow"><T k="footer.phone" /></dt>
             <dd className="md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={tel}>{c.phone}</a></dd>
           </div>
-          <div>
+          <div className="col-start-1 row-start-3 xl:col-start-2">
+            <dt className="eyebrow">LinkedIn</dt>
+            <dd className="md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={c.linkedinUrl} target="_blank" rel="noopener noreferrer">{c.linkedinLabel}</a></dd>
+          </div>
+          <div className="col-span-2 row-start-4 xl:col-span-1 xl:col-start-1 xl:row-start-3">
             <dt className="eyebrow"><T k="footer.school" /></dt>
-            <dd className="break-all md:mt-2"><a className="inline-flex min-h-11 items-center hover:text-ice-100 md:min-h-0" href={`mailto:${c.emailSchool}`}>{c.emailSchool}</a></dd>
+            <dd className="md:mt-2"><a className="inline-flex min-h-11 items-center whitespace-nowrap text-[13px] hover:text-ice-100 sm:text-sm md:min-h-0" href={`mailto:${c.emailSchool}`}>{c.emailSchool}</a></dd>
           </div>
         </dl>
       </div>
-      <div className="frame flex flex-col gap-2 border-t border-hairline py-5 ui-label text-[0.6875rem] text-steel-400 sm:flex-row sm:justify-between">
+      <div data-footer-bar className="frame flex flex-col gap-2 border-t border-hairline py-5 ui-label text-[0.6875rem] text-steel-400 sm:flex-row sm:justify-between">
         <span>© Brian · {profile.name} - <L t={city} /></span>
         <HanoiClock />
         <span>{profile.gear}</span>

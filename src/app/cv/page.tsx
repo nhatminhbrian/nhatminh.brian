@@ -36,7 +36,7 @@ export default async function CvPage() {
           <h1 className="font-display text-[34px] leading-none tracking-[-0.01em]">{profile.name} <span className="text-[#111111]/45">(Brian)</span></h1>
           <p className="text-[12.5px] text-[#111111]/75"><L t={home.positioningI18n} /></p>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#111111]/70">
-            <span>{c.email}</span><span>{c.phone}</span><span>{c.instagram.replace(/^https?:\/\/(www\.)?/, '')}</span><span>{c.facebook.replace(/^https?:\/\/(www\.)?/, '')}</span><span><L t={home.city} /></span>
+            <span>{c.email}</span><span>{c.phone}</span><span>{c.instagram.replace(/^https?:\/\/(www\.)?/, '')}</span><a href={c.facebook}>Facebook: {c.facebookLabel}</a><a href={c.linkedinUrl}>LinkedIn: {c.linkedinLabel}</a><span><L t={home.city} /></span>
           </p>
         </header>
 

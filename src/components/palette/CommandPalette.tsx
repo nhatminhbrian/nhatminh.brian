@@ -6,15 +6,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { pickLang, type Localized } from '@/i18n/pick';
 
-export type PaletteEntry = { group: 'pages' | 'portfolios' | 'achievements' | 'gallery' | 'actions'; label: Localized; hint?: string; href?: string };
+export type PaletteEntry = { group: 'pages' | 'portfolios' | 'achievements' | 'gallery' | 'links' | 'actions'; label: Localized; hint?: string; href?: string; external?: boolean };
 type Item = Omit<PaletteEntry, 'label'> & { label: string; run: () => void; text: string };
 
 export const OPEN_PALETTE = 'brian:palette';
 
 const UI = {
-  vi: { ph: 'Tìm trang, portfolio, thành tích, thư mục ảnh…', empty: 'Không tìm thấy', copied: 'Đã sao chép email', pages: 'Trang', portfolios: 'Portfolio', achievements: 'Thành tích', gallery: 'Thư viện ảnh', actions: 'Thao tác', copy: 'Sao chép email', lang: 'Đổi ngôn ngữ', home: 'Trang chủ', cv: 'CV (bản in A4)' },
-  en: { ph: 'Search pages, portfolios, achievements, folders…', empty: 'No results', copied: 'Email copied', pages: 'Pages', portfolios: 'Portfolios', achievements: 'Achievements', gallery: 'Gallery', actions: 'Actions', copy: 'Copy email', lang: 'Switch language', home: 'Home', cv: 'CV (A4 print)' },
-  ko: { ph: '페이지, 포트폴리오, 성과, 폴더 검색…', empty: '결과 없음', copied: '이메일이 복사되었습니다', pages: '페이지', portfolios: '포트폴리오', achievements: '성과', gallery: '갤러리', actions: '작업', copy: '이메일 복사', lang: '언어 변경', home: '홈', cv: 'CV (A4 인쇄)' },
+  vi: { ph: 'Tìm trang, portfolio, thành tích, thư mục ảnh…', empty: 'Không tìm thấy', copied: 'Đã sao chép email', pages: 'Trang', portfolios: 'Portfolio', achievements: 'Thành tích', gallery: 'Thư viện ảnh', links: 'Liên kết nhanh', actions: 'Thao tác', copy: 'Sao chép email', lang: 'Đổi ngôn ngữ', home: 'Trang chủ', cv: 'CV (bản in A4)' },
+  en: { ph: 'Search pages, portfolios, achievements, folders…', empty: 'No results', copied: 'Email copied', pages: 'Pages', portfolios: 'Portfolios', achievements: 'Achievements', gallery: 'Gallery', links: 'Quick links', actions: 'Actions', copy: 'Copy email', lang: 'Switch language', home: 'Home', cv: 'CV (A4 print)' },
+  ko: { ph: '페이지, 포트폴리오, 성과, 폴더 검색…', empty: '결과 없음', copied: '이메일이 복사되었습니다', pages: '페이지', portfolios: '포트폴리오', achievements: '성과', gallery: '갤러리', links: '빠른 링크', actions: '작업', copy: '이메일 복사', lang: '언어 변경', home: '홈', cv: 'CV (A4 인쇄)' },
 } as const;
 
 /** element to refocus when the palette closes (module scope: one palette per page) */
@@ -71,12 +71,14 @@ export function CommandPalette({ entries, email }: { entries: PaletteEntry[]; em
       { group: 'pages', label: { vi: 'Thư viện ảnh', en: 'Gallery', ko: '갤러리' }, href: '/gallery' },
       { group: 'pages', label: { vi: 'Portfolio', en: 'Portfolios', ko: '포트폴리오' }, href: '/portfolios' },
       { group: 'pages', label: { vi: 'Thành tích', en: 'Achievements', ko: '성과' }, href: '/achievements' },
-      { group: 'pages', label: { vi: 'Tiểu luận', en: 'Essays', ko: '에세이' }, href: '/essays' },
+      { group: 'pages', label: { vi: 'Ấn phẩm & Nghiên cứu', en: 'Publications & Research', ko: '출판 및 연구' }, href: '/essays' },
+      { group: 'pages', label: { vi: 'Hợp tác', en: 'Collaborate', ko: '협업' }, href: '/collaborate' },
       { group: 'pages', label: ui.cv, href: '/cv' },
     ];
     const nav: Item[] = [...pages, ...entries].map((e) => {
       const label = pickLang(e.label, locale);
-      return { ...e, label, text: `${label} ${e.hint ?? ''} ${pickLang(e.label, 'vi')}`, run: go(e.href!) };
+      const run = e.external ? () => { close(); window.open(e.href!, '_blank', 'noopener,noreferrer'); } : go(e.href!);
+      return { ...e, label, text: `${label} ${e.hint ?? ''} ${pickLang(e.label, 'vi')}`, run };
     });
     const actions: Item[] = [
       {
