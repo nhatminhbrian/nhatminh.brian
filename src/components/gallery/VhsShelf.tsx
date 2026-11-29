@@ -55,7 +55,6 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const tapeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cursorRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
   const st = useRef({ s: start, T: start, drag: false, lastX: 0, moved: 0, hover: -1, tx: 0, ty: 0, mx: 0, my: 0, onCover: false });
   const [centerJ, setCenterJ] = useState(start);
   const active = ((centerJ % Math.max(1, N)) + N) % Math.max(1, N);
@@ -265,13 +264,11 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
                 <div className="cv">
                   <span className="cv-head"><span>NHAT MINH BRIAN - VISUAL ARCHIVE</span><span className="cv-badge">VHS / RAW</span></span>
                   <span className="cv-art"><Image src={t.cover.src} alt={t.cover.alt} fill sizes="(min-width: 768px) 30vw, 60vw" className="object-cover" /></span>
-                  <span className="cv-bars" aria-hidden><i /><i /><i /><i /><i /></span>
                 </div>
               </div>
             );
           })}
         </div>
-        <div ref={ringRef} aria-hidden className="vhs-ring" />
       </div>
 
       {/* caption + arrows */}
