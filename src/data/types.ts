@@ -18,6 +18,8 @@ export type ResolvedMedia = MediaRef & {
   blur: string;
   /** Studio EN/KO alt + caption overrides (vi lives in alt / caption) */
   loc?: Partial<Record<'en' | 'ko', { alt?: string; caption?: string }>>;
+  /** curated EXIF line, e.g. CANON EOS 6D · EF 24-105MM F/4 · HANOI */
+  exif?: string;
 };
 
 export type AcademicYear = '2026–2027' | '2025–2026' | '2022–2025';
@@ -49,6 +51,7 @@ export type Achievement = {
   cover?: MediaRef;
   link?: { href: string; label: string };
   highlight?: boolean;
+  featuredMilestone?: boolean;
   ownership?: string;
   metric?: string;
   /** calendar year from the sort date */

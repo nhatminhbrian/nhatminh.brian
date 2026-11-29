@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { profile } from '@/data/profile';
 import { L, T } from '@/components/i18n/LanguageProvider';
 import { getContact } from '@/sanity/fetch';
+import { HanoiClock } from '@/components/HanoiClock';
 
 /** Contact details come from Studio (Trang chủ > Liên hệ), falling back to src/data/profile.ts. */
 export async function SiteFooter() {
@@ -52,6 +53,7 @@ export async function SiteFooter() {
       </div>
       <div className="frame flex flex-col gap-2 border-t border-hairline py-5 ui-label text-[0.6875rem] text-steel-400 sm:flex-row sm:justify-between">
         <span>© Brian · {profile.name} - <L t={city} /></span>
+        <HanoiClock />
         <span>{profile.gear}</span>
         <Link href="/portfolios" className="hover:text-ice-100"><T k="footer.download" /></Link>
       </div>

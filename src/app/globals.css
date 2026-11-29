@@ -538,3 +538,8 @@ html[data-route-studio] footer,
 html[data-route-studio] .folio-pill,
 html[data-route-studio] .grain { display: none !important; }
 html[data-route-studio] #main { padding-top: 0 !important; }
+
+/* /essays longform */
+.essay-body p { font-family: var(--font-display); font-size: clamp(1.12rem, 1rem + 0.35vw, 1.3rem); line-height: 1.75; color: var(--color-ice-100); text-wrap: pretty; }
+.essay-body p + p { margin-top: 1.4em; }
+.essay-body p:first-child::first-letter { float: left; font-size: 3.4em; line-height: 0.86; padding: 0.06em 0.12em 0 0; color: var(--color-ice-100); }

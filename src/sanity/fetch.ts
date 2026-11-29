@@ -14,6 +14,10 @@ const client = {
 const builder = createImageUrlBuilder({ projectId, dataset });
 
 type SanityImage = {
+  camera?: string;
+  lens?: string;
+  settings?: string;
+  location?: string;
   asset?: { _ref?: string; _id?: string; metadata?: { lqip?: string; dimensions?: { width: number; height: number } } };
   alt?: string;
   caption?: string;
@@ -25,13 +29,13 @@ const IMAGE = `{ ..., alt, caption, asset->{ _id, metadata { lqip, dimensions { 
 
 const FOLDERS = `*[_type == "photoFolder" && defined(slug.current)] | order(date desc) {
   _id, title, "slug": slug.current, indexNumber, date, monthOnly, year, semester, partnerGroup, organization,
-  location, gear, role, summary, story, quote, featured, translations, curatorContext, curatorIntent, curatorRole,
+  location, gear, role, summary, story, quote, featured, translations, curatorContext, curatorIntent, curatorRole, showExif,
   coverImage ${IMAGE},
   images[] ${IMAGE}
 }`;
 
 const ACHIEVEMENTS = `*[_type == "achievement"] | order(coalesce(order, 99999) asc, date desc) {
-  _id, title, subtitle, organisation, role, period, date, year, semester, category, summary, details, link, translations, highlight, ownership, metric,
+  _id, title, subtitle, organisation, role, period, date, year, semester, category, summary, details, link, translations, highlight, featuredMilestone, ownership, metric,
   "images": images[]${IMAGE},
   cover ${IMAGE}
 }`;
@@ -46,6 +50,7 @@ function toMedia(img: SanityImage | undefined, fallbackAlt: string, key: string)
     alt: img.alt || fallbackAlt,
     caption: img.caption,
     loc: (img as { translations?: ResolvedMedia['loc'] }).translations ?? undefined,
+    exif: [img.camera, img.lens, img.settings, img.location].filter(Boolean).join(' · ') || undefined,
     src: builder.image(img).width(width).fit('max').auto('format').quality(82).url(),
     width,
     height,
@@ -69,9 +74,13 @@ export async function getCmsFolders(): Promise<FolderView[]> {
     const raw = await client.fetch<Array<Record<string, unknown>>>(FOLDERS);
     return raw.flatMap((a) => {
       const title = String(a.title ?? '');
+      const fallbackExif = a.showExif
+        ? [String(a.gear || 'CANON EOS 6D · EF 24-105MM F/4'), a.location ? String(a.location).toUpperCase() : ''].filter(Boolean).join(' · ')
+        : undefined;
       const images = ((a.images as SanityImage[] | null) ?? [])
         .map((p, i) => toMedia(p, `${title} - frame ${String(i + 1).padStart(2, '0')}`, `${a._id}-${i}`))
-        .filter((m): m is ResolvedMedia => Boolean(m));
+        .filter((m): m is ResolvedMedia => Boolean(m))
+        .map((m) => (m.exif || !fallbackExif ? m : { ...m, exif: fallbackExif }));
       const coverImage = toMedia(a.coverImage as SanityImage, title, `${a._id}-cover`) ?? images[0];
       if (!coverImage) return [];
       const fullDate = String(a.date ?? '');
@@ -129,6 +138,7 @@ export async function getCmsAchievements(): Promise<CmsAchievement[]> {
       summary: String(a.summary ?? ''),
       details: (a.details as string[] | null) ?? [],
       highlight: Boolean(a.highlight),
+      featuredMilestone: Boolean(a.featuredMilestone),
       ownership: (a.ownership as string) || undefined,
       metric: (a.metric as string) || undefined,
       calYear: a.date ? String(a.date).slice(0, 4) : undefined,
@@ -310,5 +320,33 @@ export async function getPresets(): Promise<PitchPreset[]> {
     return rows.map((r) => ({ ...r, featuredWorks: r.featuredWorks ?? [], achievements: (r.achievements ?? []).filter(Boolean).map((id: string) => `cms-${id}`) }));
   } catch {
     return [];
+  }
+}
+
+/* ── Essays / field notes (/essays) ── */
+export type Essay = { slug: string; title: Loc; subtitle?: Loc; publication?: string; publishedDate?: string; readingTime?: number; excerpt?: Loc; body?: Loc; cover?: ResolvedMedia; externalUrl?: string };
+const ESSAY = `{ "slug": slug.current, title, subtitle, publication, publishedDate, readingTime, excerpt, body, externalUrl, coverImage ${IMAGE} }`;
+const toEssay = (r: any): Essay => ({ ...r, coverImage: undefined, cover: toMedia(r.coverImage, r.title?.vi ?? '', `${r.slug}-cover`) });
+
+export async function getEssays(): Promise<Essay[]> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('sanity', 'essay');
+  try {
+    return (await client.fetch<any[]>(`*[_type == "essay" && defined(slug.current)] | order(publishedDate desc) ${ESSAY}`)).map(toEssay);
+  } catch {
+    return [];
+  }
+}
+
+export async function getEssay(slug: string): Promise<Essay | null> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('sanity', 'essay');
+  try {
+    const r = await client.fetch<any>(`*[_type == "essay" && slug.current == $slug][0] ${ESSAY}`, { slug });
+    return r ? toEssay(r) : null;
+  } catch {
+    return null;
   }
 }

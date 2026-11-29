@@ -110,9 +110,9 @@ export const milestonesI18n: { year: string; text: Loc }[] = [
   {
     year: '2024',
     text: {
-      vi: 'IELTS 7.0 (C1). luminescent. - album ảnh đôi cho sinh nhật tuổi 17.',
-      en: 'IELTS 7.0 (C1). luminescent. - the double album, for my 17th birthday.',
-      ko: 'IELTS 7.0 (C1). 17번째 생일을 위한 더블 앨범 〈luminescent.〉',
+      vi: 'IELTS 8.5 (C2). luminescent. - album ảnh đôi cho sinh nhật tuổi 17.',
+      en: 'IELTS 8.5 (C2). luminescent. - the double album, for my 17th birthday.',
+      ko: 'IELTS 8.5 (C2). 17번째 생일을 위한 더블 앨범 〈luminescent.〉',
     },
   },
   {

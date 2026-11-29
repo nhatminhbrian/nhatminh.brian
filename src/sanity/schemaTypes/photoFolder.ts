@@ -37,6 +37,10 @@ export const photoFolder = defineType({
           fields: [
             defineField({ name: 'alt', title: 'Mô tả ảnh (alt)', type: 'string' }),
             defineField({ name: 'caption', title: 'Chú thích', type: 'string' }),
+            defineField({ name: 'camera', title: 'Máy ảnh', type: 'string', description: 'VD: CANON EOS 6D' }),
+            defineField({ name: 'lens', title: 'Ống kính', type: 'string', description: 'VD: EF 24-105MM F/4' }),
+            defineField({ name: 'settings', title: 'Thông số', type: 'string', description: 'VD: 1/250 · F/5.6 · ISO 400' }),
+            defineField({ name: 'location', title: 'Địa điểm', type: 'string', description: 'VD: HANOI' }),
           ],
         }),
       ],
@@ -73,6 +77,7 @@ export const photoFolder = defineType({
     }),
     defineField({ name: 'organization', title: 'Đơn vị / khách hàng', type: 'string', group: 'info', description: 'VD: Khoa Kinh tế Quốc tế', validation: (r) => r.required() }),
     defineField({ name: 'location', title: 'Địa điểm', type: 'string', group: 'info' }),
+    defineField({ name: 'showExif', title: 'Hiện thông số máy ảnh trong trình xem ảnh', type: 'boolean', group: 'info', initialValue: false, description: 'Ảnh không có thông số riêng sẽ dùng Thiết bị + Địa điểm của thư mục.' }),
     defineField({ name: 'gear', title: 'Thiết bị', type: 'string', group: 'info', initialValue: 'CANON 6D • EF 24-105MM F/4' }),
     defineField({ name: 'role', title: 'Vai trò', type: 'string', group: 'info', initialValue: 'Photographer' }),
     defineField({ name: 'indexNumber', title: 'Số thứ tự (tuỳ chọn)', type: 'string', group: 'info', description: 'VD: 01. Bỏ trống để tự đánh số theo ngày.' }),

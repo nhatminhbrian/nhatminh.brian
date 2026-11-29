@@ -14,7 +14,7 @@ import { useEffect, useRef } from 'react';
 const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 
 const FRAG = `precision mediump float;
-uniform vec2 r;uniform float t;uniform vec2 m;uniform float mi;
+uniform vec2 r;uniform float t;uniform vec2 m;uniform float mi;uniform float hero;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -32,6 +32,8 @@ void main(){
   float s=abs(sin(hgt*3.14159));
   float ribbon=pow(1.-s,12.);               /* thin specular caustics */
   float sheen=pow(1.-s,2.5);                 /* wider chrome ridge */
+  float boost=.62+.38*hero+.55*near;          /* ~38% dimmer outside the Hero, brighter under the aura */
+  ribbon*=boost;sheen*=boost;
   vec3 obs=vec3(.016,.027,.051);            /* #04070D */
   vec3 steel=vec3(.027,.051,.078);          /* #070D14 */
   vec3 col=mix(obs,steel,smoothstep(.2,.8,f));
@@ -64,7 +66,7 @@ export function AmbientBackdrop() {
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
     let prog: WebGLProgram | null = null;
     let buf: WebGLBuffer | null = null;
-    let uR: WebGLUniformLocation | null = null, uT: WebGLUniformLocation | null = null, uM: WebGLUniformLocation | null = null, uMi: WebGLUniformLocation | null = null;
+    let uR: WebGLUniformLocation | null = null, uT: WebGLUniformLocation | null = null, uM: WebGLUniformLocation | null = null, uMi: WebGLUniformLocation | null = null, uH: WebGLUniformLocation | null = null;
     if (gl) {
       const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
       const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
@@ -83,7 +85,7 @@ export function AmbientBackdrop() {
         gl.enableVertexAttribArray(loc);
         gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
         uR = gl.getUniformLocation(prog, 'r'); uT = gl.getUniformLocation(prog, 't');
-        uM = gl.getUniformLocation(prog, 'm'); uMi = gl.getUniformLocation(prog, 'mi');
+        uM = gl.getUniformLocation(prog, 'm'); uMi = gl.getUniformLocation(prog, 'mi'); uH = gl.getUniformLocation(prog, 'hero');
       }
     }
     root.dataset.webgl = prog ? 'on' : 'off';
@@ -101,6 +103,7 @@ export function AmbientBackdrop() {
     // pointer target + lerped state (CSS px, top-left origin)
     const target = { x: w * 0.62, y: h * 0.38, on: fine ? 0 : 0.7 };
     const cur = { ...target };
+    let hero = 1; // 1 in the first viewport, 0 once text-heavy sections take over
     const onMove = (e: PointerEvent) => { if (e.pointerType === 'mouse') { target.x = e.clientX; target.y = e.clientY; target.on = 1; } };
     const onLeave = () => { target.on = 0; };
     if (fine) {
@@ -116,6 +119,7 @@ export function AmbientBackdrop() {
         gl.uniform1f(uT, time);
         gl.uniform2f(uM, cur.x * scale, (h - cur.y) * scale);
         gl.uniform1f(uMi, cur.on);
+        gl.uniform1f(uH, hero);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       aura.style.transform = `translate3d(${cur.x - 520}px, ${cur.y - 520}px, 0)`;
@@ -133,6 +137,8 @@ export function AmbientBackdrop() {
       cur.x += (target.x - cur.x) * k;
       cur.y += (target.y - cur.y) * k;
       cur.on += (target.on - cur.on) * Math.min(1, dt * 3);
+      const heroTarget = Math.max(0, Math.min(1, 1 - window.scrollY / (h * 0.9)));
+      hero += (heroTarget - hero) * Math.min(1, dt * 4);
       draw();
       raf = requestAnimationFrame(frame);
     };

@@ -16,6 +16,13 @@ type Props = {
 };
 
 const ALL = 'Tất cả';
+/** Fallback flagship set when no entry is marked "Cột mốc chính" in Studio. */
+const AUTO_MILESTONES = ['sseayp-50', 'sv5t-2026', 'ielts', 'nhan-quan-the-ky', 'project-portfolio-uic'];
+const TIER = {
+  core: { vi: 'Cột mốc chính', en: 'Core milestones', ko: '핵심 이정표' },
+  archive: { vi: 'Toàn bộ hồ sơ theo thời gian', en: 'Chronological archive', ko: '전체 연대기 아카이브' },
+  open: { vi: 'Xem chi tiết', en: 'View details', ko: '자세히 보기' },
+};
 const CATEGORY_ORDER: AchievementCategory[] = ['Kinh tế', 'Lãnh đạo', 'Nhiếp ảnh', 'Truyền thông', 'Quốc tế', 'Học thuật', 'Cộng đồng', 'Chứng chỉ'];
 
 function FilterGroup<T extends string>({
@@ -69,6 +76,18 @@ export function Archive({ items, years, semesters, categories }: Props) {
   const cats = useMemo(() => [...categories].sort((a, b) => (CATEGORY_ORDER.indexOf(a) + 99) % 99 - (CATEGORY_ORDER.indexOf(b) + 99) % 99), [categories]);
   const calYears = useMemo(() => [...new Set(items.map((a) => a.calYear).filter((y): y is string => !!y))].sort().reverse(), [items]);
   const hlCount = items.filter((a) => a.highlight).length;
+
+  const marked = items.filter((a) => a.featuredMilestone);
+  const milestones: Item[] = marked.length
+    ? marked.slice(0, 5)
+    : AUTO_MILESTONES.map((k) => items.find((a) => a.id === `cms-achievement-${k}`)).filter((a): a is Item => !!a);
+  const openRow = (id: string) => {
+    setOpen((prev) => new Set(prev).add(id));
+    const url = new URL(window.location.href);
+    url.searchParams.set('item', id);
+    window.history.replaceState(window.history.state, '', url);
+    requestAnimationFrame(() => document.getElementById(`row-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  };
 
   // deep link: ?item=<id> opens and scrolls to that entry
   useEffect(() => {
@@ -135,6 +154,44 @@ export function Archive({ items, years, semesters, categories }: Props) {
 
   return (
     <div>
+      {milestones.length > 0 && (
+        <section aria-labelledby="tier-core" className="mb-20">
+          <h2 id="tier-core" className="eyebrow mb-6">(I) - {TIER.core[locale]}</h2>
+          <ol className="grid gap-px overflow-hidden rounded-[2px] border border-white/[0.06] bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-6">
+            {milestones.map((a, i) => {
+              const img = photosOf(a)[0];
+              return (
+                <li key={a.id} className={`bg-night-950 ${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
+                  <button type="button" onClick={() => openRow(a.id)} className="group grid h-full w-full content-start text-left">
+                    {img && (
+                      <span className={`relative block overflow-hidden ${i < 2 ? 'aspect-[16/9]' : 'aspect-[4/3]'}`}>
+                        <Image src={img.src} alt={img.alt} fill sizes={i < 2 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 33vw, 100vw'} placeholder={img.blur ? 'blur' : 'empty'} blurDataURL={img.blur || undefined} className="object-cover transition-transform duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]" />
+                      </span>
+                    )}
+                    <span className="grid gap-3 p-6 md:p-8">
+                      <span className="flex items-center justify-between ui-label text-[0.625rem] text-steel-400">
+                        <span>{String(i + 1).padStart(2, '0')} · {term(a.category)}</span>
+                        <span>{L(a, 'period') as string}</span>
+                      </span>
+                      <span className={`display text-ice-100 ${i < 2 ? 'text-[clamp(1.75rem,3vw,2.6rem)]' : 'text-[clamp(1.4rem,2vw,1.85rem)]'}`}>{L(a, 'title') as string}</span>
+                      <span className="text-sm text-ice-300">{L(a, 'organisation') as string}</span>
+                      {(a.metric || a.ownership) && (
+                        <span className="mt-2 grid gap-1 border-t border-white/[0.06] pt-4">
+                          {a.metric && <span className="font-display text-xl text-ice-100">{L(a, 'metric') as string}</span>}
+                          {a.ownership && <span className="text-sm leading-relaxed text-steel-300">{L(a, 'ownership') as string}</span>}
+                        </span>
+                      )}
+                      <span className="mt-2 ui-label text-[0.625rem] text-steel-300 transition-colors group-hover:text-ice-100">{TIER.open[locale]} →</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+
+      <h2 className="eyebrow mb-4">(II) - {TIER.archive[locale]}</h2>
       <div className="z-30 -mx-[var(--gutter)] border-y border-hairline bg-night-950/30 px-[var(--gutter)] py-5 backdrop-blur-xl backdrop-saturate-150 lg:sticky lg:top-14">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto]">
           <FilterGroup label={t('ach.category')} options={cats} value={category} onChange={setCategory} counts={counts.c} />

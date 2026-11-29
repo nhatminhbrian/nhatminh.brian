@@ -2,7 +2,7 @@
 
 /**
  * Sanity Studio, mounted at /studio. Minh signs in with GitHub and manages
- * Trang chủ (home copy, VI/EN/KO), Thư mục ảnh, Thành tích, Case study and pitch links here.
+ * Trang chủ (home copy, VI/EN/KO), Thư mục ảnh, Thành tích, Tiểu luận, Case study and pitch links here.
  */
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
@@ -14,6 +14,7 @@ import { achievement } from './src/sanity/schemaTypes/achievement';
 import { homePage } from './src/sanity/schemaTypes/homePage';
 import { caseStudy } from './src/sanity/schemaTypes/caseStudy';
 import { applicationPreset } from './src/sanity/schemaTypes/applicationPreset';
+import { essay } from './src/sanity/schemaTypes/essay';
 
 export default defineConfig({
   name: 'nhatminh',
@@ -22,7 +23,7 @@ export default defineConfig({
   projectId,
   dataset,
   schema: {
-    types: [homePage, photoFolder, achievement, caseStudy, applicationPreset],
+    types: [homePage, photoFolder, achievement, caseStudy, applicationPreset, essay],
     // singleton: no "create new" / duplicate for Trang chủ
     templates: (t) => t.filter((x) => x.schemaType !== 'homePage'),
   },
@@ -63,6 +64,7 @@ export default defineConfig({
                   ]),
               ),
             S.divider(),
+            S.listItem().title('Tiểu luận').child(S.documentTypeList('essay').title('Tiểu luận').defaultOrdering([{ field: 'publishedDate', direction: 'desc' }])),
             S.listItem().title('Case study').child(S.documentTypeList('caseStudy').title('Case study')),
             S.listItem().title('Link ứng tuyển (/?for=)').child(S.documentTypeList('applicationPreset').title('Link ứng tuyển')),
           ]),

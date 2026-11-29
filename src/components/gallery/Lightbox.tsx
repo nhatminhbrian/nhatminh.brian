@@ -110,6 +110,12 @@ export function Lightbox({ photos, index, onClose, onIndex, label, gear }: Props
               </motion.div>
             </AnimatePresence>
 
+            {photos[index!].exif && (
+              <p className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-[2px] bg-night-950/55 px-2 py-1 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.06em] text-ice-100/80">
+                {photos[index!].exif}
+              </p>
+            )}
+
             <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-2 top-1/2 hidden h-14 w-14 -translate-y-1/2 items-center justify-center border border-hairline bg-night-950/60 text-ice-100 hover:bg-ice-100 hover:text-night-950 md:flex">
               ←
             </button>

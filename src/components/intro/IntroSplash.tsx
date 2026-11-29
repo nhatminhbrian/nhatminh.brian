@@ -9,9 +9,10 @@ import { useLocale } from '@/components/i18n/LanguageProvider';
 import { INTRO_KEY } from './introGate';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const TOTAL = 10; // seconds
-const EXIT_AT = 8.2 / TOTAL; // stage 3 start, as a fraction of the timeline
-const INK = '#0A0A0A';
+const TOTAL = 3.5; // seconds
+const EXIT_AT = 2.6 / TOTAL; // stage 3 start, as a fraction of the timeline
+const INK = '#F4F7FA';
+const STAGE = '#0B1118'; // nocturnal charcoal-slate, so the hand-off into #070D14 has no luminance jump
 
 /** Scatter slots in viewport %; w in vw (desktop) or vw (mobile); a = aspect w/h. Outer frames bleed past the edges. */
 type Slot = { x: number; y: number; w: number; a: number; z: number };
@@ -44,14 +45,14 @@ const MOBILE: Slot[] = [
 const SKIP = { vi: 'Nhấp hoặc chạm để bỏ qua', en: 'Click or tap to skip', ko: '클릭하거나 탭하여 건너뛰기' } as const;
 
 function Frame({ s, i, m, mobile }: { s: Slot; i: number; m: ResolvedMedia; mobile: boolean }) {
-  const inAt = 0.36 + i * 0.016; // stagger from ~3.6s
+  const inAt = 0.3 + i * 0.022; // stagger from ~1.05s to ~1.9s
   const cx = s.x + s.w / 2;
   const cy = s.y + (s.w / s.a) * (mobile ? 0.46 : 1.6) / 2;
   const out = { x: `${(cx - 50) * 1.8}vw`, y: `${(cy - 50) * 1.8}vh` };
-  const times = [0, inAt, inAt + 0.07, EXIT_AT, 1];
+  const times = [0, inAt, inAt + 0.12, EXIT_AT, 1];
   return (
     <motion.div
-      className={`absolute overflow-hidden rounded-[2px] bg-black/[0.04] ${mobile ? 'md:hidden' : 'hidden md:block'}`}
+      className={`absolute overflow-hidden rounded-[2px] bg-white/[0.04] ${mobile ? 'md:hidden' : 'hidden md:block'}`}
       style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}vw`, aspectRatio: s.a }}
       initial={{ opacity: 0, scale: 0.92, x: 0, y: 0 }}
       animate={{
@@ -68,8 +69,8 @@ function Frame({ s, i, m, mobile }: { s: Slot; i: number; m: ResolvedMedia; mobi
 }
 
 /**
- * Site-wide intro: macro letterform close-up (0-3s), wordmark + constellation
- * reveal (3-8.2s), zoom-out into the site (8.2-10s). Once per session, skippable,
+ * Site-wide intro: macro letterform close-up zooming out (0-1.1s), wordmark + constellation
+ * reveal (1.1-2.6s), zoom-out into the site (2.6-3.5s). Once per session, skippable,
  * hidden before paint by the head gate script when it should not play.
  */
 export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
@@ -102,10 +103,10 @@ export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
     <motion.div
       role="presentation"
       onClick={finish}
-      className="intro-splash fixed inset-0 z-[100] h-[100dvh] w-screen cursor-pointer overflow-hidden bg-white"
-      style={{ color: INK }}
+      className="intro-splash fixed inset-0 z-[100] h-[100dvh] w-screen cursor-pointer overflow-hidden"
+      style={{ color: INK, background: STAGE }}
       initial={{ opacity: 1, scale: 1 }}
-      animate={{ opacity: [1, 1, 0], scale: [1, 1, 0.85] }}
+      animate={{ opacity: [1, 1, 0], scale: [1, 1, 0.88] }}
       transition={{ duration: TOTAL, times: [0, EXIT_AT, 1], ease: ['linear', EASE] }}
     >
       {DESKTOP.map((s, i) => <Frame key={`d${i}`} s={s} i={i} m={photos[i % photos.length]} mobile={false} />)}
@@ -119,28 +120,28 @@ export function IntroSplash({ photos }: { photos: ResolvedMedia[] }) {
           className="whitespace-nowrap font-sans text-[792px] font-semibold leading-none tracking-[-0.03em] sm:text-[1056px] md:text-[1320px]"
           style={{ transformOrigin: '50% 50%' }}
           initial={{ scale: 1 }}
-          animate={{ scale: [1, 0.72, 1 / 22, 1 / 22] }}
-          transition={{ duration: TOTAL, times: [0, 0.3, 0.58, 1], ease: [[0.45, 0, 0.55, 1], EASE, 'linear'] }}
+          animate={{ scale: [1, 1, 1 / 22, 1 / 22] }}
+          transition={{ duration: TOTAL, times: [0, 0.04, 0.314, 1], ease: ['linear', EASE, 'linear'] }}
         >
           Brian.
         </motion.p>
       </div>
       <motion.p
         className="absolute inset-x-0 top-[calc(50%+1.6rem)] text-center text-[0.625rem] uppercase tracking-[0.16em] sm:top-[calc(50%+2.1rem)] md:top-[calc(50%+2.6rem)]"
-        style={{ color: 'rgb(10 10 10 / 0.5)' }}
+        style={{ color: 'rgb(244 247 250 / 0.5)' }}
         initial={{ opacity: 0 }}
         animate={{ opacity: [0, 0, 1, 1] }}
-        transition={{ duration: TOTAL, times: [0, 0.5, 0.58, 1] }}
+        transition={{ duration: TOTAL, times: [0, 0.28, 0.36, 1] }}
       >
         @_wandergraph_
       </motion.p>
 
-      <p className="absolute inset-x-0 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-[0.625rem] uppercase tracking-[0.14em]" style={{ color: 'rgb(10 10 10 / 0.42)' }}>
+      <p className="absolute inset-x-0 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-[0.625rem] uppercase tracking-[0.14em]" style={{ color: 'rgb(244 247 250 / 0.4)' }}>
         {SKIP[locale] ?? SKIP.en}
       </p>
       <motion.div
         aria-hidden
-        className="absolute inset-x-0 bottom-0 h-px origin-left bg-[#0A0A0A]/60"
+        className="absolute inset-x-0 bottom-0 h-px origin-left bg-[#F4F7FA]/50"
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ duration: TOTAL, ease: 'linear' }}

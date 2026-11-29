@@ -71,6 +71,7 @@ export function CommandPalette({ entries, email }: { entries: PaletteEntry[]; em
       { group: 'pages', label: { vi: 'Thư viện ảnh', en: 'Gallery', ko: '갤러리' }, href: '/gallery' },
       { group: 'pages', label: { vi: 'Portfolio', en: 'Portfolios', ko: '포트폴리오' }, href: '/portfolios' },
       { group: 'pages', label: { vi: 'Thành tích', en: 'Achievements', ko: '성과' }, href: '/achievements' },
+      { group: 'pages', label: { vi: 'Tiểu luận', en: 'Essays', ko: '에세이' }, href: '/essays' },
       { group: 'pages', label: ui.cv, href: '/cv' },
     ];
     const nav: Item[] = [...pages, ...entries].map((e) => {

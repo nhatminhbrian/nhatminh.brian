@@ -13,6 +13,7 @@ export const NAV = [
   { href: '/portfolios', index: '02', label: 'Portfolios', key: 'nav.portfolios' },
   { href: '/achievements', index: '03', label: 'Achievements', key: 'nav.achievements' },
   { href: '/#contact', index: '04', label: 'Contact', key: 'nav.contact' },
+  { href: '/essays', index: '05', label: 'Essays', key: 'nav.essays' },
 ] as const;
 
 export function SiteHeader() {

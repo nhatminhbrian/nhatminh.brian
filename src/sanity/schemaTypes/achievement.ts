@@ -35,6 +35,7 @@ export const achievement = defineType({
       validation: (r) => r.required(),
     }),
     defineField({ name: 'highlight', title: 'Nổi bật (Highlights)', type: 'boolean', initialValue: false }),
+    defineField({ name: 'featuredMilestone', title: 'Cột mốc chính (thẻ lớn đầu trang Thành tích)', type: 'boolean', initialValue: false, description: 'Bật cho 4-5 mục tiêu biểu nhất. Nếu không bật mục nào, web tự chọn SSEAYP 50, SV5T, IELTS, Nhãn Quan Thế Kỷ và UIC Yonsei.' }),
     defineField({ name: 'ownership', title: 'Phần mình trực tiếp dẫn dắt (Ownership)', type: 'text', rows: 2 }),
     defineField({ name: 'metric', title: 'Quy mô / số liệu (Scale / Metric)', type: 'string', description: 'VD: 300+ đại biểu, 12 quốc gia' }),
     defineField({ name: 'summary', title: 'Tóm tắt', type: 'text', rows: 3, validation: (r) => r.required() }),
