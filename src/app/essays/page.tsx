@@ -4,7 +4,7 @@ import { PublicationIndex } from '@/components/essays/PublicationIndex';
 import { getEssays } from '@/sanity/fetch';
 
 export const metadata: Metadata = {
-  title: 'Publications & Research - Brian',
+  title: 'Publications & Research',
   description: 'Selected photography magazine features, cultural essays and empirical economics research by Nguyễn Nhật Minh.',
 };
 

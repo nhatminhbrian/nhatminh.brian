@@ -13,7 +13,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/portfolios/[slug]'>): Promise<Metadata> {
   const c = await getCaseStudy((await params).slug);
   if (!c) return {};
-  return { title: `${c.title.vi ?? c.slug} - Brian`, description: c.summary?.vi };
+  return { title: `${c.title.vi ?? c.slug}`, description: c.summary?.vi };
 }
 
 export default async function CaseStudyPage({ params }: PageProps<'/portfolios/[slug]'>) {

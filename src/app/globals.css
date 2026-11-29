@@ -666,3 +666,11 @@ html[data-route-focus] footer,
 html[data-route-focus] .folio-pill { display: none !important; }
 html[data-route-focus] #main { padding-top: 0 !important; }
 .no-ring:focus-visible { outline: none; }
+
+.milestone-poster {
+  background:
+    radial-gradient(120% 90% at 85% 110%, rgb(41 98 255 / 0.28), transparent 60%),
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    #0a1220;
+}

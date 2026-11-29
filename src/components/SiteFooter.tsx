@@ -15,7 +15,7 @@ export async function SiteFooter() {
       <div className="frame grid gap-12 py-16 md:grid-cols-12">
         <div className="md:col-span-7">
           <p className="eyebrow"><T k="footer.kicker" /></p>
-          <p className="display mt-6 text-[clamp(2.75rem,8vw,7rem)]">
+          <p className="display mt-6 text-[clamp(2.75rem,6.2vw,6rem)] [text-wrap:balance]">
             <T k="footer.title1" /> <em className="text-steel-300"><T k="footer.title2" /></em>
           </p>
           <a
@@ -25,6 +25,13 @@ export async function SiteFooter() {
             <T k="footer.write" /> {c.email}
             <span aria-hidden>→</span>
           </a>
+          <Link
+            href="/collaborate"
+            className="mt-3 inline-flex min-h-12 items-center gap-3 rounded-full border border-[#38BDF8]/30 px-6 ui-label text-[0.6875rem] text-[#7dd3fc] transition-colors hover:border-[#38BDF8]/60 hover:text-ice-100 sm:ml-3"
+          >
+            <T k="footer.collab" />
+            <span aria-hidden>→</span>
+          </Link>
         </div>
 
         <dl className="grid grid-cols-2 gap-x-6 gap-y-6 self-end text-sm md:col-span-5 xl:grid-cols-[auto_minmax(0,1fr)] xl:gap-x-10">

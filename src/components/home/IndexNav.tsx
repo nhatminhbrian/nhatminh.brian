@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { ResolvedMedia } from '@/data/types';
-import { useT } from '@/components/i18n/LanguageProvider';
+import { useLocale, useT } from '@/components/i18n/LanguageProvider';
+import { pickLang, type Localized } from '@/i18n/pick';
 
 export type IndexItem = {
   index: string;
@@ -14,11 +15,12 @@ export type IndexItem = {
   labelKey?: string;
   subKey?: string;
   href: string;
-  meta: string;
+  meta: Localized;
   preview: ResolvedMedia;
 };
 
 export function IndexNav({ items }: { items: IndexItem[] }) {
+  const { locale } = useLocale();
   const [active, setActive] = useState<number | null>(null);
   const [focus, setFocus] = useState<number | null>(null); // touch: row centred in the viewport
   const rows = useRef<(HTMLLIElement | null)[]>([]);
@@ -77,7 +79,7 @@ export function IndexNav({ items }: { items: IndexItem[] }) {
                   {item.subKey ? t(item.subKey, item.labelVi) : item.labelVi}
                 </span>
               </span>
-              <span className="hidden text-sm text-ice-300 md:col-span-3 md:block">{item.meta}</span>
+              <span className="hidden text-sm text-ice-300 md:col-span-3 md:block">{pickLang(item.meta, locale)}</span>
               {/* touch: inline thumbnail instead of hover preview */}
               <span className="relative h-16 w-12 origin-right overflow-hidden rounded-[2px] opacity-50 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[focus]/row:scale-[1.6] group-data-[focus]/row:opacity-100 md:hidden">
                 <Image src={item.preview.src} alt="" fill sizes="48px" className="object-cover" />

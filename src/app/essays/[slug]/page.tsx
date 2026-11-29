@@ -15,7 +15,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/essays/[slug]'>): Promise<Metadata> {
   const e = await getEssay((await params).slug);
   if (!e) return {};
-  return { title: `${e.title.vi ?? e.slug} - Brian`, description: (e.type === 'research' ? e.abstract?.vi : undefined) ?? e.excerpt?.vi };
+  return { title: `${e.title.vi ?? e.slug}`, description: (e.type === 'research' ? e.abstract?.vi : undefined) ?? e.excerpt?.vi };
 }
 
 const FALLBACK = { vi: 'Toàn văn bài viết sẽ sớm được cập nhật.', en: 'The full text will be published here soon.', ko: '전문이 곧 게재됩니다.' };

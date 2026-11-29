@@ -163,6 +163,14 @@ export function Archive({ items, years, semesters, categories }: Props) {
               return (
                 <li key={a.id} className={`bg-night-950 ${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
                   <button type="button" onClick={() => openRow(a.id)} className="group grid h-full w-full content-start text-left">
+                    {!img && (
+                      <span aria-hidden className={`milestone-poster relative block overflow-hidden ${i < 2 ? 'aspect-[16/9]' : 'aspect-[4/3]'}`}>
+                        <span className="absolute left-6 top-6 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.16em] text-[#7dd3fc] md:left-8 md:top-8">{term(a.category)}</span>
+                        <span className="absolute -bottom-[0.12em] right-4 font-display text-[clamp(5rem,12vw,11rem)] leading-none text-transparent [-webkit-text-stroke:1px_rgb(226_237_245/0.35)] transition-transform duration-700 group-hover:-translate-y-1">
+                          {(String(L(a, 'period') ?? '').match(/\d{4}/g) ?? ['']).slice(-1)[0]}
+                        </span>
+                      </span>
+                    )}
                     {img && (
                       <span className={`relative block overflow-hidden ${i < 2 ? 'aspect-[16/9]' : 'aspect-[4/3]'}`}>
                         <Image src={img.src} alt={img.alt} fill sizes={i < 2 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 33vw, 100vw'} placeholder={img.blur ? 'blur' : 'empty'} blurDataURL={img.blur || undefined} className="object-cover transition-transform duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]" />

@@ -29,10 +29,16 @@ export default async function HomePage() {
   const podium = resolve(profile.diplomacyPortrait);
 
   const index: IndexItem[] = [
-    { index: '01', label: 'Gallery', labelKey: 'nav.gallery', subKey: 'index.gallery', labelVi: 'Thư viện ảnh', href: '/gallery', meta: 'Event folders indexed by year and partner group - SSEAYP, Đoàn Thanh niên HVNG, Street & Travel.', preview: resolve({ id: 'sseayp-004-008', alt: '' }) },
-    { index: '02', label: 'Portfolios', labelKey: 'nav.portfolios', subKey: 'index.portfolios', labelVi: 'Ba ấn bản tương tác', href: '/portfolios', meta: 'Project Portfolio, SSEAYP 49th and Nhãn Quan Thế Kỷ - re-engineered for the web, with original PDFs.', preview: resolve({ id: 'nqtk-005-009', alt: '' }) },
-    { index: '03', label: 'Achievements', labelKey: 'nav.achievements', subKey: 'index.achievements', labelVi: 'Thành tích theo năm học', href: '/achievements', meta: 'Filterable archive by academic year, semester and category, 2022 → 2027.', preview: resolve({ id: 'portrait-podium', alt: '' }) },
-    { index: '04', label: 'Contact', labelKey: 'nav.contact', subKey: 'index.contact', labelVi: 'Liên hệ', href: '#contact', meta: `${profile.email} · ${profile.handle}`, preview: resolve({ id: 'portrait-camera-2', alt: '' }) },
+    { index: '01', label: 'Gallery', labelKey: 'nav.gallery', subKey: 'index.gallery', labelVi: 'Thư viện ảnh', href: '/gallery', preview: resolve({ id: 'sseayp-004-008', alt: '' }),
+      meta: { vi: 'Thư mục sự kiện theo năm và nhóm đối tác - SSEAYP, Đoàn Thanh niên HVNG, Đường phố & Du hành.', en: 'Event folders indexed by year and partner group - SSEAYP, HVNG Youth Union, Street & Travel.', ko: '연도와 파트너 그룹별 행사 폴더 - SSEAYP, 외교아카데미 청년회, 거리 & 여행.' } },
+    { index: '02', label: 'Portfolios', labelKey: 'nav.portfolios', subKey: 'index.portfolios', labelVi: 'Ba ấn bản tương tác', href: '/portfolios', preview: resolve({ id: 'nqtk-005-009', alt: '' }),
+      meta: { vi: 'Project Portfolio, SSEAYP 49 và Nhãn Quan Thế Kỷ - dựng lại cho web, kèm bản PDF gốc.', en: 'Project Portfolio, SSEAYP 49th and Nhãn Quan Thế Kỷ - re-engineered for the web, with original PDFs.', ko: '프로젝트 포트폴리오, SSEAYP 49, 냔 꾸안 테 끼 - 웹용으로 재구성, 원본 PDF 포함.' } },
+    { index: '03', label: 'Achievements', labelKey: 'nav.achievements', subKey: 'index.achievements', labelVi: 'Thành tích theo năm học', href: '/achievements', preview: resolve({ id: 'portrait-podium', alt: '' }),
+      meta: { vi: 'Lưu trữ lọc theo năm học, học kỳ và lĩnh vực, 2022 - 2027.', en: 'Filterable archive by academic year, semester and category, 2022 - 2027.', ko: '학년도, 학기, 분야별로 필터링되는 아카이브, 2022 - 2027.' } },
+    { index: '04', label: 'Collaborate', labelKey: 'nav.collaborate', subKey: 'index.collaborate', labelVi: 'Hợp tác', href: '/collaborate', preview: resolve({ id: 'portrait-camera-2', alt: '' }),
+      meta: { vi: 'Ba bước: email, Facebook, chủ đề. Nhận thư xác nhận ngay.', en: 'Three steps: email, Facebook, scope. Instant confirmation email.', ko: '이메일, 페이스북, 주제 3단계. 즉시 확인 메일 발송.' } },
+    { index: '05', label: 'Publications', labelKey: 'nav.essays', subKey: 'index.essays', labelVi: 'Ấn phẩm & Nghiên cứu', href: '/essays', preview: resolve({ id: 'nqtk-007-015', alt: '' }),
+      meta: { vi: 'Bài viết tạp chí nhiếp ảnh, tản văn văn hóa và nghiên cứu kinh tế.', en: 'Photography magazine features, cultural essays and economics research.', ko: '사진 매거진 기고문, 문화 에세이, 경제학 연구.' } },
   ];
 
   return (

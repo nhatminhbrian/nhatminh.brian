@@ -7,7 +7,7 @@ import { LanguageSwitcher } from '@/components/i18n/LanguageProvider';
 import { getFeaturedWorks } from '@/lib/content';
 
 export const metadata: Metadata = {
-  title: 'Collaborate - Brian',
+  title: 'Collaborate',
   description: 'Start a photography, media or youth and international project with Nguyễn Nhật Minh (Brian). Three quick steps.',
 };
 

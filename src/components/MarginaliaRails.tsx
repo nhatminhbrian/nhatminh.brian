@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useT } from '@/components/i18n/LanguageProvider';
 
-const routeKey: Record<string, string> = { '': 'nav.home', gallery: 'nav.gallery', portfolios: 'nav.portfolios', achievements: 'nav.achievements', essays: 'nav.essays', publications: 'nav.essays', collaborate: 'nav.collaborate' };
+const routeKey: Record<string, string> = { '': 'nav.home', gallery: 'nav.gallery', portfolios: 'nav.portfolios', achievements: 'nav.achievements', essays: 'nav.essays', publications: 'nav.essays', collaborate: 'nav.collaborate', cv: 'nav.cv' };
 
 /** Desktop vertical marginalia: route name on the left, live section counter on the right. */
 export function MarginaliaRails() {

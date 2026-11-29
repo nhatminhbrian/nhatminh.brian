@@ -5,7 +5,7 @@ import { credentials, profile } from '@/data/profile';
 import { getCmsAchievements, getContact, getHome } from '@/sanity/fetch';
 import type { Achievement } from '@/data/types';
 
-export const metadata: Metadata = { title: 'CV - Nguyễn Nhật Minh (Brian)', description: 'One-page CV, printable as A4.' };
+export const metadata: Metadata = { title: 'CV - Nguyễn Nhật Minh', description: 'One-page CV, printable as A4.' };
 
 const H = {
   edu: { vi: 'Học vấn', en: 'Education', ko: '학력' },
