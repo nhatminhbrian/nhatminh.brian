@@ -75,6 +75,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
+        <span className="telemetry hidden text-steel-400 2xl:inline">SYS // ARCHIVE-26</span>
         <PaletteTrigger className="hidden md:inline-flex" />
         <LanguageSwitcher className="ml-auto md:ml-0" />
 

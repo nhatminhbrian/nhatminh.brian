@@ -59,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <Suspense fallback={null}><MarginaliaRails /></Suspense>
         <Suspense fallback={null}><RouteTheme /></Suspense>
         <div aria-hidden className="grain" />
+        <div aria-hidden className="scanlines" />
         <SiteHeader />
         <Suspense fallback={null}><Intro /></Suspense>
         <Suspense fallback={null}><PaletteData /></Suspense>

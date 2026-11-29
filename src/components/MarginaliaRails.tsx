@@ -47,7 +47,7 @@ export function MarginaliaRails() {
       data-shown={shown || undefined}
       className="folio-pill pointer-events-none fixed bottom-6 left-6 z-40 hidden items-center gap-3 rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-2 opacity-0 backdrop-blur-xl transition-[opacity,transform] duration-700 [transition-timing-function:cubic-bezier(0.25,1,0.5,1)] translate-y-2 data-[shown]:translate-y-0 data-[shown]:opacity-100 md:flex"
     >
-      <span className="ui-label text-[0.625rem] text-steel-300">{label}</span>
+      <span className="ui-label text-[0.625rem] text-steel-300">{shown ? label : null}</span>
       <span aria-hidden className="h-3 w-px bg-white/15" />
       <span className="ui-label text-[0.625rem] tabular-nums text-ice-100">{pad(count.i)} / {pad(count.n)}</span>
     </div>
