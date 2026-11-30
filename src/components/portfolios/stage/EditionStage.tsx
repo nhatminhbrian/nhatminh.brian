@@ -5,6 +5,7 @@ import { editions } from '@/data/portfolios';
 import type { PortfolioEdition } from '@/data/types';
 import { AmbientLayer } from './AmbientLayer';
 import { FloatingBar, type Chapter } from './FloatingBar';
+import { PortfolioLightbox } from './PortfolioLightbox';
 import { themeConfig, portfolioVars, type ThemeKey } from './themes';
 import { portfolioFontVariables } from '@/app/portfolios/fonts';
 
@@ -49,6 +50,7 @@ export function EditionStage({ edition, chapters, children }: { edition: Portfol
         </span>
         <span className="mt-6 block max-w-xl opacity-70">{next.summary}</span>
       </Link>
+      <PortfolioLightbox label={edition.title} />
       <FloatingBar current={links[i]} editions={links} chapters={chapters} pdf={edition.pdf} />
     </article>
   );

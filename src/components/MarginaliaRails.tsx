@@ -44,7 +44,7 @@ export function MarginaliaRails() {
   const pad = (v: number) => String(v).padStart(2, '0');
 
   // album pages have their own frame counters; a single-section page has nothing to count
-  if ((seg === 'gallery' && sub) || count.n <= 1) return null;
+  if (((seg === 'gallery' || seg === 'portfolios') && sub) || count.n <= 1) return null;
   return (
     <div
       aria-hidden

@@ -21,7 +21,7 @@ export const editions: PortfolioEdition[] = [
     title: 'SSEAYP 49th Photo Portfolio',
     kicker: 'Viet Nam Contingent’s',
     language: 'EN',
-    context: 'Ship for Southeast Asian and Japanese Youth Program · 01–03/2026',
+    context: 'Ship for Southeast Asian and Japanese Youth Program · 01-03/2026',
     summary:
       'A visual narrative in four acts - The Beginning, The Identity, The Connection and The Cradle - following the 49th Viet Nam Contingent.',
     pdf: { href: '/pdf/sseayp.pdf', label: 'SSEAYP_49th_Portfolio.pdf', pages: 16, sizeMb: 5 },
@@ -232,7 +232,7 @@ export const sseaypEdition = {
   ],
   definition: {
     term: 'SSEAYP 49th',
-    phonetic: '/ˈsiː.ʌp – ˈfɔːr.ti.naɪnθ/ (n.)',
+    phonetic: '/ˈsiː.ʌp - ˈfɔːr.ti.naɪnθ/ (n.)',
     body: 'The Ship for Southeast Asian and Japanese Youth Program. A floating home where individual identities merge into one Viet Nam, turning the heavy weight of cultural diplomacy into the proudest heartbeat of our youth.',
   },
   acts: [
@@ -244,7 +244,7 @@ export const sseaypEdition = {
       lede: 'To the world, SSEAYP is a diplomatic voyage. But through my viewfinder, it is an ecosystem of raw emotions. It’s where leaders are forged, cultures collide, and silent sacrifices are made behind the scenes.',
       notes: [
         { title: 'The first heartbeats', body: 'The first heartbeats of Vietnamese culture brought to life on stage. Every movement is not just a performance, but a fierce declaration of our identity, passion, and readiness to reach out to the world.' },
-        { title: 'A – RI – GA – TO!', body: 'More than just a catchy chant, the “Arigato” cheer is a SSEAYP signature - a high-energy, full-hearted expression of gratitude to the program, the host country Japan, and every single person who made this voyage possible.' },
+        { title: 'A - RI - GA - TO!', body: 'More than just a catchy chant, the “Arigato” cheer is a SSEAYP signature - a high-energy, full-hearted expression of gratitude to the program, the host country Japan, and every single person who made this voyage possible.' },
         { title: '“Thương chào, thương chào!”', body: 'More than just a greeting, it is a promise of unity - the clearest proof of our “floating home,” where unique individuals merge into one proud Viet Nam.' },
       ],
       media: sseRefs(sseaypActs.act1, 'Act 1 - Launching Ceremony'),

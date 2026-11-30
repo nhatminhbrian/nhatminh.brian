@@ -119,7 +119,7 @@ export function FloatingBar({ current, editions, chapters, pdf }: Props) {
           aria-controls="chapter-menu"
           className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-full px-3 text-left hover:bg-white/10"
         >
-          <span className="ui-label text-[0.6875rem] opacity-60">{chapter?.n}</span>
+          <span className="shrink-0 ui-label text-[0.6875rem] tabular-nums opacity-60">{String(chapters.indexOf(chapter) + 1).padStart(2, '0')} / {String(chapters.length).padStart(2, '0')}</span>
           <span className="truncate text-sm">{pick(chapter?.label)}</span>
           <span aria-hidden className={`ml-auto text-xs transition-transform ${open ? 'rotate-180' : ''}`}>▴</span>
         </button>

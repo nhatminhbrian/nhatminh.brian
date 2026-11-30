@@ -9,7 +9,7 @@ type Props = {
   /** small mono line shown on the black matte, e.g. "(01) - Project Portfolio" */
   slate: string;
   /** right-hand slate, e.g. "42pp · 2025" */
-  slateRight?: string;
+  slateRight?: React.ReactNode;
   /** bold centred title, styled by the caller in the edition's own typeface */
   title: ReactNode;
   /** full-bleed art behind the title (photos, colour fields, motifs) */
