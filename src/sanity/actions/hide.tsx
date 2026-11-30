@@ -34,6 +34,10 @@ export const ToggleHideAction: DocumentActionComponent = (props) => {
       setBusy(true);
       patch.execute([{ set: { anTamThoi: !hidden } }]);
       publish.execute();
+      // ask the site to drop its cached copy once the publish has landed
+      const ping = () => fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _type: props.type }) }).catch(() => {});
+      setTimeout(ping, 2500);
+      setTimeout(ping, 7000);
       props.onComplete();
     },
   };
