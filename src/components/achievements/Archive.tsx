@@ -77,7 +77,8 @@ export function Archive({ items, years, semesters, categories }: Props) {
   const calYears = useMemo(() => [...new Set(items.map((a) => a.calYear).filter((y): y is string => !!y))].sort().reverse(), [items]);
   const hlCount = items.filter((a) => a.highlight).length;
 
-  const marked = items.filter((a) => a.featuredMilestone);
+  // featuredOrder 1, 2, 3... first; unnumbered milestones keep the archive order (order, then newest)
+  const marked = items.filter((a) => a.featuredMilestone).toSorted((a, b) => (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999));
   const milestones: Item[] = marked.length
     ? marked.slice(0, 5)
     : AUTO_MILESTONES.map((k) => items.find((a) => a.id === `cms-achievement-${k}`)).filter((a): a is Item => !!a);

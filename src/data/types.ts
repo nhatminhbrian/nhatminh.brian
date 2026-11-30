@@ -52,6 +52,8 @@ export type Achievement = {
   link?: { href: string; label: string };
   highlight?: boolean;
   featuredMilestone?: boolean;
+  /** Manual position in (I) Cột mốc chính; unset items follow in their usual order. */
+  featuredOrder?: number;
   ownership?: string;
   metric?: string;
   /** calendar year from the sort date */

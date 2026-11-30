@@ -37,6 +37,14 @@ export const achievement = defineType({
     }),
     defineField({ name: 'highlight', title: 'Nổi bật (Highlights)', type: 'boolean', initialValue: false }),
     defineField({ name: 'featuredMilestone', title: 'Cột mốc chính (thẻ lớn đầu trang Thành tích)', type: 'boolean', initialValue: false, description: 'Bật cho 4-5 mục tiêu biểu nhất. Nếu không bật mục nào, web tự chọn SSEAYP 50, SV5T, IELTS, Nhãn Quan Thế Kỷ và UIC Yonsei.' }),
+    defineField({
+      name: 'featuredOrder',
+      title: 'Thứ tự Cột mốc chính',
+      type: 'number',
+      description: 'Nhập số thứ tự hiển thị (1, 2, 3, 4, 5...) trong mục (I) - CỘT MỐC CHÍNH. Số nhỏ hơn sẽ đứng trước.',
+      hidden: ({ document }) => !document?.featuredMilestone,
+      validation: (Rule) => Rule.integer().positive(),
+    }),
     defineField({ name: 'ownership', title: 'Phần mình trực tiếp dẫn dắt (Ownership)', type: 'text', rows: 2 }),
     defineField({ name: 'metric', title: 'Quy mô / số liệu (Scale / Metric)', type: 'string', description: 'VD: 300+ đại biểu, 12 quốc gia' }),
     defineField({ name: 'summary', title: 'Tóm tắt', type: 'text', rows: 3, validation: (r) => r.required() }),
@@ -113,9 +121,9 @@ export const achievement = defineType({
   ],
   orderings: [{ title: 'Thứ tự hiển thị', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }] }],
   preview: {
-    select: { title: 'title', year: 'year', semester: 'semester', category: 'category', first: 'images.0', cover: 'cover', hidden: 'anTamThoi' },
-    prepare: ({ title, year, semester, category, first, cover, hidden }) => ({
-      title,
+    select: { title: 'title', year: 'year', semester: 'semester', category: 'category', first: 'images.0', cover: 'cover', hidden: 'anTamThoi', featured: 'featuredMilestone', featuredOrder: 'featuredOrder' },
+    prepare: ({ title, year, semester, category, first, cover, hidden, featured, featuredOrder }) => ({
+      title: (hidden ? '[ĐANG ẨN] ' : '') + (featured ? (featuredOrder ? `[#${featuredOrder} ★] ` : '[★] ') : '') + (title ?? ''),
       subtitle: (hidden ? '[Đang ẩn] · ' : '') + [year, semester, category].filter(Boolean).join(' · '),
       media: first ?? cover,
     }),

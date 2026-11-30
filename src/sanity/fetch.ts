@@ -60,7 +60,7 @@ const FOLDERS = `*[_type == "photoFolder" && defined(slug.current) && !coalesce(
 }`;
 
 const ACHIEVEMENTS = `*[_type == "achievement" && !coalesce(anTamThoi, false)] | order(coalesce(order, 99999) asc, date desc) {
-  _id, title, subtitle, organisation, role, period, date, year, semester, category, summary, details, link, translations, highlight, featuredMilestone, ownership, metric,
+  _id, title, subtitle, organisation, role, period, date, year, semester, category, summary, details, link, translations, highlight, featuredMilestone, featuredOrder, ownership, metric,
   "images": images[!coalesce(anTamThoi, false)]${IMAGE},
   cover ${IMAGE}
 }`;
@@ -185,6 +185,7 @@ export async function getCmsAchievements(): Promise<CmsAchievement[]> {
       details: (a.details as string[] | null) ?? [],
       highlight: Boolean(a.highlight),
       featuredMilestone: Boolean(a.featuredMilestone),
+      featuredOrder: typeof a.featuredOrder === 'number' ? a.featuredOrder : undefined,
       ownership: (a.ownership as string) || undefined,
       metric: (a.metric as string) || undefined,
       calYear: a.date ? String(a.date).slice(0, 4) : undefined,
