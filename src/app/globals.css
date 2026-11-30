@@ -754,9 +754,9 @@ button:disabled { cursor: not-allowed; }
 .cx-t { font-family: var(--font-display, Georgia), serif; font-size: clamp(15px, 2.4vw, 24px); line-height: 1.05; color: #070d14; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .cx-rule { height: 2px; width: 38%; background: var(--tc); }
 .cx-notes dl { display: grid; gap: 4px; font-size: clamp(7px, 1vw, 9px); letter-spacing: 0.14em; }
-.cx-notes dl div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted rgb(7 13 20 / 0.25); padding-bottom: 3px; }
+.cx-notes dl div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; border-bottom: 1px dotted rgb(7 13 20 / 0.25); padding-bottom: 3px; }
 .cx-notes dt { color: #5b6b7c; }
-.cx-notes dd { color: #070d14; font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-notes dd { margin: 0; min-width: 0; color: #070d14; font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cx-thumb { flex: 1; min-height: 0; border-radius: 3px; background: center / cover no-repeat; filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; opacity: 0.85; }
 .cx-sig { display: flex; justify-content: space-between; font-family: var(--font-display, Georgia), serif; font-style: italic; font-size: clamp(10px, 1.4vw, 13px); }
 .cx-sig span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-style: normal; font-size: 8px; letter-spacing: 0.2em; color: #5b6b7c; align-self: end; }

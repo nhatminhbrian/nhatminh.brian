@@ -140,34 +140,39 @@ ${receipt([
 const SENDER_NAME = 'Brian - Nguyễn Nhật Minh';
 
 /**
- * Mail transport: Resend when RESEND_API_KEY is set, otherwise Gmail SMTP (GMAIL_USER + GMAIL_APP_PASSWORD).
- * Throws with the provider's message so the caller can log it. null when nothing is configured.
+ * Mail transport. Gmail SMTP first (GMAIL_USER + GMAIL_APP_PASSWORD): it can mail any visitor from a .vercel.app
+ * site with no domain to verify. Resend (RESEND_API_KEY) is the fallback. Throws with the provider's message.
  */
-function transport(): ((to: string, subject: string, html: string, replyTo?: string) => Promise<void>) | null {
+function transport(): { send: (to: string, subject: string, html: string, replyTo?: string) => Promise<void>; owner: string } | null {
+  const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD;
+  if (user && pass) {
+    return {
+      owner: user,
+      send: async (to, subject, html, replyTo) => {
+        const nodemailer = (await import('nodemailer')).default;
+        const t = nodemailer.createTransport({ service: 'gmail', auth: { user, pass: pass.replace(/\s+/g, '') } });
+        await t.sendMail({ from: { name: SENDER_NAME, address: user }, to, subject, html, replyTo });
+      },
+    };
+  }
   const key = process.env.RESEND_API_KEY;
   if (key) {
     const from = process.env.RESEND_FROM_EMAIL || process.env.RESEND_FROM || 'onboarding@resend.dev';
-    return async (to, subject, html, replyTo) => {
-      const r = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: from.includes('<') ? from : `${SENDER_NAME} <${from}>`, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
-      });
-      const j = (await r.json().catch(() => ({}))) as { id?: string; message?: string; name?: string };
-      if (!r.ok || !j.id) throw new Error(`resend ${r.status} ${j.name ?? ''} ${j.message ?? ''}`.trim());
-    };
-  }
-  const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD;
-  if (user && pass) {
-    return async (to, subject, html, replyTo) => {
-      const nodemailer = (await import('nodemailer')).default;
-      const t = nodemailer.createTransport({ service: 'gmail', auth: { user, pass: pass.replace(/\s+/g, '') } });
-      await t.sendMail({ from: { name: SENDER_NAME, address: user }, to, subject, html, replyTo });
+    return {
+      owner: OWNER,
+      send: async (to, subject, html, replyTo) => {
+        const r = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: from.includes('<') ? from : `${SENDER_NAME} <${from}>`, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+        });
+        const j = (await r.json().catch(() => ({}))) as { id?: string; message?: string; name?: string };
+        if (!r.ok || !j.id) throw new Error(`resend ${r.status} ${j.name ?? ''} ${j.message ?? ''}`.trim());
+      },
     };
   }
   return null;
 }
-
 
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
@@ -216,12 +221,12 @@ export async function POST(req: Request) {
   let owner = false;
   let visitor = false;
   const mail = transport();
-  if (!mail) console.warn('[collaborate] no RESEND_API_KEY or GMAIL_USER/GMAIL_APP_PASSWORD set: emails skipped');
+  if (!mail) console.warn('[collaborate] no GMAIL_USER/GMAIL_APP_PASSWORD (or RESEND_API_KEY) set: emails skipped');
   else {
     const sub: Sub = { email, facebookUrl, topic, note, lang, at };
     const [o, v] = await Promise.allSettled([
-      mail(OWNER, `New inquiry - ${TOPICS[topic].en} - ${email}`, ownerMail(sub), email),
-      mail(email, COPY[lang].subject, visitorMail(sub), OWNER),
+      mail.send(mail.owner, `New inquiry - ${TOPICS[topic].en} - ${email}`, ownerMail(sub), email),
+      mail.send(email, COPY[lang].subject, visitorMail(sub), mail.owner),
     ]);
     owner = o.status === 'fulfilled';
     visitor = v.status === 'fulfilled';

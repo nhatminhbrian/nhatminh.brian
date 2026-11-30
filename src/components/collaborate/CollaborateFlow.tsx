@@ -36,7 +36,7 @@ const UI = {
   errEmail: { vi: 'Email này có vẻ chưa đúng, bạn kiểm tra lại giúp mình nhé (VD: ban@gmail.com).', en: 'That email looks a little off - mind checking it? (e.g. you@gmail.com)', ko: '이메일 주소를 다시 확인해 주세요. (예: you@gmail.com)' },
   errFb: { vi: 'Bạn dán link trang cá nhân Facebook (facebook.com/...) giúp mình nhé.', en: 'Paste your Facebook profile link (facebook.com/...) here.', ko: '페이스북 프로필 링크(facebook.com/...)를 붙여넣어 주세요.' },
   errSend: { vi: 'Hộp thư tự động đang tạm gián đoạn một chút - bạn nhắn thẳng qua email nhatminh.brian@gmail.com hoặc Facebook của mình nhé.', en: 'The auto-form hit a quick snag - feel free to email me directly at nhatminh.brian@gmail.com or message me on Facebook.', ko: '자동 접수에 일시적인 오류가 발생했습니다. nhatminh.brian@gmail.com 또는 페이스북으로 직접 연락해 주세요.' },
-  errDown: { vi: 'Hộp thư tự động đang bảo trì. Lời nhắn của bạn vẫn còn nguyên - bấm nút dưới đây để gửi thẳng qua email nhé.', en: 'The auto-inbox is under maintenance. Your message is still here - tap below to send it straight by email.', ko: '자동 접수함이 점검 중입니다. 작성하신 내용은 그대로 있어요 - 아래 버튼으로 이메일을 바로 보내 주세요.' },
+  errDown: { vi: 'Lời nhắn chưa gửi đi được, bạn thử lại sau ít phút nhé. Hoặc bấm nút dưới để gửi thẳng qua email.', en: 'Your message did not go through - please try again in a minute, or send it straight by email below.', ko: '메시지가 전송되지 않았어요. 잠시 후 다시 시도하시거나 아래 버튼으로 이메일을 보내 주세요.' },
   viaMail: { vi: 'Gửi qua email (đã soạn sẵn)', en: 'Send by email (pre-filled)', ko: '이메일로 보내기 (자동 작성)' },
   copy: { vi: 'Sao chép nội dung', en: 'Copy message', ko: '내용 복사' },
   copied: { vi: 'Đã sao chép', en: 'Copied', ko: '복사됨' },

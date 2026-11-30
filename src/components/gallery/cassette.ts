@@ -206,6 +206,7 @@ export async function openCassette(cover: HTMLElement | null, src: string, href:
     done();
     const t0 = performance.now();
     while (location.pathname !== new URL(href, location.href).pathname && performance.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 60));
+    window.scrollTo(0, 0);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     await scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: EASE, fill: 'forwards' }).finished;
   } finally {
