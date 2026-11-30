@@ -15,12 +15,15 @@ import { getAmbient, isAmbientPaused } from '@/lib/ambientTheme';
 const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 
 const FRAG = `precision mediump float;
+#ifndef OCT
+#define OCT 5
+#endif
 uniform vec2 r;uniform float t;uniform vec2 m;uniform float mi;uniform float hero;
 uniform vec3 cA;uniform vec3 cB;uniform float ang;uniform float frq;uniform float gain;uniform float swl;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;mat2 R=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++){v+=a*n(p);p=R*p*2.02;a*=.5;}return v;}
+float fbm(vec2 p){float v=0.,a=.5;mat2 R=mat2(.8,.6,-.6,.8);for(int i=0;i<OCT;i++){v+=a*n(p);p=R*p*2.02;a*=.5;}return v;}
 void main(){
   vec2 p=(gl_FragCoord.xy-.5*r)/r.y;
   vec2 mp=(m-.5*r)/r.y;
@@ -51,6 +54,8 @@ void main(){
 }`;
 
 const RES = 0.6; // render below CSS size, upscaled by the browser: soft fluid detail at a fraction of the cost
+/** Phones and touch tablets: the fluid is soft and blurred anyway, so a far cheaper pass looks the same. */
+const LITE = { res: 0.3, dpr: 1, octaves: 3, fps: 30 };
 
 export function AmbientBackdrop() {
   const pathname = usePathname();
@@ -66,6 +71,7 @@ export function AmbientBackdrop() {
     const root = rootRef.current!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const lite = !fine || window.innerWidth < 768;
 
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
     let prog: WebGLProgram | null = null;
@@ -74,7 +80,7 @@ export function AmbientBackdrop() {
     let uR: WebGLUniformLocation | null = null, uT: WebGLUniformLocation | null = null, uM: WebGLUniformLocation | null = null, uMi: WebGLUniformLocation | null = null, uH: WebGLUniformLocation | null = null;
     if (gl) {
       const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
-      const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
+      const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, lite ? `#define OCT ${LITE.octaves}\n${FRAG}` : FRAG);
       if (vs && fs) {
         prog = gl.createProgram()!;
         gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
@@ -98,7 +104,7 @@ export function AmbientBackdrop() {
 
     let w = 0, h = 0, scale = 1;
     const resize = () => {
-      scale = Math.min(window.devicePixelRatio || 1, 1.5) * RES;
+      scale = lite ? LITE.dpr * LITE.res : Math.min(window.devicePixelRatio || 1, 1.5) * RES;
       w = window.innerWidth; h = window.innerHeight;
       canvas.width = Math.max(1, Math.round(w * scale));
       canvas.height = Math.max(1, Math.round(h * scale));
@@ -118,7 +124,12 @@ export function AmbientBackdrop() {
     }
     window.addEventListener('resize', resize, { passive: true });
 
-    let time = 0, last = performance.now(), raf = 0;
+    let time = 0, last = performance.now(), raf = 0, drawn = 0;
+    // while the page is being scrolled on a phone the backdrop holds still, so the compositor
+    // only has to move the page; it picks the flow back up a moment after the finger lifts
+    let scrolling = 0;
+    const onScroll = () => { if (lite) scrolling = performance.now(); };
+    window.addEventListener('scroll', onScroll, { passive: true });
     // lerped theme (colours glide between folders / frames)
     const th = { ...getAmbient(), a: [...getAmbient().a] as number[], b: [...getAmbient().b] as number[] };
     const draw = () => {
@@ -137,7 +148,12 @@ export function AmbientBackdrop() {
       aura.style.opacity = String(cur.on);
     };
     const frame = (now: number) => {
-      if (isAmbientPaused()) { last = now; raf = requestAnimationFrame(frame); return; }
+      if (isAmbientPaused() || (lite && (now - scrolling < 220 || now - drawn < 1000 / LITE.fps - 2))) {
+        if (now - drawn >= 1000 / LITE.fps - 2 || !lite) last = now;
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      drawn = now;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       time += dt; // accumulates forever, never resets
@@ -171,6 +187,7 @@ export function AmbientBackdrop() {
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', onScroll);
       document.documentElement.removeEventListener('mouseleave', onLeave);
       if (gl) {
         if (buf) gl.deleteBuffer(buf);
