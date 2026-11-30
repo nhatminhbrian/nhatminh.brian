@@ -805,7 +805,6 @@ button:disabled { cursor: not-allowed; }
 .cx-play i { color: #05080c; font-size: clamp(9px, 1.3vw, 12px); }
 .cx-on .cx-play { box-shadow: 0 0 0 #a59c88, 0 0 18px color-mix(in srgb, var(--tc) 60%, transparent); }
 .cx-counter { position: absolute; right: 5%; top: 4.5%; display: none; }
-@media (prefers-reduced-motion: reduce) { .cx-scene { display: none; } }
 
 /* neutral darkroom: colour-accurate grey surround (album pages) */
 .album-room[data-darkroom] .album-washes { background: #131417; transition: background 600ms ease; }

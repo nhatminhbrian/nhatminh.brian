@@ -106,7 +106,9 @@ export async function openCassette(cover: HTMLElement | null, src: string, href:
   if (busy) return;
   const meta: TapeMeta = { color: opts.color ?? '#38BDF8', vol: opts.vol ?? '01', src, title: opts.title, year: opts.year, count: opts.count, label: opts.label };
   try { sessionStorage.setItem(FROM_KEY, href); sessionStorage.setItem(RETURN_KEY, '1'); sessionStorage.setItem(META_KEY, JSON.stringify({ color: meta.color })); } catch {}
-  if (!cover || reduce()) return done();
+  if (!cover) return done();
+  // "Reduce motion" phones still get the tape, but the closing dive becomes a gentle dissolve
+  const calm = reduce();
   busy = true;
   pauseAmbient(true);
 
@@ -200,7 +202,7 @@ export async function openCassette(cover: HTMLElement | null, src: string, href:
     const veil = el('cx-veil');
     scene.appendChild(veil);
     run(veil, [{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }], { duration: 640, easing: EASE_IN });
-    await run(deck, [{ transform: 'translate3d(0,0,0) rotateX(8deg) scale(1)' }, { transform: 'translate3d(0,0,0) rotateX(0deg) scale(9)' }], { duration: 640, easing: EASE_IN });
+    await run(deck, [{ transform: 'translate3d(0,0,0) rotateX(8deg) scale(1)' }, { transform: `translate3d(0,0,0) rotateX(0deg) scale(${calm ? 1.12 : 9})` }], { duration: 640, easing: EASE_IN });
 
     // Navigate, then hold the dark frame until the album route has actually painted (no flash of the shelf).
     done();
