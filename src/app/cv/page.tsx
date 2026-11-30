@@ -8,7 +8,11 @@ export const metadata: Metadata = { title: 'CV - Nguyễn Nhật Minh', descript
 /** Single-source CV: Studio > CV & Năm học, plus every achievement starred as Nổi bật (Highlights). */
 export default async function CvPage() {
   const [achievements, contact, cv] = await Promise.all([getCmsAchievements(), getContact(), getCv()]);
-  const starred = achievements.filter((a) => a.highlight && a.category !== 'Chứng chỉ').slice(0, 10);
+  // hidden items are already dropped by the query; numbered milestones (featuredOrder 1, 2, 3...) lead, the rest keep the archive order
+  const starred = achievements
+    .filter((a) => a.highlight && a.category !== 'Chứng chỉ')
+    .toSorted((a, b) => (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999))
+    .slice(0, 10);
   const photo = resolve({ id: cv.photoId, alt: 'Nguyễn Nhật Minh' });
   return <CvView cv={cv} contact={contact} starred={starred} photo={{ src: photo.src, blur: photo.blur }} />;
 }
