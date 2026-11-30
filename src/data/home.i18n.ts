@@ -88,7 +88,7 @@ export const milestonesI18n: { year: string; text: Loc }[] = [
   { year: '2023', text: { vi: 'TOPIK II cấp 4; phụ trách truyền thông & thiết kế các CLB.', en: 'TOPIK II Level 4; led media & design for school clubs.', ko: 'TOPIK II 4급, 교내 동아리 미디어·디자인 담당.' } },
   { year: '2024', text: { vi: 'IELTS 8.5; album ảnh đôi luminescent.', en: 'IELTS 8.5; the double photo album luminescent.', ko: 'IELTS 8.5, 더블 사진 앨범 〈luminescent.〉' } },
   { year: '2025', text: { vi: 'Thực tập Jan21st Studio; GPA 9.4, vào Học viện Ngoại giao.', en: 'Jan21st Studio internship; GPA 9.4, then the Diplomatic Academy.', ko: 'Jan21st Studio 인턴, GPA 9.4로 졸업 후 외교아카데미 입학.' } },
-  { year: '2026', text: { vi: 'Cộng tác truyền thông SSEAYP 49; Sinh viên 5 Tốt cấp Học viện.', en: 'SSEAYP 49th media collaborator; academy-level Five-Merit Student.', ko: 'SSEAYP 49기 미디어 협력, 아카데미 5대 우수 학생.' } },
+  { year: '2026', text: { vi: 'Cộng tác truyền thông SSEAYP 49; Đại biểu Hội trại Thanh niên Việt Nam lần thứ III.', en: 'SSEAYP 49th media collaborator; delegate to the 3rd Vietnam Youth Camp.', ko: 'SSEAYP 49기 미디어 협력, 제3회 베트남 청년 캠프 대표.' } },
 ];
 
 /** Showcase/featured metadata terms that come from content (semesters, groups, courses). */
