@@ -362,8 +362,10 @@ export type Essay = {
   excerpt?: Loc; body?: Loc; cover?: ResolvedMedia; externalUrl?: string;
   photos: (ResolvedMedia & { caption?: string })[];
   abstract?: Loc; methodology?: Loc; keyFindings: Loc[]; coAuthors: string[]; citationApa?: string; pdfUrl?: string;
+  rubric?: string; issue?: string; place?: string; pullQuotes: Loc[];
+  plates: (ResolvedMedia & { caption?: string; plateNumber?: string; layout: 'wide' | 'portrait'; after?: number })[];
 };
-const ESSAY = `{ "slug": slug.current, publicationType, title, subtitle, publication, publishedDate, readingTime, excerpt, body, externalUrl, coverImage ${IMAGE}, photos[] ${IMAGE}, "captions": photos[].caption, abstract, methodology, keyFindings, coAuthors, citationApa, "pdfUrl": pdfFile.asset->url }`;
+const ESSAY = `{ "slug": slug.current, publicationType, title, subtitle, publication, publishedDate, readingTime, excerpt, body, externalUrl, coverImage ${IMAGE}, photos[] ${IMAGE}, "captions": photos[].caption, abstract, methodology, keyFindings, coAuthors, citationApa, "pdfUrl": pdfFile.asset->url, rubric, issue, place, pullQuotes, "plates": inlinePhotos[]{ caption, plateNumber, layout, afterParagraph, "img": image ${IMAGE} } }`;
 const toEssay = (r: any): Essay => ({
   ...r,
   type: r.publicationType === 'research' ? 'research' : 'editorial',
@@ -373,6 +375,10 @@ const toEssay = (r: any): Essay => ({
     .map((p, i) => { const m = toMedia(p, r.title?.vi ?? '', `${r.slug}-p${i}`); return m ? { ...m, caption: r.captions?.[i] ?? undefined } : null; })
     .filter(Boolean) as Essay['photos'],
   keyFindings: (r.keyFindings ?? []) as Loc[],
+  pullQuotes: (r.pullQuotes ?? []) as Loc[],
+  plates: ((r.plates ?? []) as any[])
+    .map((p, i) => { const m = toMedia(p.img, p.caption ?? r.title?.vi ?? '', `${r.slug}-plate${i}`); return m ? { ...m, caption: p.caption ?? undefined, plateNumber: p.plateNumber ?? undefined, layout: p.layout === 'portrait' ? 'portrait' : 'wide', after: typeof p.afterParagraph === 'number' ? p.afterParagraph : undefined } : null; })
+    .filter(Boolean) as Essay['plates'],
   coAuthors: (r.coAuthors ?? []) as string[],
 });
 

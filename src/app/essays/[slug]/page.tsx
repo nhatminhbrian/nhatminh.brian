@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Photo } from '@/components/Photo';
-import { CopyCitation, EssayBody, Lx, ReadingProgress } from '@/components/essays/EssayParts';
+import { Colophon, CopyCitation, EssayBody, Lx, MagazineBody, ReadingMode, ReadingProgress } from '@/components/essays/EssayParts';
 import { TypePill } from '@/components/essays/PublicationIndex';
 import { getEssay, getEssays, type Essay } from '@/sanity/fetch';
 
@@ -116,24 +116,39 @@ export default async function EssayPage({ params }: PageProps<'/essays/[slug]'>)
     );
   }
 
+  // editorial: print-journal opener (masthead rules, headline, standfirst, byline strip) + magazine body
+  const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.16em]';
+  const rubric = e.rubric || 'Tản văn / Editorial essay';
   return (
     <article className="pb-32">
       <ReadingProgress />
-      <header className="frame mx-auto max-w-3xl pb-10 pt-10 text-center md:pt-16">
-        {back}
-        <div className="mt-8 flex justify-center"><TypePill type="editorial" /></div>
-        <h1 className="display mt-6 text-[clamp(2.5rem,6vw,5rem)] [text-wrap:balance]"><Lx v={e.title} /></h1>
-        {e.subtitle && <p className="mt-4 font-[family-name:var(--font-serif-italic)] text-2xl italic text-steel-300"><Lx v={e.subtitle} /></p>}
-        <Byline e={e} date={date} />
+      <header className="frame mx-auto max-w-4xl pb-12 pt-8 md:pt-12">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {back}
+          <ReadingMode />
+        </div>
+        <div className={`mag-rule mt-6 grid grid-cols-2 gap-x-6 gap-y-2 py-3 text-steel-300 md:grid-cols-4 ${mono}`}>
+          <span className="text-ice-100">{rubric}</span>
+          <span className="md:text-center">{[e.publication, e.issue].filter(Boolean).join(' · ') || 'Brian. Journal'}</span>
+          {date && <span className="md:text-center">{date}</span>}
+          {e.readingTime ? <span className="md:text-right">{e.readingTime} min read</span> : null}
+        </div>
+        <h1 className="mt-10 text-center font-display text-[clamp(2.6rem,7vw,5.6rem)] font-normal leading-[0.98] tracking-[-0.01em] text-white [text-wrap:balance]"><Lx v={e.title} /></h1>
+        {e.subtitle && <p className="mx-auto mt-6 max-w-[46ch] text-center font-[family-name:var(--font-serif-italic)] text-[clamp(1.25rem,2.2vw,1.6rem)] italic leading-snug text-steel-300 [text-wrap:balance]"><Lx v={e.subtitle} /></p>}
+        <p className={`mag-rule mx-auto mt-10 flex max-w-[64ch] flex-wrap justify-center gap-x-3 gap-y-1 py-3 text-steel-300 ${mono}`}>
+          <span><Lx v={{ vi: 'Bởi', en: 'By', ko: '글' }} /> <span className="text-ice-100">{['Nguyễn Nhật Minh', ...e.coAuthors].join(', ')}</span></span>
+          {e.place && <><span aria-hidden>·</span><span>{e.place}</span></>}
+        </p>
       </header>
       {e.cover && (
-        <div className="frame mx-auto mb-14 max-w-5xl">
-          <div className="print relative aspect-[16/9]"><Photo media={e.cover} fill priority sizes="(min-width: 1024px) 64rem, 100vw" /></div>
+        <div className="frame mx-auto mb-16 max-w-5xl">
+          <div className="relative outline outline-1 -outline-offset-1 outline-white/10" style={{ aspectRatio: `${e.cover.width} / ${e.cover.height}` }}><Photo media={e.cover} fill priority sizes="(min-width: 1024px) 64rem, 100vw" /></div>
         </div>
       )}
-      <div className="frame mx-auto max-w-[42rem]">
-        <EssayBody body={e.body} fallback={e.excerpt ?? FALLBACK} photos={e.photos} />
-        <Original url={e.externalUrl} />
+      <div className="frame">
+        <MagazineBody slug={e.slug} body={e.body} fallback={e.excerpt ?? FALLBACK} pullQuotes={e.pullQuotes} plates={[...e.plates, ...e.photos.map((p) => ({ ...p, layout: (p.height > p.width ? 'portrait' : 'wide') as 'portrait' | 'wide' }))]} />
+        <Colophon publication={e.publication} issue={e.issue} date={date} />
+        <div className="mx-auto max-w-[64ch]"><Original url={e.externalUrl} /></div>
       </div>
     </article>
   );
