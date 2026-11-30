@@ -57,6 +57,7 @@ export const achievement = defineType({
           type: 'image',
           options: { hotspot: true },
           fields: [
+            defineField({ name: 'anTamThoi', title: 'Tạm thời ẩn ảnh này', type: 'boolean', initialValue: false, options: { layout: 'switch' }, description: 'Bật để ẩn riêng ảnh này khỏi trang web, ảnh vẫn nằm trong album.' }),
             defineField({ name: 'alt', title: 'Mô tả ảnh (alt) - VI', type: 'string' }),
             defineField({ name: 'caption', title: 'Chú thích - VI', type: 'string' }),
             defineField({

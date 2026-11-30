@@ -120,7 +120,6 @@ export const collections: GalleryCollection[] = [
       ...refs(range('project', ['f749', 'f750', '019-090', '021-095', '022-098', '023-099']), 'luminescent. - Blue Moon'),
       ...refs(range('project', ['027-103', '028-106', '028-107', '028-108', '028-109', '028-110', '028-111', '029-124', '029-125', '029-126', '029-127', '030-136', '033-141']), 'The Closet × Jan21st'),
       ...refs(range('project', ['035-152', '035-153', '035-154', '035-155']), 'Lost in the Garden of Eden'),
-      ...refs(range('project', ['036-164', '036-165', '036-166', '036-167']), 'Concept portrait on white dunes'),
       ...refs(range('project', ['036-168', '036-169', '036-170', '036-171']), 'A Sunset Girl'),
     ],
     relatedPortfolio: '/portfolios/project',

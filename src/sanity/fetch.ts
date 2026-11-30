@@ -56,12 +56,12 @@ const FOLDERS = `*[_type == "photoFolder" && defined(slug.current) && !coalesce(
   _id, title, "slug": slug.current, indexNumber, date, monthOnly, year, semester, partnerGroup, organization,
   location, gear, role, summary, story, quote, featured, translations, curatorContext, curatorIntent, curatorRole, showExif, accentColor, secondaryColor, motionPreset, exhibitionMode, instagramUrl,
   coverImage ${IMAGE},
-  images[] ${IMAGE}
+  images[!coalesce(anTamThoi, false)] ${IMAGE}
 }`;
 
 const ACHIEVEMENTS = `*[_type == "achievement" && !coalesce(anTamThoi, false)] | order(coalesce(order, 99999) asc, date desc) {
   _id, title, subtitle, organisation, role, period, date, year, semester, category, summary, details, link, translations, highlight, featuredMilestone, ownership, metric,
-  "images": images[]${IMAGE},
+  "images": images[!coalesce(anTamThoi, false)]${IMAGE},
   cover ${IMAGE}
 }`;
 

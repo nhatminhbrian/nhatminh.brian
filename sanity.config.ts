@@ -18,6 +18,7 @@ import { essay } from './src/sanity/schemaTypes/essay';
 import { loiMoiHopTac } from './src/sanity/schemaTypes/loiMoiHopTac';
 import { cvSettings } from './src/sanity/schemaTypes/cvSettings';
 import { ContactSheet } from './src/sanity/tools/ContactSheet';
+import { HIDEABLE, HiddenBadge, ToggleHideAction } from './src/sanity/actions/hide';
 
 export default defineConfig({
   name: 'nhatminh',
@@ -31,7 +32,12 @@ export default defineConfig({
     templates: (t) => t.filter((x) => x.schemaType !== 'homePage'),
   },
   document: {
-    actions: (prev, ctx) => (ctx.schemaType === 'homePage' ? prev.filter((a) => !['duplicate', 'delete', 'unpublish'].includes(a.action ?? '')) : prev),
+    actions: (prev, ctx) => {
+      if (ctx.schemaType === 'homePage') return prev.filter((a) => !['duplicate', 'delete', 'unpublish'].includes(a.action ?? ''));
+      // "Tạm thời ẩn" sits right after Publish so it is one click away
+      return HIDEABLE.includes(ctx.schemaType) ? [prev[0], ToggleHideAction, ...prev.slice(1)] : prev;
+    },
+    badges: (prev, ctx) => (HIDEABLE.includes(ctx.schemaType) ? [HiddenBadge, ...prev] : prev),
   },
   tools: (prev) => [...prev, { name: 'lien-he', title: 'Bảng liên hệ', component: ContactSheet }],
   plugins: [
@@ -50,6 +56,7 @@ export default defineConfig({
                   .items([
                     S.listItem().title('Tất cả (mới nhất trước)').child(S.documentTypeList('photoFolder').title('Tất cả thư mục').defaultOrdering([{ field: 'date', direction: 'desc' }])),
                     S.listItem().title('Đang nổi bật').child(S.documentTypeList('photoFolder').title('Nổi bật').filter('_type == "photoFolder" && featured == true')),
+                    S.listItem().title('Đang tạm ẩn').child(S.documentTypeList('photoFolder').title('Đang tạm ẩn').filter('_type == "photoFolder" && anTamThoi == true')),
                     ...['2026', '2025', '2024', '2023', '2022'].map((y) =>
                       S.listItem().title(`Năm ${y}`).child(S.documentTypeList('photoFolder').title(`Năm ${y}`).filter('_type == "photoFolder" && year == $y').params({ y: Number(y) })),
                     ),
@@ -62,6 +69,7 @@ export default defineConfig({
                   .title('Thành tích')
                   .items([
                     S.listItem().title('Tất cả (theo thứ tự hiển thị)').child(S.documentTypeList('achievement').title('Tất cả thành tích').defaultOrdering([{ field: 'order', direction: 'asc' }])),
+                    S.listItem().title('Đang tạm ẩn').child(S.documentTypeList('achievement').title('Đang tạm ẩn').filter('_type == "achievement" && anTamThoi == true')),
                     ...['Kinh tế', 'Nhiếp ảnh', 'Truyền thông', 'Quốc tế', 'Lãnh đạo', 'Học thuật', 'Cộng đồng', 'Chứng chỉ'].map((c) =>
                       S.listItem().title(c).child(S.documentTypeList('achievement').title(c).filter('_type == "achievement" && category == $c').params({ c })),
                     ),
