@@ -25,6 +25,26 @@ function titleFor(cv: Props['cv'], lang: Lang) {
   return t.replace('{year}', word ?? String(cv.level));
 }
 
+/** Major names that must never break across lines on the CV header. */
+const MAJORS = ['International Economics', 'Kinh tế Quốc tế', '국제경제학과'];
+
+/** Keeps the major on one line; in the right-aligned English header the major leads and the year follows. */
+function TitleLine({ text, stacked }: { text: string; stacked?: boolean }) {
+  const m = MAJORS.find((x) => text.includes(x));
+  if (!m) return <>{text}</>;
+  const [before, after] = text.split(m);
+  if (stacked) {
+    const rest = `${before} ${after}`.replace(/\s+/g, ' ').trim();
+    return (
+      <>
+        <span className="block whitespace-nowrap">{m}</span>
+        {rest && <span className="block whitespace-nowrap">{rest}</span>}
+      </>
+    );
+  }
+  return <>{before}<span className="whitespace-nowrap">{m}</span>{after}</>;
+}
+
 const UI = {
   hint: { vi: 'Mỗi ngôn ngữ có một mẫu CV cố định. Khi in, nền tối và thanh điều hướng sẽ được ẩn.', en: 'Each language has its own locked CV format. Printing hides the dark background and navigation.', ko: '언어마다 고정된 이력서 양식이 있습니다. 인쇄 시 어두운 배경과 메뉴는 숨겨집니다.' },
   print: { vi: 'In / Lưu PDF A4', en: 'Print / Save A4 PDF', ko: '인쇄 / A4 PDF 저장' },
@@ -111,14 +131,14 @@ function ClassicSheet({ cv, contact, starred, lang, withPhoto }: Props & { lang:
       <header className={`flex items-start justify-between gap-8 ${withPhoto ? 'pb-6' : 'pb-8'}`}>
         <div className={vi ? 'pt-8' : ''}>
           <h1 className={vi ? 'font-display text-[44px] leading-none tracking-[-0.015em] [-webkit-text-stroke:0.7px_currentColor]' : 'text-[34px] font-extrabold leading-none tracking-[-0.02em]'}>{NAME[lang]}</h1>
-          {vi && <p className="mt-3 text-[17px] uppercase tracking-[0.02em] text-[#222]">{titleFor(cv, lang)}</p>}
+          {vi && <p className="mt-3 text-[17px] uppercase tracking-[0.02em] text-[#222]"><TitleLine text={titleFor(cv, lang)} /></p>}
         </div>
         {vi && withPhoto && (
           <div className="resume-idphoto relative aspect-[3/4] h-[152px] w-[114px] shrink-0 overflow-hidden border border-[#111]/25 bg-white">
             <Image src={cv.photoUrl ?? '/images/anh-the.jpg'} alt="Ảnh thẻ" fill sizes="114px" className="object-cover object-top" />
           </div>
         )}
-        {!vi && <p className="max-w-[70mm] text-right text-[20px] font-light leading-tight">{titleFor(cv, lang)}</p>}
+        {!vi && <p className="shrink-0 text-right text-[20px] font-light leading-tight"><TitleLine text={titleFor(cv, lang)} stacked={lang === 'en'} /></p>}
       </header>
 
       <Block label={L.contact}>

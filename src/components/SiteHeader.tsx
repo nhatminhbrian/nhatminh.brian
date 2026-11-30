@@ -75,7 +75,6 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <span className="telemetry hidden text-steel-400 2xl:inline">Archive 2026</span>
         <Link
           href="/cv"
           aria-label="CV"
