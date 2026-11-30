@@ -66,9 +66,10 @@ export function CollaborateFlow() {
   const [fallback, setFallback] = useState(false);
   const [copied, setCopied] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    if (status !== 'done') input.current?.focus({ preventScroll: true });
+    if (status !== 'done') (step === 2 ? noteRef.current : input.current)?.focus({ preventScroll: true });
   }, [step, status]);
 
   const normFb = (v: string) => {
@@ -241,15 +242,17 @@ export function CollaborateFlow() {
                   ))}
                 </div>
                 <label htmlFor="c-note" className="mt-2 text-center text-[14px] text-steel-300">{t(UI.note)}</label>
-                <input
-                  ref={input}
+<textarea
+                  ref={noteRef}
                   id="c-note"
+                  rows={2}
                   maxLength={280}
                   enterKeyHint="send"
                   placeholder={t(topic === 'academic' ? UI.notePhAcademic : UI.notePh)}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full max-w-lg border-0 border-b border-white/15 bg-transparent pb-2 text-center font-sans not-italic text-[16px] text-white caret-[#38BDF8] no-ring outline-none placeholder:text-steel-400 focus:border-[#38BDF8]"
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); advance(); } }}
+                  className="mx-auto block w-full max-w-2xl resize-none border-0 border-b border-white/15 bg-transparent pb-2 text-center font-sans not-italic text-[16px] leading-relaxed text-white caret-[#38BDF8] no-ring outline-none [field-sizing:content] placeholder:text-steel-400 focus:border-[#38BDF8]"
                 />
               </>
             )}

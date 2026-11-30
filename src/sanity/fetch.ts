@@ -68,8 +68,12 @@ const ACHIEVEMENTS = `*[_type == "achievement"] | order(coalesce(order, 99999) a
 function toMedia(img: SanityImage | undefined, fallbackAlt: string, key: string): ResolvedMedia | undefined {
   const dims = img?.asset?.metadata?.dimensions;
   if (!img?.asset || !dims) return undefined;
-  const width = Math.min(dims.width, 2400);
-  const height = Math.round((dims.height / dims.width) * width);
+  // honour a Studio crop (e.g. the white mat Instagram posts are padded with): rendered ratio = cropped ratio
+  const c = (img as { crop?: { top?: number; bottom?: number; left?: number; right?: number } }).crop;
+  const cw = dims.width * (1 - (c?.left ?? 0) - (c?.right ?? 0));
+  const ch = dims.height * (1 - (c?.top ?? 0) - (c?.bottom ?? 0));
+  const width = Math.round(Math.min(cw, 2400));
+  const height = Math.round((ch / cw) * width);
   return {
     id: key,
     alt: img.alt || fallbackAlt,
@@ -79,7 +83,7 @@ function toMedia(img: SanityImage | undefined, fallbackAlt: string, key: string)
     src: builder.image(img).width(width).fit('max').auto('format').quality(82).url(),
     width,
     height,
-    blur: img.asset.metadata?.lqip ?? '',
+    blur: c ? '' : img.asset.metadata?.lqip ?? '',
   };
 }
 

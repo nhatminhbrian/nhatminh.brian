@@ -32,79 +32,142 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 const COPY = {
   vi: {
-    subject: 'Cảm ơn bạn đã kết nối với Brian (Nguyễn Nhật Minh)',
+    subject: 'Mình đã nhận được lời nhắn của bạn - Brian (Nguyễn Nhật Minh)',
+    pre: 'Cảm ơn bạn đã kết nối. Mình sẽ phản hồi sớm qua email hoặc Messenger.',
     hi: 'Chào bạn,',
-    body: 'Cảm ơn bạn đã để lại email và link Facebook nhé. Mình nhận được lời nhắn rồi, sẽ xem qua profile của bạn và trả lời sớm nhất có thể, qua email hoặc Messenger.',
-    topic: 'Chủ đề',
+    body: 'Cảm ơn bạn đã ghé qua và để lại lời nhắn nhé. Mình đã nhận được thông tin dưới đây, sẽ xem qua profile của bạn và trả lời sớm nhất có thể, thường trong 1-3 ngày, qua email hoặc Messenger.',
+    receipt: 'Thông tin bạn đã gửi',
+    topic: 'Chủ đề', email: 'Email', fb: 'Facebook', note: 'Lời nhắn', at: 'Thời gian',
+    next: 'Trong lúc chờ, bạn có thể xem thêm ảnh và dự án của mình:',
+    site: 'Trang portfolio', ig: 'Instagram ảnh',
     sign: 'Hẹn sớm nói chuyện nhé,',
-    more: 'Trong lúc chờ, bạn ghé xem thêm ảnh của mình ở đây nha:',
+    foot: 'Bạn nhận được email này vì vừa gửi lời mời hợp tác trên nhatminhbrian.vercel.app. Nếu không phải bạn, cứ bỏ qua email này nhé.',
   },
   en: {
-    subject: 'Thank you for reaching out to Brian (Nguyen Nhat Minh)',
+    subject: 'Got your message - Brian (Nguyen Nhat Minh)',
+    pre: 'Thanks for reaching out. I will reply soon by email or on Messenger.',
     hi: 'Hi there,',
-    body: 'Thanks for leaving your email and Facebook link. Your message landed safely - I will take a look at your profile and get back to you soon, by email or on Messenger.',
-    topic: 'Topic',
+    body: 'Thanks for stopping by and leaving a note. Your details below came through safely - I will look at your profile and get back to you soon, usually within 1-3 days, by email or on Messenger.',
+    receipt: 'What you sent',
+    topic: 'Topic', email: 'Email', fb: 'Facebook', note: 'Note', at: 'Sent',
+    next: 'In the meantime, here is where my work lives:',
+    site: 'Portfolio', ig: 'Photography on Instagram',
     sign: 'Talk soon,',
-    more: 'In the meantime, here is where my work lives:',
+    foot: 'You are receiving this because you sent a collaboration request on nhatminhbrian.vercel.app. If that was not you, simply ignore this email.',
   },
   ko: {
-    subject: 'Brian(응우옌 녓 민)에게 연락해 주셔서 감사합니다',
+    subject: '메시지 잘 받았습니다 - Brian (응우옌 녓 민)',
+    pre: '연락 주셔서 감사합니다. 이메일 또는 메신저로 곧 답장드리겠습니다.',
     hi: '안녕하세요,',
-    body: '이메일과 페이스북 링크를 남겨 주셔서 감사합니다. 협업 문의가 정상적으로 접수되었습니다. 프로필을 확인한 뒤 이메일 또는 메신저로 최대한 빨리 답변드리겠습니다.',
-    topic: '주제',
+    body: '방문해 주시고 메시지를 남겨 주셔서 감사합니다. 아래 내용이 정상적으로 접수되었습니다. 프로필을 확인한 뒤 보통 1-3일 안에 이메일 또는 메신저로 답장드리겠습니다.',
+    receipt: '보내신 내용',
+    topic: '주제', email: '이메일', fb: '페이스북', note: '메모', at: '보낸 시각',
+    next: '그동안 더 많은 작업은 여기에서 보실 수 있습니다:',
+    site: '포트폴리오', ig: '인스타그램 사진',
     sign: '감사합니다,',
-    more: '그동안 더 많은 작업은 다음에서 보실 수 있습니다',
+    foot: 'nhatminhbrian.vercel.app에서 협업 문의를 보내셔서 발송된 메일입니다. 본인이 아니라면 이 메일은 무시하셔도 됩니다.',
   },
 } as const;
 
-function shell(inner: string) {
-  return `<!doctype html><html><body style="margin:0;background:#070D14;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#E2EDF5">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;border:1px solid rgba(255,255,255,0.1);border-radius:16px;background:#0B131D">
-<tr><td style="padding:32px 32px 8px;font-family:Georgia,'Times New Roman',serif;font-size:28px;color:#F4F7FA">Brian<span style="color:#38BDF8">.</span></td></tr>
-<tr><td style="padding:8px 32px 32px;font-size:15px;line-height:1.7;color:#C9D6E2">${inner}</td></tr>
+type Sub = { email: string; facebookUrl: string; topic: Topic; note: string; lang: Lang; at: string };
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Be Vietnam Pro',Roboto,Helvetica,Arial,sans-serif";
+const when = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleString(lang === 'ko' ? 'ko-KR' : lang === 'en' ? 'en-GB' : 'vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'medium', timeStyle: 'short' }) + ' (GMT+7)';
+
+/** Light editorial stationery: #F3F4F6 canvas, white card with an obsidian 3px bar. Table-based for Gmail/Outlook/Apple Mail. */
+function stationery(lang: Lang, preheader: string, inner: string, foot: string) {
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>Brian</title></head>
+<body style="margin:0;padding:0;background:#F3F4F6;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F3F4F6">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F4F6"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:16px;overflow:hidden;border-collapse:separate">
+<tr><td style="height:3px;line-height:3px;font-size:0;background:#070D14">&nbsp;</td></tr>
+<tr><td style="padding:28px 32px 0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #F0F1F3"><tr>
+    <td style="padding:0 0 14px;font-family:${FONT};font-size:12px;color:#6B7280">Nguyễn Nhật Minh (Brian)</td>
+    <td align="right" style="padding:0 0 14px;font-family:${FONT};font-size:12px;color:#6B7280">@_wandergraph_</td>
+  </tr></table>
+</td></tr>
+<tr><td style="padding:24px 32px 36px;font-family:${FONT};font-size:15px;line-height:1.7;color:#1F2937">${inner}</td></tr>
 </table>
-<p style="margin:16px 0 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5B6B7C">Hanoi // ${new Date().getFullYear()}</p>
+<p style="max-width:520px;margin:18px auto 0;font-family:${FONT};font-size:11.5px;line-height:1.6;color:#9CA3AF;text-align:center">${esc(foot)}</p>
 </td></tr></table></body></html>`;
 }
 
-function visitorMail(lang: Lang, topic: Topic) {
-  const c = COPY[lang];
-  return shell(`<p style="margin:0 0 16px">${c.hi}</p>
-<p style="margin:0 0 16px">${c.body}</p>
-<p style="margin:0 0 24px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7DD3FC">${c.topic}: ${esc(TOPICS[topic][lang])}</p>
-<p style="margin:0 0 4px">${c.more}</p>
-<p style="margin:0 0 24px"><a href="${SITE}" style="color:#F4F7FA">nhatminhbrian.vercel.app</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/_wandergraph_/" style="color:#F4F7FA">@_wandergraph_</a></p>
-<p style="margin:0">${c.sign}<br>Brian - Nguyễn Nhật Minh</p>`);
+function receipt(rows: [string, string][], title: string) {
+  const tr = rows
+    .map(([k, v]) => `<tr><td valign="top" style="padding:5px 14px 5px 0;width:96px;font-family:${FONT};font-size:12.5px;color:#64748B;white-space:nowrap">${k}</td><td style="padding:5px 0;font-family:${FONT};font-size:14px;color:#0F172A;word-break:break-word">${v}</td></tr>`)
+    .join('');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 24px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;border-collapse:separate"><tr><td style="padding:18px 20px">
+<p style="margin:0 0 8px;font-family:${FONT};font-size:12px;font-weight:600;color:#334155">${title}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${tr}</table></td></tr></table>`;
 }
 
-function ownerMail(d: { email: string; facebookUrl: string; topic: Topic; note: string; lang: Lang; at: string }) {
-  const row = (k: string, v: string) => `<tr><td style="padding:6px 16px 6px 0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7DD3FC;vertical-align:top">${k}</td><td style="padding:6px 0;color:#F4F7FA">${v}</td></tr>`;
-  return shell(`<p style="margin:0 0 16px">New collaboration inquiry</p>
-<table role="presentation" cellpadding="0" cellspacing="0">
-${row('Email', `<a href="mailto:${esc(d.email)}" style="color:#F4F7FA">${esc(d.email)}</a>`)}
-${row('Facebook', `<a href="${esc(d.facebookUrl)}" style="color:#F4F7FA">${esc(d.facebookUrl)}</a>`)}
-${row('Topic', esc(TOPICS[d.topic].en))}
-${row('Note', d.note ? esc(d.note) : '-')}
-${row('Lang', d.lang.toUpperCase())}
-${row('Time', esc(d.at))}
-</table>
-<p style="margin:24px 0 0"><a href="${SITE}/studio" style="color:#F4F7FA">Open Studio</a></p>`);
+const link = (href: string, text: string) => `<a href="${esc(href)}" style="color:#0B63CE;text-decoration:underline;text-underline-offset:2px">${esc(text)}</a>`;
+
+function visitorMail(d: Sub) {
+  const c = COPY[d.lang];
+  const inner = `<p style="margin:0 0 14px;font-size:16px;color:#0F172A">${c.hi}</p>
+<p style="margin:0">${c.body}</p>
+${receipt([
+    [c.topic, esc(TOPICS[d.topic][d.lang])],
+    [c.email, esc(d.email)],
+    [c.fb, link(d.facebookUrl, d.facebookUrl.replace(/^https?:\/\/(www\.)?/, ''))],
+    ...(d.note ? [[c.note, esc(d.note)] as [string, string]] : []),
+    [c.at, esc(when(d.at, d.lang))],
+  ], c.receipt)}
+<p style="margin:0 0 6px">${c.next}</p>
+<p style="margin:0 0 26px">${link(SITE, c.site)} &nbsp;·&nbsp; ${link('https://www.instagram.com/_wandergraph_/', c.ig)}</p>
+<p style="margin:0;color:#374151">${c.sign}<br><span style="font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#070D14">Brian</span> <span style="color:#6B7280">- Nguyễn Nhật Minh</span></p>`;
+  return stationery(d.lang, c.pre, inner, c.foot);
 }
 
-const FROM = () => process.env.RESEND_FROM_EMAIL || process.env.RESEND_FROM || 'onboarding@resend.dev';
-
-/** One Resend call. Throws with Resend's own message so the caller can log it. Returns the email id. */
-async function send(key: string, to: string, subject: string, html: string, replyTo?: string): Promise<string> {
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM(), to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
-  });
-  const j = (await r.json().catch(() => ({}))) as { id?: string; message?: string; name?: string };
-  if (!r.ok || !j.id) throw new Error(`${r.status} ${j.name ?? ''} ${j.message ?? ''}`.trim());
-  return j.id;
+function ownerMail(d: Sub) {
+  const inner = `<p style="margin:0 0 4px;font-size:16px;font-weight:600;color:#0F172A">New collaboration inquiry</p>
+<p style="margin:0;color:#6B7280;font-size:13.5px">Reply to this email to answer ${esc(d.email)} directly.</p>
+${receipt([
+    ['Email', link(`mailto:${d.email}`, d.email)],
+    ['Facebook', link(d.facebookUrl, d.facebookUrl)],
+    ['Topic', esc(TOPICS[d.topic].en)],
+    ['Note', d.note ? esc(d.note) : '-'],
+    ['Language', d.lang.toUpperCase()],
+    ['Time', esc(when(d.at, 'en'))],
+  ], 'Inquiry')}
+<p style="margin:0">${link(`${SITE}/studio`, 'Open Studio')} &nbsp;·&nbsp; ${link(d.facebookUrl, 'Open Facebook profile')}</p>`;
+  return stationery('en', `${TOPICS[d.topic].en} - ${d.email}`, inner, 'Sent by the /collaborate form on nhatminhbrian.vercel.app');
 }
+
+const SENDER_NAME = 'Brian - Nguyễn Nhật Minh';
+
+/**
+ * Mail transport: Resend when RESEND_API_KEY is set, otherwise Gmail SMTP (GMAIL_USER + GMAIL_APP_PASSWORD).
+ * Throws with the provider's message so the caller can log it. null when nothing is configured.
+ */
+function transport(): ((to: string, subject: string, html: string, replyTo?: string) => Promise<void>) | null {
+  const key = process.env.RESEND_API_KEY;
+  if (key) {
+    const from = process.env.RESEND_FROM_EMAIL || process.env.RESEND_FROM || 'onboarding@resend.dev';
+    return async (to, subject, html, replyTo) => {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: from.includes('<') ? from : `${SENDER_NAME} <${from}>`, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      });
+      const j = (await r.json().catch(() => ({}))) as { id?: string; message?: string; name?: string };
+      if (!r.ok || !j.id) throw new Error(`resend ${r.status} ${j.name ?? ''} ${j.message ?? ''}`.trim());
+    };
+  }
+  const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD;
+  if (user && pass) {
+    return async (to, subject, html, replyTo) => {
+      const nodemailer = (await import('nodemailer')).default;
+      const t = nodemailer.createTransport({ service: 'gmail', auth: { user, pass: pass.replace(/\s+/g, '') } });
+      await t.sendMail({ from: { name: SENDER_NAME, address: user }, to, subject, html, replyTo });
+    };
+  }
+  return null;
+}
+
 
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
@@ -148,26 +211,22 @@ export async function POST(req: Request) {
     }
   }
 
-  // 2) Lead notification to Brian. Always attempted, independent of the auto-reply.
-  // 3) Auto-reply to the visitor. Resend's sandbox sender only delivers to the account owner,
-  //    so a rejection here is logged and never fails the request.
+  // 2) Lead notification to Brian (reply-to = visitor) and 3) the visitor's confirmation in their language.
+  //    Email never decides success: a saved inquiry is a success even before mail is configured.
   let owner = false;
   let visitor = false;
-  const key = process.env.RESEND_API_KEY;
-  if (!key) console.warn('[collaborate] no RESEND_API_KEY set: emails skipped');
+  const mail = transport();
+  if (!mail) console.warn('[collaborate] no RESEND_API_KEY or GMAIL_USER/GMAIL_APP_PASSWORD set: emails skipped');
   else {
-    try {
-      await send(key, OWNER, `New inquiry - ${TOPICS[topic].en} - ${email}`, ownerMail({ email, facebookUrl, topic, note, lang, at }), email);
-      owner = true;
-    } catch (e) {
-      console.error('[collaborate] owner notification failed:', (e as Error).message);
-    }
-    try {
-      await send(key, email, COPY[lang].subject, visitorMail(lang, topic), OWNER);
-      visitor = true;
-    } catch (e) {
-      console.warn('[collaborate] visitor auto-reply not sent (verify a domain in Resend and set RESEND_FROM_EMAIL):', (e as Error).message);
-    }
+    const sub: Sub = { email, facebookUrl, topic, note, lang, at };
+    const [o, v] = await Promise.allSettled([
+      mail(OWNER, `New inquiry - ${TOPICS[topic].en} - ${email}`, ownerMail(sub), email),
+      mail(email, COPY[lang].subject, visitorMail(sub), OWNER),
+    ]);
+    owner = o.status === 'fulfilled';
+    visitor = v.status === 'fulfilled';
+    if (o.status === 'rejected') console.error('[collaborate] owner notification failed:', (o.reason as Error).message);
+    if (v.status === 'rejected') console.warn('[collaborate] visitor confirmation failed (Resend needs a verified domain for other recipients):', (v.reason as Error).message);
   }
 
   // Nothing reached Brian: tell the visitor instead of faking success.
