@@ -98,19 +98,39 @@ export function ReadingProgress() {
 type Plate = ResolvedMedia & { caption?: string; plateNumber?: string; layout?: 'wide' | 'portrait'; after?: number };
 
 /** Numbered magazine plate: FIG. 01 - SÂN TẬP HÒA LẠC. */
-function MagPlate({ m, n }: { m: Plate; n: number }) {
-  const portrait = m.layout === 'portrait' || m.height > m.width;
+/** Caption convention for Studio: "vi | en | ko" (any missing part falls back to the first). */
+const capFor = (c: string | undefined, locale: 'vi' | 'en' | 'ko') => {
+  if (!c) return '';
+  const parts = c.split(/\s+\|\s+/);
+  return parts[{ vi: 0, en: 1, ko: 2 }[locale]] || parts[0];
+};
+
+/** Numbered plate at its native ratio; clicking opens the lightbox (PortfolioLightbox reads data-lb). */
+function MagPlate({ m, n, className = '', sizes = '(min-width: 1024px) 64rem, 100vw' }: { m: Plate; n: number; className?: string; sizes?: string }) {
+  const { locale } = useLocale();
+  const cap = capFor(m.caption, locale);
   return (
-    <figure className={`mag-plate ${portrait ? 'mag-plate-portrait' : ''}`}>
-      <div className="relative overflow-hidden outline outline-1 -outline-offset-1 outline-white/10" style={{ aspectRatio: `${m.width} / ${m.height}` }}>
-        <Image src={m.src} alt={m.alt} fill sizes={portrait ? '(min-width: 768px) 28rem, 100vw' : '(min-width: 1024px) 60rem, 100vw'} className="object-cover" placeholder={m.blur ? 'blur' : 'empty'} blurDataURL={m.blur || undefined} />
+    <figure className={`mag-fig ${className}`}>
+      <div
+        data-lb={m.src} data-lb-id={m.id} data-lb-alt={cap || m.alt} data-lb-w={m.width} data-lb-h={m.height}
+        role="button" tabIndex={0} aria-label={`Fig. ${n}${cap ? ` - ${cap}` : ''}`}
+        className="relative cursor-zoom-in overflow-hidden outline outline-1 -outline-offset-1 outline-black/10"
+        style={{ aspectRatio: `${m.width} / ${m.height}` }}
+      >
+        <Image src={m.src} alt={cap || m.alt} fill sizes={sizes} className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.015]" placeholder={m.blur ? 'blur' : 'empty'} blurDataURL={m.blur || undefined} />
       </div>
-      <figcaption>Fig. {m.plateNumber || String(n).padStart(2, '0')}{m.caption ? ` - ${m.caption}` : ''}</figcaption>
+      <figcaption>Fig. {m.plateNumber || String(n).padStart(2, '0')}{cap ? ` - ${cap}` : ''}</figcaption>
     </figure>
   );
 }
 
 const BREAK = /^[*\s·]{3,}$/;
+/** Studio body supports **bold lead-ins** and *italic quotes*, like the print layout. */
+function inline(text: string) {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((t, i) =>
+    t.startsWith('**') ? <strong key={i}>{t.slice(2, -2)}</strong> : t.startsWith('*') && t.length > 2 ? <em key={i}>{t.slice(1, -1)}</em> : t,
+  );
+}
 const HOLA_QUOTES: Localized[] = [
   { vi: 'Kỷ luật là sản phẩm phụ. Thứ thật sự được tạo ra là ký ức chung.', en: 'Discipline is a by-product. What is truly made here is shared memory.', ko: '규율은 부산물이다. 정말로 만들어지는 것은 함께한 기억이다.' },
   { vi: 'Có lẽ tình yêu không bắt đầu từ những khoảnh khắc dễ chịu.', en: 'Perhaps love does not begin in the comfortable moments.', ko: '어쩌면 사랑은 편안한 순간에서 시작되지 않는지도 모른다.' },
@@ -122,46 +142,106 @@ const HOLA_TURNS = ['Đêm lửa trại', 'Sáng ngày cuối'];
  * (a line with only asterisks in Studio), wide pull-quotes and numbered plates spaced through the text, and
  * a closing sign-off square.
  */
+type Seg =
+  | { kind: 'p'; text: string; lead: boolean; last: boolean }
+  | { kind: 'break' }
+  | { kind: 'quote'; q: Localized }
+  | { kind: 'plates'; layout: Layout; plates: Plate[]; first: number };
+type Layout = 'wide' | 'split' | 'diptych' | 'breather' | 'stagger' | 'close';
+/** Spread rhythm, cycled by plate order: two-up layouts consume the next plate too. */
+const RHYTHM: Layout[] = ['wide', 'split', 'diptych', 'breather', 'stagger', 'close'];
+
+/**
+ * Print-grade magazine body. Paragraphs keep a 62ch measure; plates move through five spread rhythms
+ * (wide lead, text + plate split, diptych, full-width breather, staggered pair, intimate close) and
+ * collapse to one column on phones. Supports `* * *` breaks, **bold lead-ins**, *italics*, pull-quotes, ∎.
+ */
 export function MagazineBody({ slug, body, fallback, pullQuotes, plates }: { slug: string; body?: Localized; fallback: Localized; pullQuotes: Localized[]; plates: Plate[] }) {
   const { locale } = useLocale();
   const text = body ? pickLang(body, locale) : '';
   if (!text) return <p className="font-display text-xl leading-relaxed text-steel-300">{pickLang(fallback, locale)}</p>;
 
   let blocks = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-  const hasBreaks = blocks.some((b) => BREAK.test(b));
-  if (!hasBreaks && slug === 'hola') blocks = blocks.flatMap((b, i) => (i > 0 && HOLA_TURNS.some((t) => b.startsWith(t)) ? ['* * *', b] : [b]));
+  if (!blocks.some((b) => BREAK.test(b)) && slug === 'hola') blocks = blocks.flatMap((b, i) => (i > 0 && HOLA_TURNS.some((t) => b.replace(/^\*+/, '').startsWith(t)) ? ['* * *', b] : [b]));
   const quotes = pullQuotes.length ? pullQuotes : slug === 'hola' ? HOLA_QUOTES : [];
+  const n = blocks.filter((b) => !BREAK.test(b)).length;
 
-  const paraIdx = blocks.map((b, i) => (BREAK.test(b) ? -1 : i)).filter((i) => i >= 0);
-  const n = paraIdx.length;
-  // after which paragraph (1-based count) each quote / plate lands; never right after a break or at the very end
   const slots = (k: number, offset: number) => Array.from({ length: k }, (_, j) => Math.max(2, Math.min(n - 2, Math.round(((j + 1) * n) / (k + 1) + offset))));
   const qAt = new Map<number, Localized>();
   slots(quotes.length, 0.5).forEach((at, j) => qAt.set(at, quotes[j]));
-  const pAt = new Map<number, Plate[]>();
+  // plate queue in reading order, each with the paragraph it follows
   const auto = plates.filter((p) => p.after == null);
-  slots(auto.length, -1).forEach((at, j) => pAt.set(at, [...(pAt.get(at) ?? []), auto[j]]));
-  plates.filter((p) => p.after != null).forEach((p) => pAt.set(p.after!, [...(pAt.get(p.after!) ?? []), p]));
+  const autoAt = slots(auto.length, -1);
+  const queue = [...plates.filter((p) => p.after != null).map((p) => ({ p, at: Math.min(n - 1, p.after!) })), ...auto.map((p, j) => ({ p, at: autoAt[j] }))].sort((x, y) => x.at - y.at);
 
-  let count = 0, fig = 0;
-  return (
-    <div className="mag-body">
-      {blocks.map((b, i) => {
-        if (BREAK.test(b)) return <p key={i} aria-hidden className="mag-break">*&nbsp;&nbsp;&nbsp;*&nbsp;&nbsp;&nbsp;*</p>;
-        count++;
-        const last = count === n;
-        const q = qAt.get(count);
-        const ps = pAt.get(count) ?? [];
-        return (
-          <span key={i} className="contents">
-            <p className={count === 1 ? 'mag-lead' : undefined}>{b}{last && <span aria-label="End" className="mag-end"> ∎</span>}</p>
-            {ps.map((m) => <MagPlate key={m.id} m={m} n={++fig} />)}
-            {q && !last && <blockquote className="mag-pull"><p>{pickLang(q, locale)}</p></blockquote>}
-          </span>
-        );
-      })}
-    </div>
+  // build segments
+  const segs: Seg[] = [];
+  let count = 0, ord = 0, fig = 0;
+  const taken = new Set<number>();
+  for (const b of blocks) {
+    if (BREAK.test(b)) { segs.push({ kind: 'break' }); continue; }
+    count++;
+    segs.push({ kind: 'p', text: b, lead: count === 1, last: count === n });
+    queue.forEach((it, qi) => {
+      if (it.at !== count || taken.has(qi)) return;
+      taken.add(qi);
+      let layout = RHYTHM[ord % RHYTHM.length];
+      const group = [it.p];
+      if (layout === 'diptych' || layout === 'stagger') {
+        const nx = queue.findIndex((o, oi) => oi > qi && !taken.has(oi));
+        if (nx >= 0) { taken.add(nx); group.push(queue[nx].p); ord++; } else layout = 'wide';
+      }
+      ord++;
+      segs.push({ kind: 'plates', layout, plates: group, first: fig + 1 });
+      fig += group.length;
+    });
+    const q = qAt.get(count);
+    if (q && count !== n) segs.push({ kind: 'quote', q });
+  }
+
+  const para = (sg: Extract<Seg, { kind: 'p' }>, k: number) => (
+    <p key={k} className={`mag-p ${sg.lead ? 'mag-lead' : ''}`}>{inline(sg.text)}{sg.last && <span aria-label="End" className="mag-end"> ∎</span>}</p>
   );
+
+  const out: React.ReactNode[] = [];
+  for (let k = 0; k < segs.length; k++) {
+    const sg = segs[k];
+    if (sg.kind === 'p') out.push(para(sg, k));
+    else if (sg.kind === 'break') out.push(<p key={k} aria-hidden className="mag-break">*&nbsp;&nbsp;&nbsp;*&nbsp;&nbsp;&nbsp;*</p>);
+    else if (sg.kind === 'quote') out.push(<blockquote key={k} className="mag-pull"><p>{pickLang(sg.q, locale)}</p></blockquote>);
+    else {
+      const [a, b] = sg.plates;
+      if (sg.layout === 'split') {
+        // the plate sits beside the text run that follows it
+        const side: React.ReactNode[] = [];
+        while (segs[k + 1]?.kind === 'p' && side.length < 3) { k++; side.push(para(segs[k] as Extract<Seg, { kind: 'p' }>, k)); }
+        out.push(
+          <div key={`s${k}`} className="mag-spread mag-split">
+            <div className="mag-split-text">{side}</div>
+            <MagPlate m={a} n={sg.first} className="lg:mt-16" sizes="(min-width: 1024px) 36rem, 100vw" />
+          </div>,
+        );
+      } else if (sg.layout === 'diptych' && b) {
+        out.push(
+          <div key={`d${k}`} className="mag-spread mag-diptych">
+            <MagPlate m={a} n={sg.first} sizes="(min-width: 768px) 32rem, 100vw" />
+            <MagPlate m={b} n={sg.first + 1} sizes="(min-width: 768px) 32rem, 100vw" className="md:mt-20" />
+          </div>,
+        );
+      } else if (sg.layout === 'stagger' && b) {
+        out.push(
+          <div key={`t${k}`} className="mag-spread mag-stagger">
+            <MagPlate m={a} n={sg.first} className="lg:col-span-7" sizes="(min-width: 1024px) 42rem, 100vw" />
+            <MagPlate m={b} n={sg.first + 1} className="lg:col-span-5 lg:mt-16" sizes="(min-width: 1024px) 30rem, 100vw" />
+          </div>,
+        );
+      } else {
+        const cls = sg.layout === 'breather' ? 'mag-breather' : sg.layout === 'close' ? 'mag-close' : 'mag-wide';
+        out.push(<div key={`w${k}`} className={`mag-spread ${cls}`}>{sg.plates.map((m, j) => <MagPlate key={m.id} m={m} n={sg.first + j} />)}</div>);
+      }
+    }
+  }
+  return <div className="mag-body">{out}</div>;
 }
 
 /** Colophon after the sign-off: where the piece first ran, and a door to the photo archive. */
@@ -169,6 +249,18 @@ export function Colophon({ publication, issue, date }: { publication?: string; i
   const { locale } = useLocale();
   const where = [publication, issue].filter(Boolean).join(' - ');
   return (
+    <>
+    <aside className="mag-bio" aria-label="About the author">
+      <div className="relative min-h-56 md:min-h-0"><Image src="/media/portrait/portrait-varsity.webp" alt="Nguyễn Nhật Minh (Brian)" fill sizes="(min-width: 768px) 22rem, 100vw" className="object-cover" /></div>
+      <p>
+        <strong>Nguyễn Nhật Minh (Brian)</strong>{' '}
+        {pickLang({
+          vi: 'là sinh viên năm nhất ngành Kinh tế quốc tế, Học viện Ngoại giao. Đam mê nhiếp ảnh và ưa xê dịch, Brian thích kể các câu chuyện văn hóa qua lăng kính nhiếp ảnh nghệ thuật. Bên cạnh kinh tế học, Minh đặc biệt quan tâm đến quan hệ kinh tế quốc tế, luôn tìm kiếm những "dòng chảy" kết nối thế giới rộng lớn.',
+          en: 'is a first-year International Economics student at the Diplomatic Academy of Vietnam. A photographer who loves to wander, Brian tells cultural stories through an artistic lens. Beyond economics, he is drawn to international economic relations, always looking for the "currents" that connect a wider world.',
+          ko: '외교아카데미 국제경제학과 1학년입니다. 사진과 여행을 사랑하며, 예술 사진의 시선으로 문화 이야기를 전합니다. 경제학과 함께 국제 경제 관계에 깊은 관심을 두고, 더 넓은 세계를 잇는 "흐름"을 늘 찾고 있습니다.',
+        }, locale)}
+      </p>
+    </aside>
     <aside className="mag-colophon" aria-label="Colophon">
       {where && (
         <p>
@@ -180,6 +272,7 @@ export function Colophon({ publication, issue, date }: { publication?: string; i
         {pickLang({ vi: 'Xem kho ảnh liên quan', en: 'Explore the photo archive', ko: '관련 사진 아카이브 보기' }, locale)} →
       </Link>
     </aside>
+    </>
   );
 }
 

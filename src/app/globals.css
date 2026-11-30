@@ -853,19 +853,48 @@ html[data-reading] .ambient-liquid { opacity: 0.12; transition: opacity 600ms ea
 .group:hover .lens-area { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .lens-node, .lens-area { transition: none; } }
 
-/* ───────── estuary edition (after Tạp chí Cửa Sông): cover, charcoal band, warm paper ───────── */
-.estuary-script { font-family: var(--font-serif-italic); font-style: italic; font-weight: 600; letter-spacing: -0.01em; text-shadow: 0 2px 24px rgb(0 0 0 / 0.45); }
-.estuary-band { background: #2b2b2d; border-block: 1px solid rgb(255 255 255 / 0.06); }
-.estuary-rule { border-bottom: 1px solid rgb(255 255 255 / 0.28); }
-.estuary-paper { background: #e4e2dd; color: #1c1b19; }
-.estuary-paper .mag-body p { color: #1f1d1a; }
-.estuary-paper .mag-lead::first-letter { color: #111; }
-.estuary-paper .mag-break { color: #6b665d !important; letter-spacing: 0.32em; }
-.estuary-paper .mag-pull { border-color: rgb(28 27 25 / 0.28); }
-.estuary-paper .mag-pull p { color: #111 !important; }
-.estuary-paper .mag-end { color: #2b2b2d; }
-.estuary-paper .mag-plate figcaption { color: #5c574e; }
-.estuary-paper .mag-colophon { border-top-color: rgb(28 27 25 / 0.25); color: #4a463f; }
+/* ───────── estuary edition (Tạp chí Cửa Sông, web): slate bar, photo opener, paper, terracotta headline ───────── */
+.estuary-script { font-family: var(--font-serif-italic); font-style: italic; font-weight: 600; letter-spacing: -0.01em; }
+.estuary-bar { background: #31464a; color: #fff; }
+.estuary-title { font-family: var(--font-display); font-weight: 400; color: #b8764c; letter-spacing: -0.012em; }
+.estuary-paper { background: #f6f3ee; color: #1c1b19; }
+.estuary-paper .mag-body { max-width: 62ch; }
+.estuary-paper .mag-body p { font-family: var(--font-sans); font-size: clamp(16px, 0.95rem + 0.15vw, 17.5px); line-height: 1.8; color: #24221f; font-weight: 400; }
+.estuary-paper .mag-body strong { font-weight: 600; color: #111; }
+.estuary-paper .mag-body em { font-style: italic; }
+.estuary-paper .mag-lead::first-letter { font-family: var(--font-display); color: #b8764c; font-size: 4.4em; line-height: 0.82; }
+.estuary-paper .mag-break { color: #b8764c !important; letter-spacing: 0.4em; }
+.estuary-paper .mag-pull { border-color: rgb(184 118 76 / 0.45); }
+.estuary-paper .mag-pull p { font-family: var(--font-display) !important; color: #b8764c !important; }
+.estuary-paper .mag-end { color: #31464a; }
+.estuary-paper .mag-plate figcaption { color: #6d665c; font-family: var(--font-sans); letter-spacing: 0.04em; text-transform: none; font-size: 12.5px; }
+.estuary-paper .mag-colophon { border-top-color: rgb(28 27 25 / 0.2); color: #4a463f; }
 .estuary-paper .mag-colophon em { color: #1c1b19; }
-.estuary-paper .mag-colophon a, .estuary-paper a { color: #1c1b19; }
-.estuary-paper .mag-body ::selection { background: #2b2b2d; color: #e4e2dd; }
+.estuary-paper .mag-colophon a, .estuary-paper .mag-colophon + div a { color: #1c1b19; }
+.estuary-paper .mag-body ::selection { background: #31464a; color: #f6f3ee; }
+/* spreads: text keeps a 62ch measure inside a 6xl canvas; plates choreograph around it */
+.estuary-paper .mag-body { max-width: 72rem; margin-inline: auto; }
+.estuary-paper .mag-p, .estuary-paper .mag-break { max-width: 62ch; margin-inline: auto; }
+.estuary-paper .mag-p + .mag-p { margin-top: 1.15em; }
+.estuary-paper .mag-pull { max-width: 48rem; margin: 3rem auto; }
+.mag-spread { margin: 3rem auto; }
+.mag-wide { max-width: 64rem; }
+.mag-breather { max-width: 72rem; margin-block: 3.5rem; }
+.mag-close { max-width: 48rem; }
+.mag-diptych { max-width: 64rem; display: grid; gap: 1.5rem; }
+@media (min-width: 768px) { .mag-diptych { grid-template-columns: 1fr 1fr; align-items: start; } }
+.mag-split, .mag-stagger { max-width: 72rem; display: grid; gap: 2rem; }
+@media (min-width: 1024px) {
+  .mag-split { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; gap: 3rem; }
+  .mag-split-text { grid-column: span 6 / span 6; }
+  .mag-split > figure { grid-column: span 6 / span 6; }
+  .mag-split-text .mag-p { max-width: none; }
+  .mag-stagger { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+}
+.mag-split-text .mag-p + .mag-p { margin-top: 1.15em; }
+.mag-fig figcaption { margin-top: 0.7rem; font-family: var(--font-sans); font-size: 12.5px; letter-spacing: 0.04em; color: #6d665c; }
+/* author box: photo + slate-teal panel, as on the last page of the print piece */
+.mag-bio { max-width: 62rem; margin: 4rem auto 0; display: grid; overflow: hidden; background: #31464a; color: #eef2f1; }
+@media (min-width: 768px) { .mag-bio { grid-template-columns: 2fr 3fr; } }
+.mag-bio p { padding: 1.75rem; font-family: var(--font-sans); font-size: 14.5px; line-height: 1.7; font-style: italic; align-self: center; }
+.mag-bio strong { font-style: italic; font-weight: 600; color: #fff; }

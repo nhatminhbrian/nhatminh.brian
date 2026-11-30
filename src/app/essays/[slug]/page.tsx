@@ -5,6 +5,7 @@ import { Photo } from '@/components/Photo';
 import { Colophon, CopyCitation, EssayBody, Lx, MagazineBody, ReadingMode, ReadingProgress } from '@/components/essays/EssayParts';
 import { TypePill } from '@/components/essays/PublicationIndex';
 import { getEssay, getEssays, type Essay } from '@/sanity/fetch';
+import { PortfolioLightbox } from '@/components/portfolios/stage/PortfolioLightbox';
 
 export async function generateStaticParams() {
   const all = await getEssays();
@@ -116,65 +117,49 @@ export default async function EssayPage({ params }: PageProps<'/essays/[slug]'>)
     );
   }
 
-  // editorial: an estuary-magazine spread (after Tạp chí Cửa Sông / Estuaries Magazine): aerial delta cover with a
-  // script masthead, a charcoal band for rubric + headline, the essay on warm paper, a dark colophon band.
-  const rubric = e.rubric || 'Tản văn | Editorial essay';
+  // editorial: the Cửa Sông print layout, made for the web. Full-bleed opener photo with the issue line in a slate
+  // bar, terracotta serif headline on paper, sans body with bold lead-ins, floated / bleeding plates, teal author box.
+  // Studio convention for short labels: "vi | en | ko"
+  const loc3 = (v: string) => { const [vi, en = vi, ko = en] = v.split(/\s+\|\s+/); return { vi, en, ko }; };
+  const rubric = loc3(e.rubric || 'Tản văn | Editorial essay | 에세이');
+  const place = e.place ? loc3(e.place) : null;
+  const mins = { vi: `${e.readingTime} phút đọc`, en: `${e.readingTime} min read`, ko: `${e.readingTime}분 읽기` };
   const [magVi, magRest = ''] = (e.publication ?? 'Brian. Journal').split(' / ');
   const [magEn, issueFromPub] = magRest.split(/\s+-\s+/);
   const issue = e.issue || issueFromPub;
   const sans = 'font-sans text-[13px]';
+  const year = e.publishedDate?.slice(0, 4);
   return (
     <article className="estuary pb-0">
       <ReadingProgress />
-      {/* cover: aerial river-delta with the magazine's script masthead */}
-      <header className="estuary-cover relative isolate overflow-hidden">
-        {e.cover ? (
-          <div className="absolute inset-0 -z-10"><Photo media={e.cover} fill priority sizes="100vw" /></div>
-        ) : (
-          <svg aria-hidden viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 -z-10 h-full w-full">
-            <defs>
-              <linearGradient id="est-land" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2f4a2c" /><stop offset="0.55" stopColor="#3d5634" /><stop offset="1" stopColor="#24361f" /></linearGradient>
-              <linearGradient id="est-water" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8a7350" /><stop offset="0.5" stopColor="#9c8460" /><stop offset="1" stopColor="#6f5c40" /></linearGradient>
-              <pattern id="est-fields" width="46" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><rect width="46" height="34" fill="none" stroke="#1f2e1b" strokeOpacity="0.35" strokeWidth="1.2" /><rect x="4" y="4" width="20" height="12" fill="#4d6a40" fillOpacity="0.35" /></pattern>
-            </defs>
-            <rect width="1600" height="700" fill="url(#est-land)" />
-            <rect width="1600" height="700" fill="url(#est-fields)" />
-            <path d="M-40 640 C 180 560, 260 420, 470 420 S 760 520, 900 380 S 1080 120, 1300 150 S 1560 90, 1680 40" fill="none" stroke="url(#est-water)" strokeWidth="64" strokeLinecap="round" />
-            <path d="M900 380 C 960 470, 1080 540, 1240 560 S 1500 640, 1680 610" fill="none" stroke="url(#est-water)" strokeWidth="30" strokeLinecap="round" opacity="0.9" />
-            <path d="M470 420 C 420 300, 300 220, 120 180" fill="none" stroke="#8a7350" strokeWidth="18" strokeLinecap="round" opacity="0.8" />
-          </svg>
-        )}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(70%_70%_at_50%_45%,rgb(0_0_0/0.15),rgb(0_0_0/0.55))]" />
-        <div className="frame flex min-h-[clamp(320px,52vh,560px)] flex-col items-center justify-center py-16 text-center">
-          <p className={`${sans} text-white/80`}>{magEn || 'Estuaries Magazine'}{issue ? ` · ${issue}` : ''}</p>
-          <p className="estuary-script mt-3 text-[clamp(3.2rem,10vw,7.5rem)] leading-[1.02] text-white">{magVi}</p>
+      <PortfolioLightbox label={e.title.vi ?? e.slug} />
+      <div className="estuary-bar">
+        <div className="frame flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+          {back}
+          <p className={`${sans} hidden text-white/75 md:block`}><span className="estuary-script mr-2 text-[1.35rem] text-[#e7b48c]">{magVi}</span>{magEn}{issue ? ` · ${issue}` : ''}</p>
+          <ReadingMode />
         </div>
-      </header>
+      </div>
 
-      {/* charcoal band: rubric | headline | standfirst | byline */}
-      <section className="estuary-band">
-        <div className="frame mx-auto max-w-5xl py-10 md:py-14">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {back}
-            <ReadingMode />
-          </div>
-          <div className="estuary-rule mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pb-3">
-            <h2 className="font-[family-name:var(--font-serif-italic)] text-[clamp(1.35rem,2.2vw,1.75rem)] font-semibold text-white">{rubric}</h2>
-            <p className={`${sans} flex gap-x-5 text-white/65`}>{date && <span>{date}</span>}{e.readingTime ? <span>{e.readingTime} min read</span> : null}</p>
-          </div>
-          <h1 className="mt-10 font-display text-[clamp(2.4rem,6.2vw,5rem)] leading-[1.02] tracking-[-0.01em] text-white [text-wrap:balance]"><Lx v={e.title} /></h1>
-          {e.subtitle && <p className="mt-6 max-w-[48ch] font-[family-name:var(--font-serif-italic)] text-[clamp(1.25rem,2.2vw,1.6rem)] italic leading-snug text-white/75"><Lx v={e.subtitle} /></p>}
-          <p className={`${sans} mt-8 text-white/70`}>
-            <Lx v={{ vi: 'Bài và ảnh', en: 'Words and photographs', ko: '글과 사진' }} /> <span className="text-white">{['Nguyễn Nhật Minh', ...e.coAuthors].join(', ')}</span>
-            {e.place && <><span aria-hidden className="mx-2">·</span>{e.place}</>}
-          </p>
-        </div>
-      </section>
+      {e.cover && (
+        <header className="relative h-[clamp(320px,62vh,680px)] overflow-hidden bg-[#1c2a24]">
+          <Photo media={e.cover} fill priority sizes="100vw" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
+          {(place || year) && <p className="estuary-script absolute bottom-5 left-[var(--gutter)] text-[clamp(1.25rem,2.4vw,1.9rem)] lowercase text-white/90">{place && <><Lx v={{ vi: place.vi.split(',')[0], en: place.en.split(',')[0], ko: place.ko }} />{' '}</>}{year}</p>}
+        </header>
+      )}
 
-      {/* the essay on warm paper */}
       <section className="estuary-paper">
-        <div className="frame py-14 md:py-20">
-          <MagazineBody slug={e.slug} body={e.body} fallback={e.excerpt ?? FALLBACK} pullQuotes={e.pullQuotes} plates={[...e.plates, ...e.photos.map((p) => ({ ...p, layout: (p.height > p.width ? 'portrait' : 'wide') as 'portrait' | 'wide' }))]} />
+        <div className="frame pb-16 pt-12 md:pb-24 md:pt-16">
+          <header className="mx-auto max-w-3xl text-center">
+            <p className={`${sans} uppercase tracking-[0.18em] text-[#7a6f62]`}><Lx v={rubric} />{date ? ` · ${date}` : ''}{e.readingTime ? <> · <Lx v={mins} /></> : null}</p>
+            <h1 className="estuary-title mt-5 text-[clamp(2.4rem,6vw,4.6rem)] leading-[1.04] [text-wrap:balance]"><Lx v={e.title} /></h1>
+            {e.subtitle && <p className="mx-auto mt-4 max-w-[46ch] font-sans text-[15px] italic text-[#3d3a35]"><Lx v={e.subtitle} /></p>}
+            <p className="mt-3 font-sans text-[15px] font-semibold text-[#1c1b19]">{e.coAuthors.length ? ['Nguyễn Nhật Minh', ...e.coAuthors].join(', ') : 'Brian'}</p>
+          </header>
+          <div className="mt-12 md:mt-16">
+            <MagazineBody slug={e.slug} body={e.body} fallback={e.excerpt ?? FALLBACK} pullQuotes={e.pullQuotes} plates={[...e.plates, ...e.photos.map((p) => ({ ...p, layout: (p.height > p.width ? 'portrait' : 'wide') as 'portrait' | 'wide' }))]} />
+          </div>
           <Colophon publication={e.publication} issue={e.issue} date={date} />
           <div className="mx-auto max-w-[64ch]"><Original url={e.externalUrl} /></div>
         </div>
