@@ -231,8 +231,15 @@ export async function closeCassette(done: () => void) {
     const page = document.querySelector<HTMLElement>('.album-room') ?? document.querySelector<HTMLElement>('main > *');
     const veil = el('cx-scene cx-out');
     document.body.appendChild(veil);
-    page?.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.84)', opacity: 0.3 }], { duration: 560, easing: EASE_IN, fill: 'forwards' });
-    await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 560, easing: EASE_IN, fill: 'forwards' }).finished;
+    if (page) {
+      // zoom out around the centre of what is on screen, not the middle of a several-thousand-pixel page
+      const r = page.getBoundingClientRect();
+      page.style.transformOrigin = `${innerWidth / 2 - r.left}px ${innerHeight / 2 - r.top}px`;
+      page.style.willChange = 'transform, opacity';
+      page.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.88)', opacity: 0.25 }], { duration: 620, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' });
+    }
+    // the veil trails the zoom slightly, so the album visibly recedes before the dark closes over it
+    await veil.animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }], { duration: 620, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }).finished;
     done();
     window.setTimeout(clearResidue, 2500); // safety net if the shelf never mounts
   } finally {
@@ -252,6 +259,7 @@ function clearResidue() {
     n.style.removeProperty('opacity');
     n.style.removeProperty('filter');
     n.style.removeProperty('will-change');
+    n.style.removeProperty('transform-origin');
   }
 }
 
@@ -261,7 +269,8 @@ export async function foldBack() {
   const shelf = document.querySelector<HTMLElement>('.vhs-stage');
   document.querySelector('main')?.getAnimations().forEach((a) => a.cancel());
   if (reduce() || !veils.length) { clearResidue(); return; }
-  const settle = shelf?.animate([{ transform: 'scale(1.16)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 640, easing: EASE });
-  await Promise.all([settle?.finished, ...veils.map((v) => v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: EASE, fill: 'forwards' }).finished)].filter(Boolean));
+  if (shelf) shelf.style.willChange = 'transform, opacity';
+  const settle = shelf?.animate([{ transform: 'scale(1.1)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 720, easing: EASE });
+  await Promise.all([settle?.finished, ...veils.map((v) => v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 560, easing: EASE, fill: 'forwards' }).finished)].filter(Boolean));
   clearResidue();
 }

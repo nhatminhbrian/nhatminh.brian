@@ -852,3 +852,20 @@ html[data-reading] .ambient-liquid { opacity: 0.12; transition: opacity 600ms ea
 .lens-area { opacity: 0; transition: opacity 900ms 300ms ease; }
 .group:hover .lens-area { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .lens-node, .lens-area { transition: none; } }
+
+/* ───────── estuary edition (after Tạp chí Cửa Sông): cover, charcoal band, warm paper ───────── */
+.estuary-script { font-family: var(--font-serif-italic); font-style: italic; font-weight: 600; letter-spacing: -0.01em; text-shadow: 0 2px 24px rgb(0 0 0 / 0.45); }
+.estuary-band { background: #2b2b2d; border-block: 1px solid rgb(255 255 255 / 0.06); }
+.estuary-rule { border-bottom: 1px solid rgb(255 255 255 / 0.28); }
+.estuary-paper { background: #e4e2dd; color: #1c1b19; }
+.estuary-paper .mag-body p { color: #1f1d1a; }
+.estuary-paper .mag-lead::first-letter { color: #111; }
+.estuary-paper .mag-break { color: #6b665d !important; letter-spacing: 0.32em; }
+.estuary-paper .mag-pull { border-color: rgb(28 27 25 / 0.28); }
+.estuary-paper .mag-pull p { color: #111 !important; }
+.estuary-paper .mag-end { color: #2b2b2d; }
+.estuary-paper .mag-plate figcaption { color: #5c574e; }
+.estuary-paper .mag-colophon { border-top-color: rgb(28 27 25 / 0.25); color: #4a463f; }
+.estuary-paper .mag-colophon em { color: #1c1b19; }
+.estuary-paper .mag-colophon a, .estuary-paper a { color: #1c1b19; }
+.estuary-paper .mag-body ::selection { background: #2b2b2d; color: #e4e2dd; }

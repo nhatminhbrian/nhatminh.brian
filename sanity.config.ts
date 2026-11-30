@@ -17,6 +17,7 @@ import { applicationPreset } from './src/sanity/schemaTypes/applicationPreset';
 import { essay } from './src/sanity/schemaTypes/essay';
 import { loiMoiHopTac } from './src/sanity/schemaTypes/loiMoiHopTac';
 import { cvSettings } from './src/sanity/schemaTypes/cvSettings';
+import { ContactSheet } from './src/sanity/tools/ContactSheet';
 
 export default defineConfig({
   name: 'nhatminh',
@@ -32,6 +33,7 @@ export default defineConfig({
   document: {
     actions: (prev, ctx) => (ctx.schemaType === 'homePage' ? prev.filter((a) => !['duplicate', 'delete', 'unpublish'].includes(a.action ?? '')) : prev),
   },
+  tools: (prev) => [...prev, { name: 'lien-he', title: 'Bảng liên hệ', component: ContactSheet }],
   plugins: [
     structureTool({
       structure: (S) =>
@@ -75,6 +77,8 @@ export default defineConfig({
                 S.list()
                   .title('Lời mời hợp tác')
                   .items([
+                    S.listItem().title('Bảng tính (tất cả)').id('bangTinh').child(S.component(ContactSheet).title('Bảng liên hệ')),
+                    S.divider(),
                     S.listItem().title('Mới').id('moi').child(S.documentTypeList('loiMoiHopTac').title('Mới').filter('_type == "loiMoiHopTac" && (status == "moi" || !defined(status))').defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])),
                     S.listItem().title('Đã trả lời').id('daTraLoi').child(S.documentTypeList('loiMoiHopTac').title('Đã trả lời').filter('_type == "loiMoiHopTac" && status == "daTraLoi"')),
                     S.listItem().title('Lưu trữ').id('luuTru').child(S.documentTypeList('loiMoiHopTac').title('Lưu trữ').filter('_type == "loiMoiHopTac" && status == "luuTru"')),
