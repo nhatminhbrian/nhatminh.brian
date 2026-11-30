@@ -52,24 +52,24 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
   const noteLen = (summary ?? '').length + storyText.length;
   // a one-liner (e.g. "without expectation.") becomes a subtitle instead of a big empty glass box
   const compact = !hasNote && noteLen > 0 && noteLen < 140;
+  // the photographer's own voice first, upright and readable; no summary when the story already says it
   const noteBody = (
-    <>
-      {summary && <p className="font-display text-[1.3rem] leading-relaxed text-ice-100"><Tr item={tx} k="summary" /></p>}
-      {f.story?.length ? <TrParas item={tx} k="story" className="prose-ice" /> : null}
-    </>
+    <div className="space-y-4 font-sans text-[15.5px] not-italic leading-[1.75] text-slate-200 md:text-[16px]">
+      {summary && !f.story?.length && <p><Tr item={tx} k="summary" /></p>}
+      {f.story?.length ? <TrParas item={tx} k="story" className="space-y-4" /> : null}
+    </div>
   );
   const mode = resolveMode(f);
   const dramatic = mode === 'editorial-lookbook' || mode === 'cinema-widescreen';
-  const optical = mode === 'light-table' || mode === 'museum-monograph';
 
   return (
     <AlbumRoom slug={f.id} cover={f.coverImage.src} accent={f.accentColor} secondary={f.secondaryColor} motion={f.motionPreset}>
     <article className="pb-24">
-      {/* top bar: back, catalog stamp, tone swatch */}
+      {/* top bar: back, catalogue line, colour tools */}
       <div className="frame flex flex-wrap items-center justify-between gap-3 pt-6 md:pt-8">
         <BackToShelf slug={f.id} />
-        <p className="order-3 w-full font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-ice-100/70 md:order-none md:w-auto">
-          {optical ? '[ + ] ' : ''}Cassette archive // Vol. {f.indexNumber} · {f.year} · {frames} frames · <L t={MODE_LABEL[mode]} />
+        <p className="order-3 w-full font-sans text-[13px] text-ice-100/70 md:order-none md:w-auto">
+          Vol. {f.indexNumber} · {f.year} · {f.images.length} <T k="gallery.colFrames" /> · <L t={MODE_LABEL[mode]} />
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <ColorDNA />
@@ -78,46 +78,39 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
         </div>
       </div>
 
-      {/* two-column liquid-glass dossier */}
       <header className="frame mt-8 grid gap-4 md:mt-12 md:grid-cols-12 md:gap-6">
         <div className={`lg grid content-between gap-8 rounded-[28px] p-6 md:p-9 ${compact || (!hasNote && !noteLen) ? 'md:col-span-12' : 'md:col-span-5'}`}>
           <div>
-            <p className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-ice-100/60">
+            <p className="font-sans text-[13px] text-ice-100/60">
               <T k={`group.${f.partnerGroup}`} fallback={group?.label} />
             </p>
             <h1 className={dramatic ? 'mt-4 font-[family-name:var(--font-serif-italic)] text-[clamp(3rem,7.5vw,6.5rem)] italic leading-[0.92] text-ice-100 [text-wrap:balance]' : 'display mt-4 text-[clamp(2.6rem,6vw,5.25rem)] leading-[0.98] [text-wrap:balance]'}><Tr item={tx} k="title" /></h1>
-            <p className="mt-4 font-[family-name:var(--font-serif-italic)] text-xl italic text-steel-300"><Tr item={tx} k="organization" /></p>
-            {compact && <div className="mt-6 max-w-2xl border-t border-white/10 pt-5 font-display text-[1.25rem] leading-relaxed text-ice-100 [&_p]:m-0">{noteBody}</div>}
+            <p className="mt-4 font-sans text-[15px] text-steel-300"><Tr item={tx} k="organization" /></p>
+            {compact && <div className="mt-6 max-w-2xl border-t border-white/10 pt-5">{noteBody}</div>}
           </div>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/10 pt-5 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.08em]">
-            <div><dt className="text-ice-100/50"><T k="gallery.date" /></dt><dd className="mt-1 text-ice-100">{formatDate(f.date)}</dd></div>
-            <div><dt className="text-ice-100/50"><T k="gallery.colFrames" /></dt><dd className="mt-1 tabular-nums text-ice-100">{frames}</dd></div>
-            {f.location && <div className="col-span-2"><dt className="text-ice-100/50"><T k="gallery.place" /></dt><dd className="mt-1 normal-case tracking-normal text-ice-100"><Tr item={tx} k="location" /></dd></div>}
-            <div className="col-span-2"><dt className="text-ice-100/50"><T k="gallery.kit" /></dt><dd className="mt-1 text-ice-100">{gear}</dd></div>
-            {f.instagramUrl && <div className="col-span-2"><dt className="text-ice-100/50">Instagram</dt><dd className="mt-1"><a href={f.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-ice-100 underline-offset-4 hover:underline md:min-h-0">@_wandergraph_ ↗</a></dd></div>}
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/10 pt-5 font-sans text-[14px]">
+            <div><dt className="text-[12.5px] text-ice-100/55"><T k="gallery.date" /></dt><dd className="mt-1 tabular-nums text-ice-100">{formatDate(f.date)}</dd></div>
+            <div><dt className="text-[12.5px] text-ice-100/55"><T k="gallery.colFrames" /></dt><dd className="mt-1 tabular-nums text-ice-100">{frames}</dd></div>
+            {f.location && <div className="col-span-2"><dt className="text-[12.5px] text-ice-100/55"><T k="gallery.place" /></dt><dd className="mt-1 text-ice-100"><Tr item={tx} k="location" /></dd></div>}
+            <div className="col-span-2"><dt className="text-[12.5px] text-ice-100/55"><T k="gallery.kit" /></dt><dd className="mt-1 text-ice-100">{gear}</dd></div>
+            {f.instagramUrl && <div className="col-span-2"><dt className="text-[12.5px] text-ice-100/55">Instagram</dt><dd className="mt-1"><a href={f.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-ice-100 underline-offset-4 hover:underline md:min-h-0">@_wandergraph_ ↗</a></dd></div>}
           </dl>
         </div>
 
         {!compact && (hasNote || noteLen > 0) && (
         <aside className="lg rounded-[28px] p-6 md:col-span-7 md:p-9" aria-labelledby="notes-k">
-          <p id="notes-k" className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-ice-100/60">
-            <T k="gallery.curator" />
-          </p>
-          {hasNote ? (
-            <ol className="mt-6 grid gap-6">
-              {curator.map((k, i) => (
-                <li key={k} className="grid gap-2 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-6">
-                  <span className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.1em] text-ice-100/55">
-                    {String(i + 1).padStart(2, '0')} · <T k={curatorLabel[k]} />
-                  </span>
-                  <p className="font-display text-[1.2rem] leading-relaxed text-ice-100"><Tr item={tx} k={k} /></p>
-                </li>
+          <h2 id="notes-k" className="font-sans text-[14px] font-medium text-ice-100/70"><T k="gallery.curator" /></h2>
+          <div className="mt-5">{noteLen > 0 ? noteBody : null}</div>
+          {hasNote && (
+            <dl className={`grid gap-5 ${noteLen > 0 ? 'mt-7 border-t border-white/10 pt-6' : 'mt-5'}`}>
+              {curator.map((k) => (
+                <div key={k}>
+                  <dt className="font-sans text-[13px] font-medium text-ice-100/60"><T k={curatorLabel[k]} /></dt>
+                  <dd className="mt-1.5 font-sans text-[14.5px] leading-[1.7] text-slate-300"><Tr item={tx} k={k} /></dd>
+                </div>
               ))}
-            </ol>
-          ) : (
-            <div className="mt-6 space-y-4">{noteBody}</div>
+            </dl>
           )}
-          {hasNote && noteLen > 0 ? <div className="mt-8 space-y-4 border-t border-white/10 pt-6">{noteBody}</div> : null}
         </aside>
         )}
       </header>

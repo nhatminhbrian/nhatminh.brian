@@ -38,7 +38,7 @@ export function BackToShelf({ slug }: { slug: string }) {
   }, [close]);
 
   return (
-    <button type="button" onClick={close} className="lg inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.12em] text-ice-100 transition-colors hover:text-white">
+    <button type="button" onClick={close} className="lg inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-sans text-[13.5px] text-ice-100 transition-colors hover:text-white">
       <span aria-hidden>←</span> {pickLang(BACK, locale)}
     </button>
   );
@@ -54,10 +54,10 @@ export function NeutralToggle() {
       aria-pressed={neutral}
       onClick={() => setNeutral(!neutral)}
       title={pickLang({ vi: 'Phòng tối trung tính - xem màu chuẩn', en: 'Neutral darkroom - judge colour without hue bias', ko: '뉴트럴 암실 - 색상 왜곡 없이 보기' }, locale)}
-      className={`lg inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.1em] transition-colors md:min-h-9 ${neutral ? 'text-white ring-1 ring-white/50' : 'text-ice-100/80 hover:text-white'}`}
+      className={`lg inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 font-sans text-[13px] transition-colors md:min-h-9 ${neutral ? 'text-white ring-1 ring-white/50' : 'text-ice-100/80 hover:text-white'}`}
     >
       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor" /></svg>
-      {pickLang({ vi: 'Trung tính', en: 'Neutral', ko: '뉴트럴' }, locale)}
+      {pickLang({ vi: 'Chế độ phòng tối', en: 'Darkroom mode', ko: '암실 모드' }, locale)}
     </button>
   );
 }
@@ -66,10 +66,10 @@ export function NeutralToggle() {
 export function ToneSwatch() {
   const [a, b] = useAlbumTone();
   return (
-    <span className="lg inline-flex min-h-9 items-center gap-2 rounded-full px-3 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.1em] text-ice-100/85">
+    <span className="lg inline-flex min-h-9 items-center gap-2 rounded-full px-3 font-sans text-[13px] text-ice-100/85">
       <span aria-hidden className="h-3 w-3 rounded-full ring-1 ring-white/30" style={{ background: a }} />
       <span aria-hidden className="-ml-3 h-3 w-3 rounded-full ring-1 ring-white/30" style={{ background: b }} />
-      TONE {a.toUpperCase()}
+      <span>Tone <span className="tabular-nums">{a.toUpperCase()}</span></span>
     </span>
   );
 }
