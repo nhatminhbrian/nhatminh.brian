@@ -6,6 +6,10 @@ export const SITE_THEME: AmbientTheme = { a: [0.118, 0.533, 0.898], b: [0.22, 0.
 
 let current: AmbientTheme = SITE_THEME;
 export const getAmbient = () => current;
+/** Freeze the WebGL backdrop while a heavy transition owns the GPU (cassette IN/OUT). */
+let paused = false;
+export const isAmbientPaused = () => paused;
+export const pauseAmbient = (v: boolean) => { paused = v; };
 export function setAmbient(t: Partial<AmbientTheme> | null) {
   current = t ? { ...current, ...t } : SITE_THEME;
 }

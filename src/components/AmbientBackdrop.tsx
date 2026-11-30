@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { getAmbient } from '@/lib/ambientTheme';
+import { getAmbient, isAmbientPaused } from '@/lib/ambientTheme';
 
 /**
  * Liquid-glass backdrop: a zero-dependency WebGL fragment shader (domain-warped
@@ -137,6 +137,7 @@ export function AmbientBackdrop() {
       aura.style.opacity = String(cur.on);
     };
     const frame = (now: number) => {
+      if (isAmbientPaused()) { last = now; raf = requestAnimationFrame(frame); return; }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       time += dt; // accumulates forever, never resets

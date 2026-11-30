@@ -123,10 +123,9 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
   const total = String(photos.length).padStart(2, '0');
   const num = (i: number) => String(i + 1).padStart(2, '0');
   const caption = (p: Plate) => (locale !== 'vi' && p.loc?.[locale]?.caption) || p.caption || '';
-  const exif = (p: Plate) => (p.exif ?? gear ?? '').replace(/•/g, '·');
-  const lens = (gear ?? '').match(/\d+-\d+MM[^·•]*/i)?.[0]?.trim() ?? '24-105MM';
 
-  const img = (i: number, sizes: string, aspect?: string) => {
+  // Zero-crop: every plate keeps its native aspect ratio; a 1px hairline keeps dark edges off the dark room.
+  const img = (i: number, sizes: string) => {
     const p = photos[i];
     return (
       <button
@@ -134,11 +133,11 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
         onClick={() => setIndex(i)}
         onPointerMove={loupe ? (e) => moveLoupe(e, p.src) : undefined}
         onPointerLeave={loupe ? hideLoupe : undefined}
-        className={`relative block w-full overflow-hidden bg-night-900 ${loupe ? 'cursor-zoom-in' : ''}`}
-        style={{ aspectRatio: aspect ?? `${p.width} / ${p.height}` }}
+        className={`relative block w-full overflow-hidden bg-night-900 outline outline-1 -outline-offset-1 outline-white/10 ${loupe ? 'cursor-none' : 'cursor-zoom-in'}`}
+        style={{ aspectRatio: `${p.width} / ${p.height}` }}
         aria-label={`Open frame ${i + 1} of ${photos.length}`}
       >
-        <Image src={p.src} alt={p.alt} fill sizes={sizes} placeholder={p.blur ? 'blur' : 'empty'} blurDataURL={p.blur || undefined} className="object-cover" />
+        <Image src={p.src} alt={p.alt} fill sizes={sizes} placeholder={p.blur ? 'blur' : 'empty'} blurDataURL={p.blur || undefined} className="object-contain" />
       </button>
     );
   };
@@ -149,7 +148,7 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
     const el = lensRef.current;
     if (!el || e.pointerType !== 'mouse') return;
     const r = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top, z = 2.6;
+    const x = e.clientX - r.left, y = e.clientY - r.top, z = 2.5;
     el.style.opacity = '1';
     el.style.transform = `translate3d(${e.clientX - 90}px, ${e.clientY - 90}px, 0)`;
     el.style.backgroundImage = `url("${src}")`;
@@ -164,26 +163,17 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
   if (mode === 'light-table') {
     body = (
       <div className="light-table rounded-[28px] p-3 md:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
-          <span className={`${mono} text-[11px] tracking-[0.14em] text-ice-100/70`}>[ + ] 35MM // {total} frames</span>
-          <button type="button" aria-pressed={loupe} onClick={() => setLoupe((v) => !v)} className={`${mono} hidden min-h-10 items-center gap-2 rounded-full border px-4 text-[11px] tracking-[0.12em] transition-colors md:inline-flex ${loupe ? 'border-[#38BDF8] text-[#7dd3fc]' : 'border-white/15 text-ice-100/80 hover:border-white/40'}`}>
-            ◎ {pickLang({ vi: 'Kính lúp', en: 'Loupe', ko: '루페' }, locale)} {loupe ? 'ON' : 'OFF'}
-          </button>
-        </div>
-        <div className="grid grid-flow-row-dense grid-cols-2 gap-3 md:grid-cols-6 md:gap-4">
-          {photos.map((p, i) => {
-            const wide = p.width / p.height > 1.25;
-            const span = wide ? (i % 5 === 0 ? 'col-span-2 md:col-span-4' : 'col-span-2 md:col-span-3') : (i % 3 === 0 ? 'md:col-span-2 md:row-span-2' : 'md:col-span-2');
-            return (
-              <figure key={p.id} ref={reg(i)} data-i={i} className={`filmframe transition-opacity duration-500 ${span} ${dim(i)}`}>
-                {img(i, "(min-width: 768px) 40vw, 50vw")}
-                <figcaption className={`${mono} mt-1.5 flex justify-between text-[10px] tracking-[0.12em] text-ice-100/55`}>
-                  <span><span className="hidden sm:inline">35MM // </span>FRAME {num(i)}A</span>
-                  <span className="hidden sm:inline">{exif(p)}</span>
-                </figcaption>
-              </figure>
-            );
-          })}
+        <p className={`${mono} mb-4 px-1 text-[11px] tracking-[0.14em] text-ice-100/70`}>[ + ] 35MM // {total} frames</p>
+        <div className="columns-2 gap-3 md:columns-3 md:gap-5 xl:columns-4">
+          {photos.map((p, i) => (
+            <figure key={p.id} ref={reg(i)} data-i={i} className={`filmframe mb-3 break-inside-avoid transition-opacity duration-500 md:mb-5 ${dim(i)}`}>
+              {img(i, "(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw")}
+              <figcaption className={`${mono} mt-1.5 flex justify-between gap-3 text-[10px] tracking-[0.12em] text-ice-100/55`}>
+                <span className="shrink-0 tabular-nums">{num(i)} / {total}</span>
+                {caption(p) && <span className="truncate normal-case tracking-normal">{caption(p)}</span>}
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </div>
     );
@@ -192,7 +182,7 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
       <div className="grid gap-20 md:gap-32">
         {photos.map((p, i) => (
           <figure key={p.id} ref={reg(i)} data-i={i} className={`transition-opacity duration-500 ${dim(i)}`}>
-            <div className="cinema-plate overflow-hidden rounded-[6px]"><div className="md:hidden">{img(i, "100vw", p.width >= p.height ? '16 / 9' : '4 / 5')}</div><div className="hidden md:block">{img(i, "100vw", i % 3 === 1 ? '16 / 9' : '2.39 / 1')}</div></div>
+            <div className={`cinema-plate mx-auto overflow-hidden rounded-[6px] ${p.width < p.height ? 'max-w-[min(100%,62vh)]' : ''}`}>{img(i, "100vw")}</div>
             <figcaption className="mt-5 grid items-baseline gap-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8">
               <span className="font-[family-name:var(--font-serif-italic)] text-[clamp(2.5rem,6vw,5rem)] italic leading-none text-ice-100/90">{num(i)}</span>
               <span className="font-[family-name:var(--font-serif-italic)] text-xl italic text-ice-300">{caption(p)}</span>
@@ -211,7 +201,7 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
           <div key={k} className={`grid items-end gap-5 md:gap-10 ${pr.length === 2 ? (k % 2 ? 'md:grid-cols-[5fr_7fr]' : 'md:grid-cols-[7fr_5fr]') : 'md:mx-auto md:w-[70%]'}`}>
             {pr.map((i, j) => (
               <figure key={photos[i].id} ref={reg(i)} data-i={i} className={`lookbook-mat transition-opacity duration-500 ${dim(i)} ${j === 1 ? 'md:mb-20' : ''}`}>
-                {img(i, "(min-width: 768px) 50vw, 100vw", j === 1 ? '4 / 5' : undefined)}
+                {img(i, "(min-width: 768px) 50vw, 100vw")}
                 <figcaption className="flex items-baseline justify-between gap-4 pt-3">
                   <span className="font-[family-name:var(--font-serif-italic)] text-lg italic text-ice-300">{caption(photos[i]) || `No. ${num(i)}`}</span>
                   <span className={`${mono} text-[10.5px] tracking-[0.12em] text-ice-100/50`}>{num(i)} / {total}</span>
@@ -232,14 +222,11 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
       <div className="mx-auto grid max-w-[60rem] gap-16 md:gap-24">
         {photos.map((p, i) => (
           <figure key={p.id} ref={reg(i)} data-i={i} className={`museum-plate transition-opacity duration-500 ${dim(i)}`}>
-            <div className="border border-white/15 p-3 md:p-6">{img(i, "(min-width: 1024px) 56rem, 100vw")}</div>
+            <div className="border border-white/15 p-3 md:p-6"><div className={p.width < p.height ? 'mx-auto max-w-[min(100%,58vh)]' : ''}>{img(i, "(min-width: 1024px) 56rem, 100vw")}</div></div>
             <figcaption className="mt-4 grid gap-2 border-t border-white/10 pt-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-6">
               <span className={`${mono} text-[11px] tracking-[0.14em] text-ice-100`}>Plate {num(i)} / {total}</span>
-              <span className="text-[14px] text-ice-300">{caption(p) || location || ''}</span>
-              <span className={`${mono} inline-flex items-center gap-2 text-[10.5px] tracking-[0.12em] text-ice-100/60`}>
-                <span aria-hidden className="grid h-4 w-4 place-items-center rounded-full border border-current text-[8px]">+</span>
-                {lens} · F/4.0
-              </span>
+              <span className="text-[14px] text-ice-300">{caption(p)}</span>
+              {location && <span className={`${mono} text-[10.5px] tracking-[0.12em] text-ice-100/50`}>{location}</span>}
             </figcaption>
           </figure>
         ))}
@@ -261,7 +248,7 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
           {photos.map((p, i) => (
             <figure key={p.id} ref={reg(i)} data-i={i} className={`lg overflow-hidden rounded-[22px] p-2 transition-opacity duration-500 md:p-3 ${dim(i)}`}>
               <div className="overflow-hidden rounded-[14px]">{img(i, "(min-width: 768px) 60vw, 100vw")}</div>
-              <figcaption className={`${mono} flex justify-between px-2 pt-3 text-[10.5px] tracking-[0.12em] text-ice-100/60`}><span>{num(i)} / {total}</span><span>{exif(p)}</span></figcaption>
+              <figcaption className="flex items-baseline justify-between gap-4 px-2 pt-3"><span className={`${mono} shrink-0 text-[10.5px] tabular-nums tracking-[0.12em] text-ice-100/60`}>{num(i)} / {total}</span>{caption(p) && <span className="truncate text-[14px] text-ice-300">{caption(p)}</span>}</figcaption>
             </figure>
           ))}
         </div>
@@ -272,6 +259,13 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
   if (!photos.length) return null;
   return (
     <>
+      <div className="mb-5 hidden items-center justify-end gap-2 md:flex">
+        <span className={`${mono} mr-auto text-[11px] tracking-[0.14em] text-ice-100/55`}>{pickLang({ vi: 'Ảnh giữ nguyên tỉ lệ gốc, không cắt', en: 'Native aspect ratios, uncropped', ko: '원본 비율 그대로, 크롭 없음' }, locale)}</span>
+        <button type="button" aria-pressed={loupe} onClick={() => { setLoupe((v) => !v); hideLoupe(); }} className={`${mono} inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-[11px] tracking-[0.12em] transition-colors ${loupe ? 'border-[#38BDF8] text-[#7dd3fc]' : 'border-white/15 text-ice-100/80 hover:border-white/40'}`}>
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" strokeLinecap="round" /></svg>
+          {pickLang({ vi: 'Kính lúp 2.5x', en: 'Loupe 2.5x', ko: '루페 2.5x' }, locale)} {loupe ? 'ON' : 'OFF'}
+        </button>
+      </div>
       {body}
       <div ref={lensRef} aria-hidden className="loupe-lens" />
       <Lightbox photos={photos} index={index} onIndex={setIndex} onClose={() => setIndex(null)} label={label} gear={gear} />

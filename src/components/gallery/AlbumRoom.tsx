@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { hexToRgb, motionFor, setAmbient, type MotionPreset } from '@/lib/ambientTheme';
 
 type Pal = [string, string];
@@ -13,8 +13,11 @@ type Room = {
   setDna: (d: string[]) => void;
   hue: number | null;
   setHue: (h: number | null) => void;
+  /** Neutral darkroom: colour-accurate #131417 surround for judging skin tones and grading */
+  neutral: boolean;
+  setNeutral: (v: boolean) => void;
 };
-const RoomCtx = createContext<Room>({ pal: ['#3B5B8C', '#2A3550'], setFrame: () => {}, dna: [], setDna: () => {}, hue: null, setHue: () => {} });
+const RoomCtx = createContext<Room>({ pal: ['#3B5B8C', '#2A3550'], setFrame: () => {}, dna: [], setDna: () => {}, hue: null, setHue: () => {}, neutral: false, setNeutral: () => {} });
 /** The room's [primary, secondary] ambient colours. */
 export const useAlbumTone = () => useContext(RoomCtx).pal;
 export const useRoom = () => useContext(RoomCtx);
@@ -92,12 +95,19 @@ export function AlbumRoom({ slug, cover, accent, secondary, motion, children }: 
   const [frame, setFrame] = useState<Pal | null>(null);
   const [dna, setDna] = useState<string[]>([]);
   const [hue, setHue] = useState<number | null>(null);
-  const live = frame ?? pal;
+  const [neutral, setNeutralState] = useState(false);
+  useEffect(() => {
+    let v = false;
+    try { v = localStorage.getItem('brian.darkroom') === '1'; } catch {}
+    if (v) { const r = requestAnimationFrame(() => setNeutralState(true)); return () => cancelAnimationFrame(r); }
+  }, []);
+  const setNeutral = (v: boolean) => { setNeutralState(v); try { localStorage.setItem('brian.darkroom', v ? '1' : '0'); } catch {} };
+  const live: Pal = useMemo(() => (neutral ? ['#131417', '#131417'] : frame ?? pal), [neutral, frame, pal]);
 
   // drive the site-wide WebGL liquid backdrop with this folder's palette + choreography (calibrated low)
   useEffect(() => {
-    setAmbient({ a: hexToRgb(live[1]), b: hexToRgb(live[0]), gain: 0.42, ...motionFor(slug, motion) });
-  }, [live, slug, motion]);
+    setAmbient({ a: hexToRgb(live[1]), b: hexToRgb(live[0]), gain: neutral ? 0.08 : 0.42, ...motionFor(slug, motion) });
+  }, [live, slug, motion, neutral]);
   useEffect(() => () => setAmbient(null), []);
 
   const hasPreset = !!preset;
@@ -109,8 +119,8 @@ export function AlbumRoom({ slug, cover, accent, secondary, motion, children }: 
   }, [cover, hasPreset]);
 
   return (
-    <RoomCtx.Provider value={{ pal: live, setFrame, dna, setDna, hue, setHue }}>
-    <div className="album-room relative isolate" style={{ ['--album-a' as string]: live[0], ['--album-b' as string]: live[1], ['--ambient-primary' as string]: live[0], ['--ambient-secondary' as string]: live[1] }}>
+    <RoomCtx.Provider value={{ pal: live, setFrame, dna, setDna, hue, setHue, neutral, setNeutral }}>
+    <div data-darkroom={neutral || undefined} className="album-room relative isolate" style={{ ['--album-a' as string]: live[0], ['--album-b' as string]: live[1], ['--ambient-primary' as string]: live[0], ['--ambient-secondary' as string]: live[1] }}>
       <div aria-hidden className="album-washes">
         <span className="wash wash-a" />
         <span className="wash wash-b" />

@@ -1,14 +1,16 @@
 /**
  * Cassette choreography (DOM + Web Animations; transform / opacity only, so it stays on the compositor).
  *
- * IN  (~3.4s, click or Esc/Enter/Space skips):
+ * IN  (~4.3s, click or Esc/Enter/Space skips):
  *   1  PULL     the case slides out of the shelf, toward the camera, and turns to show its depth
  *   2  OPEN     the lid swings open sideways like a book: liner notes on the left, the tape in its tray
  *   3  DRAW     the tape stays put while the empty case drops away, off the bottom of the screen
  *   4  LOAD     a deck rises in, its door falls open, the tape flies into the bay, the door shuts
  *   5  PLAY     the Play key goes down, LED + VU meter wake, reels spin, the camera dives into the window
- * OUT (~0.5s): a single zoom-out - the album recedes into the dark, the shelf settles back from close-up.
+ * OUT (~0.6s): a single zoom-out - the album recedes into the dark, the shelf settles back from close-up.
  */
+import { pauseAmbient } from '@/lib/ambientTheme';
+
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const EASE_IN = 'cubic-bezier(0.55, 0, 0.75, 0.2)';
 const EASE_IO = 'cubic-bezier(0.65, 0, 0.35, 1)';
@@ -106,6 +108,7 @@ export async function openCassette(cover: HTMLElement | null, src: string, href:
   try { sessionStorage.setItem(FROM_KEY, href); sessionStorage.setItem(RETURN_KEY, '1'); sessionStorage.setItem(META_KEY, JSON.stringify({ color: meta.color })); } catch {}
   if (!cover || reduce()) return done();
   busy = true;
+  pauseAmbient(true);
 
   // Skippable: one tap / Esc / Enter / Space fast-forwards every remaining beat.
   let fast = false;
@@ -140,19 +143,19 @@ export async function openCassette(cover: HTMLElement | null, src: string, href:
     const s0 = r.width / w, dx = r.left - L, dy = r.top - T;
 
     /* 1 PULL (0-900ms): out of the slot toward the camera, then glide to centre, turning to show the spine */
-    run(shade, [{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
-    if (shelf) run(shelf, [{ opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' }, { opacity: 0.18, transform: 'scale(0.94)', filter: 'blur(3px)' }], { duration: 900 });
+    run(shade, [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
+    if (shelf) run(shelf, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0.16, transform: 'scale(0.94)' }], { duration: 700 });
     await run(box, [
       { transform: `translate3d(${dx}px,${dy}px,0) scale(${s0})`, offset: 0 },
       { transform: `translate3d(${dx}px,${dy - 18}px,120px) scale(${s0 * 1.06}) rotateX(-6deg)`, offset: 0.32 },
       { transform: `translate3d(0,0,0) scale(1) rotateX(10deg) rotateY(-24deg)`, offset: 1 },
-    ], { duration: 900, easing: EASE_IO });
+    ], { duration: 700, easing: EASE_IO });
 
     /* 2 OPEN (900-1800ms): lid swings open sideways; the case slides right so the spread is centred and squares up */
     const lid = box.querySelector('.cx-lid')!;
-    run(lid, [{ transform: `translateZ(${d}px) rotateY(0deg)` }, { transform: `translateZ(${d}px) rotateY(-178deg)` }], { duration: 900, easing: EASE_IO });
-    await run(box, [{ transform: 'translate3d(0,0,0) rotateX(10deg) rotateY(-24deg)' }, { transform: `translate3d(${w / 2}px,0,0) rotateX(0deg) rotateY(0deg)` }], { duration: 900, easing: EASE_IO });
-    await sleep(260); // let the liner notes be read for a beat
+    run(lid, [{ transform: `translateZ(${d}px) rotateY(0deg)` }, { transform: `translateZ(${d}px) rotateY(-178deg)` }], { duration: 760, easing: EASE_IO });
+    await run(box, [{ transform: 'translate3d(0,0,0) rotateX(10deg) rotateY(-24deg)' }, { transform: `translate3d(${w / 2}px,0,0) rotateX(0deg) rotateY(0deg)` }], { duration: 760, easing: EASE_IO });
+    await sleep(220); // let the liner notes be read for a beat
 
     /* 3 DRAW (2060-2700ms): hand the tape to the scene at its exact on-screen rect, drop the case away */
     const inTray = box.querySelector('.cx-tape') as HTMLElement;
@@ -161,17 +164,17 @@ export async function openCassette(cover: HTMLElement | null, src: string, href:
     Object.assign(tape.style, { left: `${tr.left}px`, top: `${tr.top}px`, width: `${tr.width}px`, height: `${tr.height}px` });
     scene.appendChild(tape);
     inTray.style.visibility = 'hidden';
-    run(tape, [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${-tr.left + (vw - tr.width) / 2}px,-${vh * 0.05}px,40px)` }], { duration: 640, easing: EASE_IO });
-    await run(box, [{ transform: `translate3d(${w / 2}px,0,0)`, opacity: 1 }, { transform: `translate3d(${w / 2}px,${vh * 1.1}px,0) rotateX(18deg)`, opacity: 1 }], { duration: 640, easing: EASE_IN });
+    run(tape, [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${-tr.left + (vw - tr.width) / 2}px,-${vh * 0.05}px,40px)` }], { duration: 520, easing: EASE_IO });
+    await run(box, [{ transform: `translate3d(${w / 2}px,0,0)`, opacity: 1 }, { transform: `translate3d(${w / 2}px,${vh * 1.1}px,0) rotateX(18deg)`, opacity: 1 }], { duration: 520, easing: EASE_IN });
     box.remove();
 
     /* 4 LOAD (2700-3700ms): deck rises in, door drops open, tape flies into the bay, door shuts */
     const deck = deckNode(meta);
     scene.insertBefore(deck, tape);
-    run(deck, [{ opacity: 0, transform: `translate3d(0,${vh * 0.4}px,0) rotateX(24deg)` }, { opacity: 1, transform: 'translate3d(0,0,0) rotateX(8deg)' }], { duration: 520 });
+    run(deck, [{ opacity: 0, transform: `translate3d(0,${vh * 0.4}px,0) rotateX(24deg)` }, { opacity: 1, transform: 'translate3d(0,0,0) rotateX(8deg)' }], { duration: 460 });
     const door = deck.querySelector('.cx-door')!;
-    run(door, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-62deg)' }], { duration: 300, delay: 360 });
-    await sleep(560);
+    run(door, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-62deg)' }], { duration: 260, delay: 300 });
+    await sleep(480);
     const bay = deck.querySelector('.cx-bay-in') as HTMLElement;
     const br = bay.getBoundingClientRect();
     const k = br.width / tr.width;
@@ -180,7 +183,7 @@ export async function openCassette(cover: HTMLElement | null, src: string, href:
       { transform: `translate3d(${-tr.left + (vw - tr.width) / 2}px,-${vh * 0.05}px,40px)` },
       { transform: `translate3d(${fx}px,${fy - br.height * 0.95}px,70px) scale(${k}) rotateX(-22deg)`, offset: 0.6 },
       { transform: `translate3d(${fx}px,${fy}px,0) scale(${k})` },
-    ], { duration: 560, easing: EASE_IO });
+    ], { duration: 500, easing: EASE_IO });
     bay.style.opacity = '1';
     tape.remove();
     await run(door, [{ transform: 'rotateX(-62deg)' }, { transform: 'rotateX(0deg)' }], { duration: 240, easing: EASE_IN });
@@ -190,14 +193,14 @@ export async function openCassette(cover: HTMLElement | null, src: string, href:
     await run(play, [{ transform: 'translateY(0)' }, { transform: 'translateY(5px)' }], { duration: 120 });
     deck.classList.add('cx-on');
     deck.querySelectorAll('.cx-reel').forEach((n) => n.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 900, iterations: Infinity }));
-    await sleep(420);
+    await sleep(340);
     const win = deck.querySelector('.cx-bay-in .cx-label-win')!.getBoundingClientRect();
     const ox = win.left + win.width / 2, oy = win.top + win.height / 2;
     deck.style.transformOrigin = `${ox}px ${oy}px`;
     const veil = el('cx-veil');
     scene.appendChild(veil);
-    run(veil, [{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }], { duration: 720, easing: EASE_IN });
-    await run(deck, [{ transform: 'translate3d(0,0,0) rotateX(8deg) scale(1)' }, { transform: 'translate3d(0,0,0) rotateX(0deg) scale(9)' }], { duration: 720, easing: EASE_IN });
+    run(veil, [{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }], { duration: 640, easing: EASE_IN });
+    await run(deck, [{ transform: 'translate3d(0,0,0) rotateX(8deg) scale(1)' }, { transform: 'translate3d(0,0,0) rotateX(0deg) scale(9)' }], { duration: 640, easing: EASE_IN });
 
     // Navigate, then hold the dark frame until the album route has actually painted (no flash of the shelf).
     done();
@@ -209,35 +212,55 @@ export async function openCassette(cover: HTMLElement | null, src: string, href:
     removeEventListener('keydown', onKey);
     scene.remove();
     document.querySelector<HTMLElement>('.vhs-stage')?.getAnimations().forEach((a) => a.cancel());
+    pauseAmbient(false);
     busy = false;
   }
 }
 
-/** OUT (album page): one clean zoom-out - the page recedes and dims, then we leave. */
+/** OUT (album page): one clean zoom-out - the album recedes and dims, then we leave. */
 export async function closeCassette(done: () => void) {
   if (busy) return;
   try { sessionStorage.setItem(RETURN_KEY, '1'); } catch {}
   if (reduce()) return done();
   busy = true;
+  pauseAmbient(true);
   try {
-    const page = document.querySelector<HTMLElement>('main') ?? document.body;
+    // Animate the album itself, never the shared layout <main>: that element survives the route change
+    // and a filled transform/opacity on it would leave the shelf dim and soft.
+    const page = document.querySelector<HTMLElement>('.album-room') ?? document.querySelector<HTMLElement>('main > *');
     const veil = el('cx-scene cx-out');
     document.body.appendChild(veil);
-    page.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.86)', opacity: 0.35 }], { duration: 420, easing: EASE_IN, fill: 'forwards' });
-    await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: EASE_IN, fill: 'forwards' }).finished;
+    page?.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.84)', opacity: 0.3 }], { duration: 560, easing: EASE_IN, fill: 'forwards' });
+    await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 560, easing: EASE_IN, fill: 'forwards' }).finished;
     done();
-    window.setTimeout(() => veil.remove(), 2500); // foldBack() removes it as soon as the shelf mounts
+    window.setTimeout(clearResidue, 2500); // safety net if the shelf never mounts
   } finally {
+    pauseAmbient(false);
     busy = false;
   }
 }
 
-/** OUT part 2 (shelf mounts): the shelf settles back from a close-up as the dark lifts. */
+/** Remove every overlay and filled animation the choreography left behind, so the shelf is rasterised crisp again. */
+function clearResidue() {
+  document.querySelectorAll('.cx-scene').forEach((n) => n.remove());
+  const main = document.querySelector<HTMLElement>('main');
+  main?.getAnimations().forEach((a) => a.cancel());
+  for (const n of document.querySelectorAll<HTMLElement>('.vhs-stage, .album-room')) {
+    n.getAnimations().forEach((a) => a.cancel());
+    n.style.removeProperty('transform');
+    n.style.removeProperty('opacity');
+    n.style.removeProperty('filter');
+    n.style.removeProperty('will-change');
+  }
+}
+
+/** OUT part 2 (shelf mounts): the shelf settles back from a close-up as the dark lifts, then everything is cleared. */
 export async function foldBack() {
   const veils = [...document.querySelectorAll<HTMLElement>('.cx-out')];
   const shelf = document.querySelector<HTMLElement>('.vhs-stage');
-  if (reduce()) { veils.forEach((v) => v.remove()); return; }
-  shelf?.animate([{ transform: 'scale(1.18)', opacity: 0, filter: 'blur(6px)' }, { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' }], { duration: 560, easing: EASE });
-  await Promise.all(veils.map((v) => v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: EASE, fill: 'forwards' }).finished));
-  veils.forEach((v) => v.remove());
+  document.querySelector('main')?.getAnimations().forEach((a) => a.cancel());
+  if (reduce() || !veils.length) { clearResidue(); return; }
+  const settle = shelf?.animate([{ transform: 'scale(1.16)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 640, easing: EASE });
+  await Promise.all([settle?.finished, ...veils.map((v) => v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: EASE, fill: 'forwards' }).finished)].filter(Boolean));
+  clearResidue();
 }

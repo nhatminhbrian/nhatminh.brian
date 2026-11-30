@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { BackToShelf, NextTape, ToneSwatch } from '@/components/gallery/AlbumChrome';
+import { BackToShelf, NeutralToggle, NextTape, ToneSwatch } from '@/components/gallery/AlbumChrome';
 import { ColorDNA, Exhibition } from '@/components/gallery/Exhibition';
 import { MODE_LABEL, resolveMode } from '@/lib/exhibition';
 import { L } from '@/components/i18n/LanguageProvider';
@@ -41,8 +41,23 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
 
   const frames = String(f.images.length).padStart(2, '0');
   const gear = (f.gear ?? DEFAULT_GEAR).replace(/•/g, '·');
-  // Curator's note: Studio curator fields first, otherwise the story / summary
+  // Notes: Studio curator fields first, then the story. Every sentence is printed once: a summary that is only
+  // the cut-off opening of the story is dropped, and a quote already inside the story is not repeated over the plates.
   const hasNote = curator.length > 0;
+  const norm = (t: string) => t.toLowerCase().replace(/[.…\s"“”]+$/u, '').replace(/^["“”\s]+/u, '').replace(/\s+/g, ' ').trim();
+  const storyText = norm((f.story ?? []).join(' '));
+  const inStory = (t?: string) => !!t && !!storyText && storyText.includes(norm(t).slice(0, 48));
+  const summary = f.summary && !inStory(f.summary) ? f.summary : undefined;
+  const quote = f.quote && !inStory(f.quote) && norm(f.quote) !== norm(f.summary ?? '') ? f.quote : undefined;
+  const noteLen = (summary ?? '').length + storyText.length;
+  // a one-liner (e.g. "without expectation.") becomes a subtitle instead of a big empty glass box
+  const compact = !hasNote && noteLen > 0 && noteLen < 140;
+  const noteBody = (
+    <>
+      {summary && <p className="font-display text-[1.3rem] leading-relaxed text-ice-100"><Tr item={tx} k="summary" /></p>}
+      {f.story?.length ? <TrParas item={tx} k="story" className="prose-ice" /> : null}
+    </>
+  );
   const mode = resolveMode(f);
   const dramatic = mode === 'editorial-lookbook' || mode === 'cinema-widescreen';
   const optical = mode === 'light-table' || mode === 'museum-monograph';
@@ -59,18 +74,20 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
         <div className="flex flex-wrap items-center gap-2">
           <ColorDNA />
           <ToneSwatch />
+          <NeutralToggle />
         </div>
       </div>
 
       {/* two-column liquid-glass dossier */}
       <header className="frame mt-8 grid gap-4 md:mt-12 md:grid-cols-12 md:gap-6">
-        <div className="lg grid content-between gap-8 rounded-[28px] p-6 md:col-span-5 md:p-9">
+        <div className={`lg grid content-between gap-8 rounded-[28px] p-6 md:p-9 ${compact || (!hasNote && !noteLen) ? 'md:col-span-12' : 'md:col-span-5'}`}>
           <div>
             <p className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-ice-100/60">
               <T k={`group.${f.partnerGroup}`} fallback={group?.label} />
             </p>
             <h1 className={dramatic ? 'mt-4 font-[family-name:var(--font-serif-italic)] text-[clamp(3rem,7.5vw,6.5rem)] italic leading-[0.92] text-ice-100 [text-wrap:balance]' : 'display mt-4 text-[clamp(2.6rem,6vw,5.25rem)] leading-[0.98] [text-wrap:balance]'}><Tr item={tx} k="title" /></h1>
             <p className="mt-4 font-[family-name:var(--font-serif-italic)] text-xl italic text-steel-300"><Tr item={tx} k="organization" /></p>
+            {compact && <div className="mt-6 max-w-2xl border-t border-white/10 pt-5 font-display text-[1.25rem] leading-relaxed text-ice-100 [&_p]:m-0">{noteBody}</div>}
           </div>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/10 pt-5 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.08em]">
             <div><dt className="text-ice-100/50"><T k="gallery.date" /></dt><dd className="mt-1 text-ice-100">{formatDate(f.date)}</dd></div>
@@ -81,9 +98,10 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
           </dl>
         </div>
 
-        <aside className="lg rounded-[28px] p-6 md:col-span-7 md:p-9" aria-label="Curator's note">
-          <p className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-ice-100/60">
-            Curator&apos;s note / <T k="gallery.curator" />
+        {!compact && (hasNote || noteLen > 0) && (
+        <aside className="lg rounded-[28px] p-6 md:col-span-7 md:p-9" aria-labelledby="notes-k">
+          <p id="notes-k" className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-ice-100/60">
+            <T k="gallery.curator" />
           </p>
           {hasNote ? (
             <ol className="mt-6 grid gap-6">
@@ -97,23 +115,16 @@ export default async function FolderPage({ params }: PageProps<'/gallery/[slug]'
               ))}
             </ol>
           ) : (
-            <div className="mt-6 space-y-4">
-              {f.summary && <p className="font-display text-[1.3rem] leading-relaxed text-ice-100"><Tr item={tx} k="summary" /></p>}
-              {f.story?.length ? <TrParas item={tx} k="story" className="prose-ice" /> : null}
-            </div>
+            <div className="mt-6 space-y-4">{noteBody}</div>
           )}
-          {hasNote && (f.summary || f.story?.length) ? (
-            <div className="mt-8 space-y-4 border-t border-white/10 pt-6">
-              {f.summary && <p className="prose-ice text-lg"><Tr item={tx} k="summary" /></p>}
-              {f.story?.length ? <TrParas item={tx} k="story" className="prose-ice" /> : null}
-            </div>
-          ) : null}
+          {hasNote && noteLen > 0 ? <div className="mt-8 space-y-4 border-t border-white/10 pt-6">{noteBody}</div> : null}
         </aside>
+        )}
       </header>
 
       {/* plate sequence */}
       <section className="frame mt-10 md:mt-16" aria-label={`${f.title} photographs`}>
-        <Exhibition photos={f.images} label={f.title} gear={f.gear ?? DEFAULT_GEAR} mode={mode} quote={f.quote} location={f.location} dossier={f.summary ? <Tr item={tx} k="summary" /> : undefined} />
+        <Exhibition photos={f.images} label={f.title} gear={f.gear ?? DEFAULT_GEAR} mode={mode} quote={quote} location={f.location} dossier={summary ? <Tr item={tx} k="summary" /> : undefined} />
       </section>
 
       <nav aria-label="Next tape" className="frame mt-20 grid items-end gap-6 md:grid-cols-12">

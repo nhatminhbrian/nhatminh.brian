@@ -13,6 +13,7 @@ import { ShowcaseStack } from '@/components/showcase/ShowcaseStack';
 import { getFeaturedWorks, resolve } from '@/lib/content';
 import { credentials, profile } from '@/data/profile';
 import { InterestReel } from '@/components/home/InterestReel';
+import { LensCards } from '@/components/home/LensCards';
 
 export default async function HomePage() {
   const [featured, home, presets, cmsAch] = await Promise.all([getFeaturedWorks(), getHome(), getPresets(), getCmsAchievements()]);
@@ -133,27 +134,7 @@ export default async function HomePage() {
           </figure>
         </Reveal>
 
-        <div className="relative mt-4 grid gap-4 md:mt-6 md:grid-cols-2 md:gap-6">
-          {lensesI18n.map((lens, i) => (
-            <Reveal key={lens.index} delay={i * 0.1} className="lg rounded-[28px] p-6 md:p-9">
-              <p className="flex items-baseline justify-between gap-4">
-                <span className="shrink-0 whitespace-nowrap ui-label text-[0.6875rem] text-steel-300">{lens.index} <L t={lens.label} /></span>
-                <span className="text-right ui-label text-[0.625rem] text-steel-400">{lens.meta}</span>
-              </p>
-              <h3 className="mt-6 font-display font-medium text-4xl text-ice-100 md:text-5xl"><L t={lens.title} /></h3>
-              <p className="mt-1 font-display font-medium text-xl text-steel-300"><L t={lens.sub} /></p>
-              <div className="mt-6 space-y-4">
-                {lens.body.map((p) => (
-                  <p key={p.en} className="prose-ice"><L t={p} /></p>
-                ))}
-              </div>
-            </Reveal>
-          ))}
-          {/* optical crosshair joining the two lenses */}
-          <span aria-hidden className="lens-cross pointer-events-none absolute left-1/2 top-0 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border border-white/15 bg-night-950/80 px-4 py-2 ui-label text-[0.625rem] text-ice-100 backdrop-blur-xl md:inline-flex">
-            <span className="text-[#38BDF8]">[ + ]</span> A × B // One perspective
-          </span>
-        </div>
+        <LensCards lenses={lensesI18n} />
       </section>
 
       {/* ─── About: right-anchored magazine spread ────────── */}

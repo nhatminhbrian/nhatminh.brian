@@ -7,7 +7,7 @@ import { useLocale } from '@/components/i18n/LanguageProvider';
 import { pickLang } from '@/i18n/pick';
 import type { ResolvedMedia } from '@/data/types';
 import { Lightbox } from './Lightbox';
-import { useAlbumTone } from './AlbumRoom';
+import { useAlbumTone, useRoom } from './AlbumRoom';
 import Link from 'next/link';
 import { ACTIVE_KEY, FROM_KEY, closeCassette } from './cassette';
 
@@ -40,6 +40,24 @@ export function BackToShelf({ slug }: { slug: string }) {
   return (
     <button type="button" onClick={close} className="lg inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.12em] text-ice-100 transition-colors hover:text-white">
       <span aria-hidden>←</span> {pickLang(BACK, locale)}
+    </button>
+  );
+}
+
+/** Neutral darkroom toggle: dims the coloured room to #131417 so colour can be judged without hue bias. */
+export function NeutralToggle() {
+  const { neutral, setNeutral } = useRoom();
+  const { locale } = useLocale();
+  return (
+    <button
+      type="button"
+      aria-pressed={neutral}
+      onClick={() => setNeutral(!neutral)}
+      title={pickLang({ vi: 'Phòng tối trung tính - xem màu chuẩn', en: 'Neutral darkroom - judge colour without hue bias', ko: '뉴트럴 암실 - 색상 왜곡 없이 보기' }, locale)}
+      className={`lg inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.1em] transition-colors md:min-h-9 ${neutral ? 'text-white ring-1 ring-white/50' : 'text-ice-100/80 hover:text-white'}`}
+    >
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor" /></svg>
+      {pickLang({ vi: 'Trung tính', en: 'Neutral', ko: '뉴트럴' }, locale)}
     </button>
   );
 }
