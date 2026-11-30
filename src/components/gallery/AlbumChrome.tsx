@@ -125,9 +125,9 @@ export function PlateSequence({ photos, label, gear }: { photos: Plate[]; label:
           <Image src={p.src} alt={p.alt} fill sizes={sizes} placeholder={p.blur ? 'blur' : 'empty'} blurDataURL={p.blur || undefined} className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]" />
         </button>
         <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-2 pb-1 pt-3">
-          <span className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] tabular-nums tracking-[0.12em] text-ice-100">{String(i + 1).padStart(2, '0')} / {total}</span>
+          <span className="font-sans tabular-nums text-[11px] tabular-nums tracking-[0.06em] text-ice-100">{String(i + 1).padStart(2, '0')} / {total}</span>
           {caption(p) && <span className="min-w-0 flex-1 font-[family-name:var(--font-serif-italic)] text-[1.05rem] italic leading-snug text-ice-300">{caption(p)}</span>}
-          <span className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[10.5px] uppercase tracking-[0.1em] text-steel-400">{exif(p)}</span>
+          <span className="font-sans tabular-nums text-[10.5px] uppercase tracking-[0.1em] text-steel-400">{exif(p)}</span>
         </figcaption>
       </figure>
     );
@@ -161,7 +161,7 @@ export function NextTape({ href, title, year, cover }: { href: string; title: st
         <Image src={cover.src} alt="" fill sizes="128px" className="object-cover" />
       </span>
       <span className="min-w-0">
-        <span className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.12em] text-steel-400">{pickLang({ vi: 'Cuộn băng tiếp theo', en: 'Next tape', ko: '다음 테이프' }, locale)} · {year}</span>
+        <span className="font-sans tabular-nums text-[11px] uppercase tracking-[0.06em] text-steel-400">{pickLang({ vi: 'Cuộn băng tiếp theo', en: 'Next tape', ko: '다음 테이프' }, locale)} · {year}</span>
         <span className="mt-1 block truncate font-display text-3xl text-ice-100 md:text-5xl">{title} →</span>
       </span>
     </Link>

@@ -24,6 +24,7 @@ export const caseStudy = defineType({
   type: 'document',
   fields: [
     loc('title', 'Tiêu đề'),
+    defineField({ name: 'anTamThoi', title: 'Tạm thời ẩn', type: 'boolean', initialValue: false, options: { layout: 'switch' }, description: 'Bật để tạm thời ẩn mục này khỏi trang web công khai mà không cần xóa dữ liệu.' }),
     defineField({ name: 'slug', title: 'Đường dẫn', type: 'slug', options: { source: 'title.vi', maxLength: 64 }, validation: (r) => r.required() }),
     loc('kicker', 'Dòng nhỏ phía trên (VD: Case study - 2026)'),
     loc('summary', 'Tóm tắt', 3),
@@ -70,5 +71,8 @@ export const caseStudy = defineType({
       ],
     }),
   ],
-  preview: { select: { title: 'title.vi', subtitle: 'year', media: 'cover' } },
+  preview: {
+    select: { title: 'title.vi', year: 'year', media: 'cover', hidden: 'anTamThoi' },
+    prepare: ({ title, year, media, hidden }) => ({ title, subtitle: `${hidden ? '[Đang ẩn] · ' : ''}${year ?? ''}`, media }),
+  },
 });

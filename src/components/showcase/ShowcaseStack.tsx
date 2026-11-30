@@ -12,6 +12,8 @@ type Props = {
   items: ShowcaseItem[];
   /** label shown on the ticket stub, e.g. "Featured Works" */
   label: string;
+  /** floating FEATURED / INDEX ticket (off on the homepage, where it crowded the card header) */
+  ticket?: boolean;
   /** priority-load the first card image (only for the first fold of a page) */
   priorityFirst?: boolean;
 };
@@ -35,7 +37,7 @@ function Roll({ active, delay, children, className = '' }: { active: boolean; de
   );
 }
 
-export function ShowcaseStack({ items, label, priorityFirst }: Props) {
+export function ShowcaseStack({ items, label, priorityFirst, ticket = true }: Props) {
   const [active, setActive] = useState(0);
   const [direction, setDirection] = useState(1);
   const [inView, setInView] = useState(false);
@@ -118,7 +120,7 @@ export function ShowcaseStack({ items, label, priorityFirst }: Props) {
   return (
     <section ref={sectionRef} data-snap-stack aria-label={label} className="relative">
       <div className="hidden md:block">
-        <TicketSwitcher items={items} active={active} direction={direction} visible={inView} label={label} onJump={jumpTo} />
+        {ticket && <TicketSwitcher items={items} active={active} direction={direction} visible={inView} label={label} onJump={jumpTo} />}
       </div>
 
       <ol

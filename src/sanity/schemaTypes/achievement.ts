@@ -6,6 +6,7 @@ export const achievement = defineType({
   title: 'Thành tích',
   type: 'document',
   fields: [
+    defineField({ name: 'anTamThoi', title: 'Tạm thời ẩn', type: 'boolean', initialValue: false, options: { layout: 'switch' }, description: 'Bật để tạm thời ẩn mục này khỏi trang web công khai mà không cần xóa dữ liệu.' }),
     defineField({ name: 'title', title: 'Tên thành tích / danh hiệu', type: 'string', validation: (r) => r.required() }),
     defineField({ name: 'subtitle', title: 'Phụ đề', type: 'string' }),
     defineField({ name: 'organisation', title: 'Tổ chức / đơn vị', type: 'string', validation: (r) => r.required() }),
@@ -111,10 +112,10 @@ export const achievement = defineType({
   ],
   orderings: [{ title: 'Thứ tự hiển thị', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }] }],
   preview: {
-    select: { title: 'title', year: 'year', semester: 'semester', category: 'category', first: 'images.0', cover: 'cover' },
-    prepare: ({ title, year, semester, category, first, cover }) => ({
+    select: { title: 'title', year: 'year', semester: 'semester', category: 'category', first: 'images.0', cover: 'cover', hidden: 'anTamThoi' },
+    prepare: ({ title, year, semester, category, first, cover, hidden }) => ({
       title,
-      subtitle: [year, semester, category].filter(Boolean).join(' · '),
+      subtitle: (hidden ? '[Đang ẩn] · ' : '') + [year, semester, category].filter(Boolean).join(' · '),
       media: first ?? cover,
     }),
   },

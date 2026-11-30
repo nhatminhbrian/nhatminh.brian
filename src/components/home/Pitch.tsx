@@ -65,7 +65,7 @@ export function PitchShowcase({ items, presets, label }: { items: ShowcaseItem[]
     };
     return [...items].sort((a, b) => rank(a) - rank(b));
   }, [items, preset]);
-  return <ShowcaseStack items={ordered} label={label} />;
+  return <ShowcaseStack items={ordered} label={label} ticket={false} />;
 }
 
 const SELECTED = { vi: 'Thành tích chọn lọc', en: 'Selected achievements', ko: '주요 성과' } as const;

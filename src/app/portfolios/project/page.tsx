@@ -215,7 +215,7 @@ export default function ProjectEditionPage() {
           <div className="mt-14 grid gap-10 md:grid-cols-12">
             <div className="md:col-span-4">
               <p className="text-[clamp(6rem,16vw,13rem)] leading-none" style={{ ...wide, color: BLUE }}>34</p>
-              <p className="ui-label text-[0.6875rem] opacity-70">projects · clubs · organisations · 2022–2025</p>
+              <p className="ui-label text-[0.6875rem] opacity-70">projects · clubs · organisations · 2022-2025</p>
             </div>
             <div className="md:col-span-8">
               <H className="text-right text-[clamp(2rem,8vw,6rem)]" style={{ color: BLUE }}>2. Project<br />Overview</H>
@@ -316,7 +316,7 @@ export default function ProjectEditionPage() {
               <div key={s.key} className="md:px-10 first:md:pl-0">
                 <H as="h3" className="text-[clamp(2rem,4vw,3.5rem)]" style={{ color: s.key === 'red' ? COPPER : BLUE }}>{s.name}</H>
                 <ul className="mt-6 space-y-2 font-display font-medium text-lg">
-                  {s.base.map(([k, v]) => <li key={k}>– {k}: <b style={{ color: s.key === 'red' ? COPPER : SKY }}>{v}.</b></li>)}
+                  {s.base.map(([k, v]) => <li key={k}>- {k}: <b style={{ color: s.key === 'red' ? COPPER : SKY }}>{v}.</b></li>)}
                 </ul>
                 <p className="mt-10 font-semibold uppercase" style={{ ...wide, color: s.key === 'red' ? COPPER : BLUE }}>3.3.2. Set up concept</p>
                 <ul className="ed-body mt-4 space-y-3">
@@ -375,7 +375,7 @@ export default function ProjectEditionPage() {
           <div className="md:col-span-5 md:col-start-8">
             <H as="h3" className="text-[clamp(1.25rem,2vw,1.75rem)]" style={{ color: INK }}>After the survey, I have drawn the following main ideas:</H>
             <ul className="mt-6 divide-y divide-[rgb(251_250_232/0.18)] border-y border-[rgb(251_250_232/0.18)]">
-              {P.closet.findings.map((f) => <li key={f} className="py-3 font-semibold">– {f}.</li>)}
+              {P.closet.findings.map((f) => <li key={f} className="py-3 font-semibold">- {f}.</li>)}
             </ul>
           </div>
         </div>

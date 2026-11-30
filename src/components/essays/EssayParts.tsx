@@ -268,7 +268,7 @@ export function Colophon({ publication, issue, date }: { publication?: string; i
         </p>
       )}
       <p className="mt-2">{pickLang({ vi: 'Ảnh và chữ: Nguyễn Nhật Minh.', en: 'Words and photographs: Nguyen Nhat Minh.', ko: '글과 사진: 응우옌 녓 민.' }, locale)}</p>
-      <Link href="/gallery" className="mt-5 inline-flex min-h-11 items-center gap-2 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-ice-100 underline-offset-4 hover:underline">
+      <Link href="/gallery" className="mt-5 inline-flex min-h-11 items-center gap-2 font-sans tabular-nums text-[11px] uppercase tracking-[0.06em] text-ice-100 underline-offset-4 hover:underline">
         {pickLang({ vi: 'Xem kho ảnh liên quan', en: 'Explore the photo archive', ko: '관련 사진 아카이브 보기' }, locale)} →
       </Link>
     </aside>
@@ -286,7 +286,7 @@ export function ReadingMode() {
     return () => { setAmbient(null); document.documentElement.removeAttribute('data-reading'); };
   }, [on]);
   return (
-    <button type="button" aria-pressed={on} onClick={() => setOn((v) => !v)} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.12em] transition-colors md:min-h-9 ${on ? 'border-white/50 text-white' : 'border-white/15 text-ice-100/75 hover:text-white'}`}>
+    <button type="button" aria-pressed={on} onClick={() => setOn((v) => !v)} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 font-sans tabular-nums text-[11px] uppercase tracking-[0.06em] transition-colors md:min-h-9 ${on ? 'border-white/50 text-white' : 'border-white/15 text-ice-100/75 hover:text-white'}`}>
       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor" /></svg>
       {pickLang({ vi: 'Chế độ đọc', en: 'Reading mode', ko: '읽기 모드' }, locale)}
     </button>

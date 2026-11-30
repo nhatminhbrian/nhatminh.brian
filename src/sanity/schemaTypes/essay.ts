@@ -41,6 +41,7 @@ export const essay = defineType({
       },
     }),
     loc('title', 'Tiêu đề'),
+    defineField({ name: 'anTamThoi', title: 'Tạm thời ẩn', type: 'boolean', initialValue: false, options: { layout: 'switch' }, description: 'Bật để tạm thời ẩn mục này khỏi trang web công khai mà không cần xóa dữ liệu.', group: 'main' }),
     defineField({ name: 'slug', title: 'Đường dẫn', type: 'slug', options: { source: 'title.vi', maxLength: 64 }, validation: (r) => r.required() }),
     loc('subtitle', 'Phụ đề'),
     defineField({ name: 'publication', title: 'Nơi đăng (tạp chí, số)', type: 'string' }),
@@ -103,7 +104,7 @@ export const essay = defineType({
   ],
   orderings: [{ title: 'Mới nhất', name: 'dateDesc', by: [{ field: 'publishedDate', direction: 'desc' }] }],
   preview: {
-    select: { title: 'title.vi', publication: 'publication', type: 'publicationType', media: 'coverImage' },
-    prepare: ({ title, publication, type, media }) => ({ title, subtitle: `${type === 'research' ? 'RESEARCH' : 'EDITORIAL'}${publication ? ` - ${publication}` : ''}`, media }),
+    select: { title: 'title.vi', publication: 'publication', type: 'publicationType', media: 'coverImage', hidden: 'anTamThoi' },
+    prepare: ({ title, publication, type, media, hidden }) => ({ title, subtitle: `${hidden ? '[Đang ẩn] · ' : ''}${type === 'research' ? 'RESEARCH' : 'EDITORIAL'}${publication ? ` - ${publication}` : ''}`, media }),
   },
 });

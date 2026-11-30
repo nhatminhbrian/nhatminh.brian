@@ -137,7 +137,7 @@ export default function NhanQuanTheKyPage() {
             <Script className="mt-4 text-[clamp(2rem,3.5vw,3rem)]" color={RED} rotate={-5} as="p">{h1.captions[0]}</Script>
           </div>
           <div className="md:col-span-6">
-            <h3 className="text-[clamp(1.75rem,3vw,2.5rem)] uppercase" style={heavy}>{h1.n} – {h1.title}</h3>
+            <h3 className="text-[clamp(1.75rem,3vw,2.5rem)] uppercase" style={heavy}>{h1.n} - {h1.title}</h3>
             <p className="ed-body mt-4 italic">{h1.body}</p>
             <div className="mt-8"><Hotspots media={h1.hero} spots={h1.hotspots} caption={h1.captions[1]} /></div>
           </div>
@@ -154,7 +154,7 @@ export default function NhanQuanTheKyPage() {
             <Hotspots media={h2.hero} spots={h2.hotspots} caption={h2.captions[0]} />
           </div>
           <div className="self-end md:col-span-4">
-            <h3 className="text-[clamp(1.75rem,3vw,2.5rem)] uppercase" style={heavy}>{h2.n} – {h2.title}</h3>
+            <h3 className="text-[clamp(1.75rem,3vw,2.5rem)] uppercase" style={heavy}>{h2.n} - {h2.title}</h3>
             <p className="ed-body mt-4 italic opacity-90">{h2.body}</p>
           </div>
           <div className="md:col-span-12">
@@ -174,7 +174,7 @@ export default function NhanQuanTheKyPage() {
         <Squiggle variant={0} color={PAPER} width={4} className="absolute -left-16 bottom-20 w-72 opacity-70 md:w-[30rem]" />
         <div className="frame relative grid gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
-            <h3 className="text-[clamp(1.75rem,3vw,2.5rem)] uppercase" style={heavy}>{h3.n} – {h3.title}</h3>
+            <h3 className="text-[clamp(1.75rem,3vw,2.5rem)] uppercase" style={heavy}>{h3.n} - {h3.title}</h3>
             <p className="ed-body mt-4 italic opacity-90">{h3.body}</p>
             <Script className="mt-6 text-[clamp(2rem,3.5vw,3rem)]" color={RED} rotate={-6} as="p">{h3.captions[0]}</Script>
           </div>
@@ -199,7 +199,7 @@ export default function NhanQuanTheKyPage() {
         <div className="frame grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <Script className="text-[clamp(1.75rem,3vw,2.5rem)]" color={RED} rotate={-5} as="p">{N.epilogue.captions[0]}</Script>
-            <h2 className="mt-4 text-[clamp(2.25rem,4.5vw,3.75rem)] uppercase" style={heavy}>{N.epilogue.n} – {N.epilogue.title}</h2>
+            <h2 className="mt-4 text-[clamp(2.25rem,4.5vw,3.75rem)] uppercase" style={heavy}>{N.epilogue.n} - {N.epilogue.title}</h2>
             <div className="ed-body mt-5 space-y-4 italic">{N.epilogue.body.map((p) => <p key={p}>{p}</p>)}</div>
             <Script className="mt-6 text-[clamp(1.75rem,3vw,2.5rem)]" color={RED} rotate={-3} as="p">{N.epilogue.captions[1]}</Script>
           </div>

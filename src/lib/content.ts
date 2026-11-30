@@ -12,7 +12,7 @@ import { editions, getEdition } from '@/data/portfolios';
 import { resolve, resolveAll } from '@/data/media';
 import { editionCredits } from '@/data/showcase';
 import type { FolderView, PortfolioEdition, ShowcaseItem } from '@/data/types';
-import { getCmsAchievements, getCmsFeaturedWorks, getCmsFolders } from '@/sanity/fetch';
+import { getCmsAchievements, getCmsFeaturedWorks, getCmsFolders, getHiddenFolderSlugs } from '@/sanity/fetch';
 
 export { resolve, resolveAll };
 
@@ -40,8 +40,9 @@ type FsFolder = Omit<FolderView, 'source' | 'indexNumber'> & { indexNumber?: str
  * Missing index numbers are assigned per year in chronological order (01 = earliest).
  */
 export async function getFolders(): Promise<FolderView[]> {
-  const cms = await getCmsFolders();
-  const fs: FolderView[] = (generatedFolders as unknown as FsFolder[]).map((f) => ({
+  const [cms, hidden] = await Promise.all([getCmsFolders(), getHiddenFolderSlugs()]);
+  const off = new Set(hidden);
+  const fs: FolderView[] = (generatedFolders as unknown as FsFolder[]).filter((f) => !off.has(f.id)).map((f) => ({
     ...f,
     indexNumber: f.indexNumber ?? '',
     source: 'filesystem',
@@ -103,6 +104,7 @@ export function getEditionShowcase(): ShowcaseItem[] {
       gearClient: c.gearClient,
       specs: c.specs,
       quote: c.quote,
+      loc: c.loc,
       cover: resolve(e.cover),
       secondary: { href: e.pdf.href, label: `PDF · ${e.pdf.sizeMb}MB` },
     };

@@ -45,7 +45,7 @@ export const lenses = [
     title: 'International Economics',
     titleVi: 'Kinh tế Quốc tế',
     body: [
-      'Cử nhân ngành Kinh tế Quốc tế tại Học viện Ngoại giao (2025–2029), tập trung vào kinh tế học, kinh doanh quốc tế và hệ thống thị trường - rèn luyện tư duy phân tích và ra quyết định qua phương pháp học tình huống (case-study).',
+      'Cử nhân ngành Kinh tế Quốc tế tại Học viện Ngoại giao (2025-2029), tập trung vào kinh tế học, kinh doanh quốc tế và hệ thống thị trường - rèn luyện tư duy phân tích và ra quyết định qua phương pháp học tình huống (case-study).',
       'Sustainable development is not only measured through policies, data or economic indicators, but also through lived experiences, human emotions, and the voices that often go unheard.',
     ],
     meta: 'DAV · KTQT52C1 · 2025 - 2029',
@@ -84,7 +84,7 @@ export const credentials = [
   { label: 'IELTS', value: '8.5', year: '2024 · C2' },
   { label: 'TOPIK II', value: 'Level 4', year: '2023' },
   { label: 'GPA · THPT Chuyên Ngoại ngữ', value: '9.4/10', year: '2025' },
-  { label: 'Clubs & projects led or joined', value: '48', year: '2022–2025' },
+  { label: 'Head of department roles', value: '5+', year: '2022-2025 · Media' },
 ];
 
 export const interests = [

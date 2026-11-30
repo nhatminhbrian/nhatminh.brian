@@ -128,7 +128,7 @@ export const collections: GalleryCollection[] = [
   {
     slug: 'youth-events',
     index: '(08)',
-    partner: 'Youth Events 2022–2025',
+    partner: 'Youth Events 2022-2025',
     partnerEn: 'Clubs, concerts and class projects - THPT Chuyên Ngoại ngữ',
     kind: 'Event',
     years: '2022 - 2025',

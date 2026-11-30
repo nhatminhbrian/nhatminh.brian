@@ -10,9 +10,9 @@ export function pickLang(v: Localized, lang: Lang): string {
 }
 
 /** House rule: never render an em-dash (U+2014); always a plain hyphen. */
-const EM = /\u2014/g;
+const EM = /[\u2013\u2014]/g;
 export function noEmDash(s: string): string {
-  return s.includes('\u2014') ? s.replace(EM, '-') : s;
+  return /[\u2013\u2014]/.test(s) ? s.replace(EM, '-') : s;
 }
 
 /** Deep-normalise every string in CMS data (objects, arrays) to the hyphen rule. */

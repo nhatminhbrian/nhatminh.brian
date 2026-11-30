@@ -19,7 +19,7 @@ type Props = {
 const SWIPE = 80;
 const ZOOM = 2.2;
 const NEUTRAL = '#141416';
-const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.12em]';
+const mono = 'font-sans tabular-nums text-[11px] uppercase tracking-[0.06em]';
 const noop = () => () => {};
 
 /**

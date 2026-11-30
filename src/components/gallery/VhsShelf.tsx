@@ -284,7 +284,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
       <div aria-hidden className="vhs-kanji vhs-kanji-l">{ui.left}</div>
       <div aria-hidden className="vhs-kanji vhs-kanji-r">{ui.right}</div>
 
-      <p className="relative mx-auto px-[var(--gutter)] pb-2 text-right font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[10px] uppercase tracking-[0.14em] text-steel-400">CANON EOS 6D // RAW</p>
+      <p className="relative mx-auto px-[var(--gutter)] pb-2 text-right font-sans tabular-nums text-[10px] uppercase tracking-[0.06em] text-steel-400">Canon EOS 6D · RAW</p>
 
       <div
         ref={stageRef}
@@ -339,7 +339,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
             <Link href={hrefOf(f)} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); openActive(); }} className="display block truncate text-[clamp(1.4rem,3vw,2.2rem)] text-ice-100 underline-offset-[0.18em] hover:underline">{pick(f.title, locale)}</Link>
             <p className="mt-1 truncate text-sm text-steel-300">{pick(f.partner, locale)}</p>
             <span aria-hidden className="mx-auto mt-3 block h-px w-[18px] bg-[#38BDF8]" />
-            <p className="mt-3 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] uppercase tracking-[0.14em] text-steel-400">{f.year} - {f.count} {ui.frames}</p>
+            <p className="mt-3 font-sans tabular-nums text-[11px] uppercase tracking-[0.06em] text-steel-400">{f.year} - {f.count} {ui.frames}</p>
           </div>
         </div>
         <button type="button" onClick={() => go(1)} aria-label={ui.next} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/10 text-ice-100 transition-colors hover:border-[#38BDF8]/60">→</button>
@@ -352,7 +352,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
             <span key={i} aria-hidden className={`absolute bottom-0 w-px bg-white/20 ${i % 12 === 0 ? 'h-4 bg-white/45' : i % 6 === 0 ? 'h-2.5' : 'h-1.5'}`} style={{ left: `${(i / 48) * 100}%` }} />
           ))}
           {[2022, 2023, 2024, 2025, 2026].map((y, i) => (
-            <span key={y} className={`absolute top-0 ${i === 0 ? '' : i === 4 ? '-translate-x-full' : '-translate-x-1/2'} font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[10px] text-steel-400`} style={{ left: `${(i / 4) * 100}%` }}>{y}</span>
+            <span key={y} className={`absolute top-0 ${i === 0 ? '' : i === 4 ? '-translate-x-full' : '-translate-x-1/2'} font-sans tabular-nums text-[10px] text-steel-400`} style={{ left: `${(i / 4) * 100}%` }}>{y}</span>
           ))}
           <span aria-hidden className="vhs-dot" style={{ left: `${yearPos(f.date, f.year) * 100}%` }} />
         </div>

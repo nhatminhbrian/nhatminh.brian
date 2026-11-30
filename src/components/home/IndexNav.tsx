@@ -17,6 +17,8 @@ export type IndexItem = {
   href: string;
   meta: Localized;
   preview: ResolvedMedia;
+  /** focal point for the cropped thumbnail, e.g. '50% 35%' */
+  focus?: string;
 };
 
 export function IndexNav({ items }: { items: IndexItem[] }) {
@@ -82,7 +84,7 @@ export function IndexNav({ items }: { items: IndexItem[] }) {
               <span className="hidden text-sm text-ice-300 md:col-span-3 md:block">{pickLang(item.meta, locale)}</span>
               {/* touch: inline thumbnail instead of hover preview */}
               <span className="relative h-16 w-12 origin-right overflow-hidden rounded-[2px] opacity-50 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[focus]/row:scale-[1.6] group-data-[focus]/row:opacity-100 md:hidden">
-                <Image src={item.preview.src} alt="" fill sizes="48px" className="object-cover" />
+                <Image src={item.preview.src} alt="" fill sizes="48px" className="object-cover" style={{ objectPosition: item.focus }} />
               </span>
               <span aria-hidden className="hidden text-right text-xl text-steel-300 transition-transform group-hover:translate-x-1 md:col-span-1 md:block">
                 →
@@ -114,6 +116,7 @@ export function IndexNav({ items }: { items: IndexItem[] }) {
                 placeholder="blur"
                 blurDataURL={item.preview.blur}
                 className={`object-cover transition-opacity duration-300 ${i === active ? 'opacity-100' : 'opacity-0'}`}
+                style={{ objectPosition: item.focus }}
               />
             ))}
             <span className="absolute bottom-2 left-2 ui-label text-[0.625rem] text-ice-100 mix-blend-difference">

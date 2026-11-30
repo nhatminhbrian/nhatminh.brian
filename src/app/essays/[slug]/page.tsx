@@ -93,7 +93,7 @@ export default async function EssayPage({ params }: PageProps<'/essays/[slug]'>)
               <ol className="grid gap-4">
                 {e.keyFindings.map((f, i) => (
                   <li key={i} className="grid grid-cols-[2rem_1fr] gap-2 text-[15px] leading-relaxed text-ice-100">
-                    <span className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[12px] text-[#38BDF8]">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="font-sans tabular-nums text-[12px] text-[#38BDF8]">{String(i + 1).padStart(2, '0')}</span>
                     <span><Lx v={f} /></span>
                   </li>
                 ))}
@@ -103,7 +103,7 @@ export default async function EssayPage({ params }: PageProps<'/essays/[slug]'>)
           {e.citationApa && (
             <section className="research-card md:col-span-2">
               <h2 className="research-k">APA</h2>
-              <p className="font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[13px] leading-relaxed text-ice-300">{e.citationApa}</p>
+              <p className="font-sans tabular-nums text-[13px] leading-relaxed text-ice-300">{e.citationApa}</p>
             </section>
           )}
         </div>
@@ -152,7 +152,7 @@ export default async function EssayPage({ params }: PageProps<'/essays/[slug]'>)
       <section className="estuary-paper">
         <div className="frame pb-16 pt-12 md:pb-24 md:pt-16">
           <header className="mx-auto max-w-3xl text-center">
-            <p className={`${sans} uppercase tracking-[0.18em] text-[#7a6f62]`}><Lx v={rubric} />{date ? ` · ${date}` : ''}{e.readingTime ? <> · <Lx v={mins} /></> : null}</p>
+            <p className={`${sans} uppercase tracking-[0.06em] text-[#7a6f62]`}><Lx v={rubric} />{date ? ` · ${date}` : ''}{e.readingTime ? <> · <Lx v={mins} /></> : null}</p>
             <h1 className="estuary-title mt-5 text-[clamp(2.4rem,6vw,4.6rem)] leading-[1.04] [text-wrap:balance]"><Lx v={e.title} /></h1>
             {e.subtitle && <p className="mx-auto mt-4 max-w-[46ch] font-sans text-[15px] italic text-[#3d3a35]"><Lx v={e.subtitle} /></p>}
             <p className="mt-3 font-sans text-[15px] font-semibold text-[#1c1b19]">{e.coAuthors.length ? ['Nguyễn Nhật Minh', ...e.coAuthors].join(', ') : 'Brian'}</p>

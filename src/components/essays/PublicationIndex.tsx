@@ -33,7 +33,7 @@ const UI = {
 export function TypePill({ type }: { type: 'editorial' | 'research' }) {
   return (
     <span
-      className={`inline-flex h-6 items-center rounded-full border px-2.5 font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[10px] tracking-[0.12em] ${
+      className={`inline-flex h-6 items-center rounded-full border px-2.5 font-sans tabular-nums text-[10px] tracking-[0.06em] ${
         type === 'research' ? 'border-[#38BDF8]/40 text-[#7dd3fc]' : 'border-white/15 text-ice-300'
       }`}
     >

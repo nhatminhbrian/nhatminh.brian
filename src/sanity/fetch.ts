@@ -52,14 +52,14 @@ type SanityImage = {
 
 const IMAGE = `{ ..., alt, caption, asset->{ _id, metadata { lqip, dimensions { width, height } } } }`;
 
-const FOLDERS = `*[_type == "photoFolder" && defined(slug.current)] | order(date desc) {
+const FOLDERS = `*[_type == "photoFolder" && defined(slug.current) && !coalesce(anTamThoi, false)] | order(date desc) {
   _id, title, "slug": slug.current, indexNumber, date, monthOnly, year, semester, partnerGroup, organization,
   location, gear, role, summary, story, quote, featured, translations, curatorContext, curatorIntent, curatorRole, showExif, accentColor, secondaryColor, motionPreset, exhibitionMode, instagramUrl,
   coverImage ${IMAGE},
   images[] ${IMAGE}
 }`;
 
-const ACHIEVEMENTS = `*[_type == "achievement"] | order(coalesce(order, 99999) asc, date desc) {
+const ACHIEVEMENTS = `*[_type == "achievement" && !coalesce(anTamThoi, false)] | order(coalesce(order, 99999) asc, date desc) {
   _id, title, subtitle, organisation, role, period, date, year, semester, category, summary, details, link, translations, highlight, featuredMilestone, ownership, metric,
   "images": images[]${IMAGE},
   cover ${IMAGE}
@@ -92,6 +92,18 @@ function toI18n(t: unknown, map: (o: Tx) => Tx = (o) => o): I18nFields | undefin
   const tt = t as { en?: Tx; ko?: Tx } | null | undefined;
   if (!tt) return undefined;
   return { en: tt.en ? map(tt.en) : undefined, ko: tt.ko ? map(tt.ko) : undefined };
+}
+
+/** Slugs of albums switched to "Tạm thời ẩn", so a same-id copy in public/gallery stays hidden too. */
+export async function getHiddenFolderSlugs(): Promise<string[]> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('sanity', 'folders');
+  try {
+    return await client.fetch<string[]>(`*[_type == "photoFolder" && coalesce(anTamThoi, false)].slug.current`);
+  } catch {
+    return [];
+  }
 }
 
 /** All published photo folders, newest first. Cached ~1 minute; [] if Sanity is unreachable. */
@@ -251,7 +263,7 @@ export async function getCmsFeaturedWorks(): Promise<CmsFeaturedWork[]> {
   cacheTag('sanity', 'homePage');
   try {
     const rows = await client.fetch<(Omit<CmsFeaturedWork, 'cover'> & { _key: string; coverImage?: SanityImage })[] | null>(
-      `*[_id == "homePage"][0].featuredWorks[]{ _key, hidden, source, portfolio, "folderSlug": folder->slug.current, title, category, role, semester, clientOrGear, quote, year, href, pdfUrl, coverImage ${IMAGE} }`,
+      `*[_id == "homePage"][0].featuredWorks[!coalesce(folder->anTamThoi, false)]{ _key, hidden, source, portfolio, "folderSlug": folder->slug.current, title, category, role, semester, clientOrGear, quote, year, href, pdfUrl, coverImage ${IMAGE} }`,
     );
     return (rows ?? []).map(({ coverImage, _key, ...r }) => ({ ...r, cover: toMedia(coverImage, r.title?.vi ?? '', `featured-${_key}`) }));
   } catch {
@@ -326,7 +338,7 @@ export async function getCaseStudies(): Promise<CaseStudy[]> {
   cacheLife('minutes');
   cacheTag('sanity', 'caseStudy');
   try {
-    const rows = await client.fetch<any[]>(`*[_type == "caseStudy" && defined(slug.current)] | order(coalesce(order, 999) asc) ${CASE}`);
+    const rows = await client.fetch<any[]>(`*[_type == "caseStudy" && defined(slug.current) && !coalesce(anTamThoi, false)] | order(coalesce(order, 999) asc) ${CASE}`);
     return rows.map(toCase);
   } catch {
     return [];
@@ -338,7 +350,7 @@ export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
   cacheLife('minutes');
   cacheTag('sanity', 'caseStudy', `caseStudy:${slug}`);
   try {
-    const r = await client.fetch<any>(`*[_type == "caseStudy" && slug.current == $slug][0] ${CASE}`, { slug });
+    const r = await client.fetch<any>(`*[_type == "caseStudy" && slug.current == $slug && !coalesce(anTamThoi, false)][0] ${CASE}`, { slug });
     return r ? toCase(r) : null;
   } catch {
     return null;
@@ -353,7 +365,7 @@ export async function getPresets(): Promise<PitchPreset[]> {
   cacheLife('minutes');
   cacheTag('sanity', 'applicationPreset');
   try {
-    const rows = await client.fetch<any[]>(`*[_type == "applicationPreset" && defined(slug.current)]{ "slug": slug.current, recipientLabel, headline, positioning, featuredWorks, "achievements": highlightedAchievements[]->_id }`);
+    const rows = await client.fetch<any[]>(`*[_type == "applicationPreset" && defined(slug.current)]{ "slug": slug.current, recipientLabel, headline, positioning, featuredWorks, "achievements": highlightedAchievements[!coalesce(@->anTamThoi, false)]->_id }`);
     return rows.map((r) => ({ ...r, featuredWorks: r.featuredWorks ?? [], achievements: (r.achievements ?? []).filter(Boolean).map((id: string) => `cms-${id}`) }));
   } catch {
     return [];
@@ -391,7 +403,7 @@ export async function getEssays(): Promise<Essay[]> {
   cacheLife('minutes');
   cacheTag('sanity', 'essay');
   try {
-    return (await client.fetch<any[]>(`*[_type == "essay" && defined(slug.current)] | order(publishedDate desc) ${ESSAY}`)).map(toEssay);
+    return (await client.fetch<any[]>(`*[_type == "essay" && defined(slug.current) && !coalesce(anTamThoi, false)] | order(publishedDate desc) ${ESSAY}`)).map(toEssay);
   } catch {
     return [];
   }
@@ -402,7 +414,7 @@ export async function getEssay(slug: string): Promise<Essay | null> {
   cacheLife('minutes');
   cacheTag('sanity', 'essay');
   try {
-    const r = await client.fetch<any>(`*[_type == "essay" && slug.current == $slug][0] ${ESSAY}`, { slug });
+    const r = await client.fetch<any>(`*[_type == "essay" && slug.current == $slug && !coalesce(anTamThoi, false)][0] ${ESSAY}`, { slug });
     return r ? toEssay(r) : null;
   } catch {
     return null;

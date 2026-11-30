@@ -13,6 +13,7 @@ export const photoFolder = defineType({
     { name: 'i18n', title: 'Bản dịch' },
   ],
   fields: [
+    defineField({ name: 'anTamThoi', title: 'Tạm thời ẩn', type: 'boolean', initialValue: false, options: { layout: 'switch' }, description: 'Bật để tạm thời ẩn mục này khỏi trang web công khai mà không cần xóa dữ liệu.', group: ['photos', 'info'] }),
     defineField({ name: 'title', title: 'Tên sự kiện / bộ ảnh', type: 'string', group: ['photos', 'info'], validation: (r) => r.required().max(90) }),
     defineField({
       name: 'slug',
@@ -140,10 +141,10 @@ export const photoFolder = defineType({
   ],
   orderings: [{ title: 'Mới nhất', name: 'dateDesc', by: [{ field: 'date', direction: 'desc' }] }],
   preview: {
-    select: { title: 'title', date: 'date', org: 'organization', media: 'coverImage', first: 'images.0', count: 'images.length' },
-    prepare: ({ title, date, org, media, first, count }) => ({
+    select: { title: 'title', date: 'date', org: 'organization', media: 'coverImage', first: 'images.0', count: 'images.length', hidden: 'anTamThoi' },
+    prepare: ({ title, date, org, media, first, count, hidden }) => ({
       title,
-      subtitle: [date && new Date(date).toLocaleDateString('vi-VN'), org, count ? `${count} ảnh` : null].filter(Boolean).join(' · '),
+      subtitle: (hidden ? '[Đang ẩn] · ' : '') + [date && new Date(date).toLocaleDateString('vi-VN'), org, count ? `${count} ảnh` : null].filter(Boolean).join(' · '),
       media: media ?? first,
     }),
   },

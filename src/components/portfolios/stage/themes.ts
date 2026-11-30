@@ -27,7 +27,7 @@ export type ThemeConfig = {
   };
 };
 
-const MONO = 'var(--font-spacemono), ui-monospace, monospace';
+const MONO = 'var(--font-sans), sans-serif'; // no monospace anywhere: edition labels use Be Vietnam Pro with tabular numbers
 
 export const themeConfig = {
   // UIC Project Portfolio - black/cream spreads, periwinkle blue, copper hand-script.

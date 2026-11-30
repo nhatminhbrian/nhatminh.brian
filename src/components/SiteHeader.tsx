@@ -55,7 +55,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:block">
+        <nav aria-label="Primary" className="hidden xl:block">
           <ul className="flex items-center gap-4 xl:gap-7">
             {NAV.map((item) => (
               <li key={item.href} className="shrink-0">
@@ -75,7 +75,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <span className="telemetry hidden text-steel-400 2xl:inline">SYS // ARCHIVE-26</span>
+        <span className="telemetry hidden text-steel-400 2xl:inline">Archive 2026</span>
         <Link
           href="/cv"
           aria-label="CV"
@@ -88,7 +88,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="-mr-2.5 grid h-11 w-11 shrink-0 touch-manipulation place-items-center text-ice-100 md:hidden"
+          className="-mr-2.5 grid h-11 w-11 shrink-0 touch-manipulation place-items-center text-ice-100 xl:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? t('nav.close') : t('nav.menu')}
@@ -113,7 +113,7 @@ export function SiteHeader() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-0 bottom-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-40 overflow-y-auto overscroll-contain bg-[#070D14] pb-[max(2rem,env(safe-area-inset-bottom))] md:hidden"
+          className="fixed inset-x-0 bottom-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-40 overflow-y-auto overscroll-contain bg-[#070D14] pb-[max(2rem,env(safe-area-inset-bottom))] xl:hidden"
         >
           <ul className="frame flex flex-col pt-6">
             {NAV.map((item, i) => (

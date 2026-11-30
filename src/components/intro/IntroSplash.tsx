@@ -113,7 +113,7 @@ export function IntroSplash() {
   }, [finish]);
 
   if (done || pathname.startsWith('/studio')) return null;
-  const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[10px] uppercase tracking-[0.18em]';
+  const mono = 'font-sans tabular-nums text-[10px] uppercase tracking-[0.06em]';
 
   return (
     <motion.div
@@ -144,7 +144,7 @@ export function IntroSplash() {
         animate={{ opacity: [0, 1, 1] }}
         transition={{ duration: TOTAL, times: [0, 0.12, 1] }}
       >
-        HANOI // 2026
+        HANOI · 2026
       </motion.p>
       <motion.p
         className={`absolute right-[max(1.25rem,4vw)] top-[calc(1.25rem+env(safe-area-inset-top))] flex items-center gap-2 ${mono}`}
@@ -154,7 +154,7 @@ export function IntroSplash() {
         transition={{ duration: TOTAL, times: [0, 0.12, 1] }}
       >
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: CYAN, boxShadow: `0 0 6px ${CYAN}` }} />
-        CANON EOS 6D // ARCHIVE
+        CANON EOS 6D · ARCHIVE
       </motion.p>
 
       {/* the wordmark, framed by viewfinder ticks */}

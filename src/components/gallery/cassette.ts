@@ -54,7 +54,7 @@ function caseNode(m: TapeMeta) {
     `<div class="cx-tray">
        <div class="cx-felt"></div>
        <span class="cx-post" style="left:31%"></span><span class="cx-post" style="right:31%"></span>
-       <div class="cx-strip">SIDE A // ${esc(m.count ?? '')} FRAMES // ${esc(m.year ?? '')}</div>
+       <div class="cx-strip">SIDE A · ${esc(m.count ?? '')} FRAMES · ${esc(m.year ?? '')}</div>
        <div class="cx-tape">${tapeHtml(m)}</div>
      </div>
      <div class="cx-spine" style="background:${esc(m.color)}"><b>VOL. ${esc(m.vol)}</b></div>
@@ -62,7 +62,7 @@ function caseNode(m: TapeMeta) {
        <div class="cx-front" style="background-image:url('${esc(m.src)}')"><span class="cx-glare"></span></div>
        <div class="cx-inner">
          <div class="cx-notes">
-           <p class="cx-k">BRIAN // ARCHIVE</p>
+           <p class="cx-k">BRIAN · ARCHIVE</p>
            <p class="cx-t">${esc(m.title ?? '')}</p>
            <div class="cx-rule"></div>
            <dl>
@@ -91,7 +91,7 @@ function deckNode(m: TapeMeta) {
        <div class="cx-deck-top"><span class="cx-brand">BRIAN<b>.</b> TC-26</span><span class="cx-led"></span><span class="cx-vu">${'<i></i>'.repeat(8)}</span></div>
        <div class="cx-bay">
          <div class="cx-bay-in">${tapeHtml(m)}</div>
-         <div class="cx-door"><span class="cx-door-glass"></span><span class="cx-door-tag">AUTO REVERSE // DOLBY B NR</span></div>
+         <div class="cx-door"><span class="cx-door-glass"></span><span class="cx-door-tag">AUTO REVERSE · DOLBY B NR</span></div>
        </div>
        <div class="cx-grille"></div>
        <div class="cx-keys">${keys}</div>
