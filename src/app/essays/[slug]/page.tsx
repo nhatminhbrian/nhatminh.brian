@@ -145,7 +145,7 @@ export default async function EssayPage({ params }: PageProps<'/essays/[slug]'>)
         <header className="relative h-[clamp(320px,62vh,680px)] overflow-hidden bg-[#1c2a24]">
           <Photo media={e.cover} fill priority sizes="100vw" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
-          {(place || year) && <p className="estuary-script absolute bottom-5 left-[var(--gutter)] text-[clamp(1.25rem,2.4vw,1.9rem)] lowercase text-white/90">{place && <><Lx v={{ vi: place.vi.split(',')[0], en: place.en.split(',')[0], ko: place.ko }} />{' '}</>}{year}</p>}
+          {(place || year) && <p className="estuary-script absolute bottom-5 left-[var(--gutter)] text-[clamp(1.25rem,2.4vw,1.9rem)] lowercase text-white/90">{place ? <Lx v={{ vi: place.vi.split(',')[0], en: place.en.split(',')[0], ko: place.ko.split(',')[0] }} /> : year}</p>}
         </header>
       )}
 

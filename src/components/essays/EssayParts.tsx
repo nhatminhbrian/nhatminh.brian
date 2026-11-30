@@ -189,7 +189,7 @@ export function MagazineBody({ slug, body, fallback, pullQuotes, plates }: { slu
       const group = [it.p];
       if (layout === 'diptych' || layout === 'stagger') {
         const nx = queue.findIndex((o, oi) => oi > qi && !taken.has(oi));
-        if (nx >= 0) { taken.add(nx); group.push(queue[nx].p); ord++; } else layout = 'wide';
+        if (nx >= 0) { taken.add(nx); group.push(queue[nx].p); } else layout = 'wide';
       }
       ord++;
       segs.push({ kind: 'plates', layout, plates: group, first: fig + 1 });
