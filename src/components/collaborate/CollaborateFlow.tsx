@@ -36,7 +36,10 @@ const UI = {
   errEmail: { vi: 'Email này có vẻ chưa đúng, bạn kiểm tra lại giúp mình nhé (VD: ban@gmail.com).', en: 'That email looks a little off - mind checking it? (e.g. you@gmail.com)', ko: '이메일 주소를 다시 확인해 주세요. (예: you@gmail.com)' },
   errFb: { vi: 'Bạn dán link trang cá nhân Facebook (facebook.com/...) giúp mình nhé.', en: 'Paste your Facebook profile link (facebook.com/...) here.', ko: '페이스북 프로필 링크(facebook.com/...)를 붙여넣어 주세요.' },
   errSend: { vi: 'Hộp thư tự động đang tạm gián đoạn một chút - bạn nhắn thẳng qua email nhatminh.brian@gmail.com hoặc Facebook của mình nhé.', en: 'The auto-form hit a quick snag - feel free to email me directly at nhatminh.brian@gmail.com or message me on Facebook.', ko: '자동 접수에 일시적인 오류가 발생했습니다. nhatminh.brian@gmail.com 또는 페이스북으로 직접 연락해 주세요.' },
-  errDown: { vi: 'Hộp thư tự động đang tạm gián đoạn một chút - bạn nhắn thẳng qua email nhatminh.brian@gmail.com hoặc Facebook của mình nhé.', en: 'The auto-form hit a quick snag - feel free to email me directly at nhatminh.brian@gmail.com or message me on Facebook.', ko: '자동 접수에 일시적인 오류가 발생했습니다. nhatminh.brian@gmail.com 또는 페이스북으로 직접 연락해 주세요.' },
+  errDown: { vi: 'Hộp thư tự động đang bảo trì. Lời nhắn của bạn vẫn còn nguyên - bấm nút dưới đây để gửi thẳng qua email nhé.', en: 'The auto-inbox is under maintenance. Your message is still here - tap below to send it straight by email.', ko: '자동 접수함이 점검 중입니다. 작성하신 내용은 그대로 있어요 - 아래 버튼으로 이메일을 바로 보내 주세요.' },
+  viaMail: { vi: 'Gửi qua email (đã soạn sẵn)', en: 'Send by email (pre-filled)', ko: '이메일로 보내기 (자동 작성)' },
+  copy: { vi: 'Sao chép nội dung', en: 'Copy message', ko: '내용 복사' },
+  copied: { vi: 'Đã sao chép', en: 'Copied', ko: '복사됨' },
   errRate: { vi: 'Bạn gửi hơi nhanh rồi, đợi vài phút rồi thử lại nhé.', en: 'That was a lot of tries - give it a few minutes and try again.', ko: '잠시 후 다시 시도해 주세요.' },
   doneK: { vi: 'Đã nhận', en: 'Received', ko: '접수 완료' },
   doneT: { vi: 'Cảm ơn bạn nhiều nha!', en: 'Thanks so much for reaching out!', ko: '연락 주셔서 정말 감사해요!' },
@@ -60,6 +63,8 @@ export function CollaborateFlow() {
   const [error, setError] = useState('');
   const [status, setStatus] = useState<Status>('idle');
   const [mailed, setMailed] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const [copied, setCopied] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -89,6 +94,7 @@ export function CollaborateFlow() {
   const submit = async () => {
     setStatus('sending');
     setError('');
+    setFallback(false);
     try {
       const r = await fetch('/api/collaborate', {
         method: 'POST',
@@ -105,15 +111,23 @@ export function CollaborateFlow() {
       setStatus('idle');
       if (m === 'fb') { setStep(1); setError(t(UI.errFb)); }
       else if (m === 'email') { setStep(0); setError(t(UI.errEmail)); }
-      else setError(t(m === 'rate' ? UI.errRate : m === 'down' ? UI.errDown : UI.errSend));
+      else {
+        setError(t(m === 'rate' ? UI.errRate : m === 'down' ? UI.errDown : UI.errSend));
+        if (m !== 'rate') setFallback(true);
+      }
     }
   };
+
+  const summary = () =>
+    [`Email: ${email.trim()}`, `Facebook: ${normFb(fb)}`, `Topic: ${TOPICS.find((x) => x.id === topic)?.label.en ?? topic}`, note ? `Note: ${note}` : ''].filter(Boolean).join('\n');
+  const mailto = () =>
+    `mailto:nhatminh.brian@gmail.com?subject=${encodeURIComponent(`[nhatminhbrian.vercel.app] ${TOPICS.find((x) => x.id === topic)?.label[locale] ?? 'Collaboration'}`)}&body=${encodeURIComponent(summary())}`;
 
   const slide = reduce
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : { initial: { opacity: 0, y: 18, filter: 'blur(6px)' }, animate: { opacity: 1, y: 0, filter: 'blur(0px)' }, exit: { opacity: 0, y: -14, filter: 'blur(6px)' } };
 
-  const field = 'w-full min-w-0 border-0 border-b border-white/20 bg-transparent pb-3 text-center font-sans not-italic font-normal text-[clamp(22px,3vw,36px)] leading-tight text-white caret-[#38BDF8] no-ring outline-none transition-colors placeholder:text-steel-500/70 focus:border-[#38BDF8] aria-[invalid=true]:border-[#7dd3fc]';
+  const field = 'w-full min-w-0 border-0 border-b border-white/20 bg-transparent pb-3 text-center font-sans not-italic font-normal text-[clamp(22px,3vw,36px)] leading-tight text-white caret-[#38BDF8] no-ring outline-none transition-colors placeholder:text-steel-400 focus:border-[#38BDF8] aria-[invalid=true]:border-[#7dd3fc]';
 
   if (status === 'done') {
     return (
@@ -146,7 +160,7 @@ export function CollaborateFlow() {
       {/* honeypot */}
       <input tabIndex={-1} autoComplete="off" aria-hidden name="website" value={hp} onChange={(e) => setHp(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
-      <ol className="mb-7 flex justify-center gap-2" aria-label="Steps">
+      <ol className="mb-7 flex flex-wrap justify-center gap-1.5 sm:gap-2" aria-label="Steps">
         {UI.steps.map((s, i) => (
           <li key={i}>
             <button
@@ -154,8 +168,8 @@ export function CollaborateFlow() {
               disabled={i > step}
               onClick={() => { setError(''); setStep(i); }}
               aria-current={i === step ? 'step' : undefined}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 font-sans text-[13px] font-medium tracking-normal transition-colors disabled:cursor-default ${
-                i === step ? 'border-[#38BDF8]/50 bg-[#38BDF8]/10 text-ice-100' : i < step ? 'border-white/15 text-ice-300 hover:text-ice-100' : 'border-white/[0.06] text-steel-500'
+              className={`inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 font-sans sm:px-3.5 md:min-h-9 text-[13px] font-medium tracking-normal transition-colors disabled:cursor-default ${
+                i === step ? 'border-[#38BDF8]/50 bg-[#38BDF8]/10 text-ice-100' : i < step ? 'border-white/15 text-ice-300 hover:text-ice-100' : 'border-white/[0.06] text-steel-400'
               }`}
             >
               <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span> {t(s)}
@@ -235,7 +249,7 @@ export function CollaborateFlow() {
                   placeholder={t(topic === 'academic' ? UI.notePhAcademic : UI.notePh)}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full max-w-lg border-0 border-b border-white/15 bg-transparent pb-2 text-center font-sans not-italic text-[16px] text-white caret-[#38BDF8] no-ring outline-none placeholder:text-steel-500 focus:border-[#38BDF8]"
+                  className="w-full max-w-lg border-0 border-b border-white/15 bg-transparent pb-2 text-center font-sans not-italic text-[16px] text-white caret-[#38BDF8] no-ring outline-none placeholder:text-steel-400 focus:border-[#38BDF8]"
                 />
               </>
             )}
@@ -243,7 +257,18 @@ export function CollaborateFlow() {
         </AnimatePresence>
       </div>
 
-      <p id="collab-error" role="alert" className="min-h-6 text-center text-[14px] text-[#7dd3fc]">{error}</p>
+      <p id="collab-error" role="alert" className="mx-auto min-h-6 max-w-lg text-center text-[14px] leading-relaxed text-[#7dd3fc]">{error}</p>
+      {fallback && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <a href={mailto()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#38BDF8] px-5 text-[14px] font-medium text-night-950 transition-colors hover:bg-[#7dd3fc]">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5 12 13l8.5-6.5" /></svg>
+            {t(UI.viaMail)}
+          </a>
+          <button type="button" onClick={() => { void navigator.clipboard?.writeText(summary()).then(() => setCopied(true)); }} className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 text-[14px] text-ice-100 transition-colors hover:border-[#38BDF8]/50">
+            {t(copied ? UI.copied : UI.copy)}
+          </button>
+        </div>
+      )}
 
       <div className="mt-2 flex items-center justify-center gap-3">
         {step > 0 && (

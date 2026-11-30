@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { pickLang, tr, type Lang } from '@/i18n/pick';
 import type { Achievement } from '@/data/types';
@@ -61,10 +61,35 @@ export function CvView(props: Props) {
         </button>
       </div>
 
-      <div className="resume-scroll -mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)]">
+      <FitWidth>
         {fmt === 'vi' && <ClassicSheet {...props} lang="vi" withPhoto />}
         {fmt === 'en' && <ClassicSheet {...props} lang="en" />}
         {fmt === 'ko' && <KoreanSheet {...props} />}
+      </FitWidth>
+    </div>
+  );
+}
+
+/** Scales the A4 sheet down to the viewport on phones (no horizontal scroll); print is unaffected. */
+function FitWidth({ children }: { children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ k: 1, h: 0 });
+  useEffect(() => {
+    const el = box.current, sheet = inner.current;
+    if (!el || !sheet) return;
+    const ro = new ResizeObserver(() => {
+      const k = Math.min(1, el.clientWidth / sheet.scrollWidth);
+      setFit({ k, h: sheet.scrollHeight * k });
+    });
+    ro.observe(el);
+    ro.observe(sheet);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="resume-scroll w-full overflow-hidden" style={fit.k < 1 ? { height: fit.h } : undefined}>
+      <div ref={inner} className="resume-fit w-fit origin-top-left md:mx-auto" style={fit.k < 1 ? { transform: `scale(${fit.k})` } : undefined}>
+        {children}
       </div>
     </div>
   );

@@ -72,7 +72,7 @@ export function ColorDNA() {
           aria-pressed={hue === i}
           title={hex.toUpperCase()}
           onClick={() => setHue(hue === i ? null : i)}
-          className={`group relative grid h-8 min-w-8 place-items-center rounded-full transition-transform ${hue === i ? 'scale-110' : 'hover:scale-105'}`}
+          className={`group relative grid h-11 min-w-11 place-items-center rounded-full transition-transform md:h-8 md:min-w-8 ${hue === i ? 'scale-110' : 'hover:scale-105'}`}
         >
           <span className={`h-5 w-5 rounded-full ring-1 transition-[box-shadow] ${hue === i ? 'ring-2 ring-white shadow-[0_0_14px_currentColor]' : 'ring-white/30'}`} style={{ background: hex, color: hex }} />
           <span className={`${mono} pointer-events-none absolute -bottom-6 left-1/2 hidden -translate-x-1/2 whitespace-nowrap text-[10px] text-ice-100/70 md:group-hover:block`}>{hex.toUpperCase()}</span>
@@ -178,7 +178,7 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
               <figure key={p.id} ref={reg(i)} data-i={i} className={`filmframe transition-opacity duration-500 ${span} ${dim(i)}`}>
                 {img(i, "(min-width: 768px) 40vw, 50vw")}
                 <figcaption className={`${mono} mt-1.5 flex justify-between text-[10px] tracking-[0.12em] text-ice-100/55`}>
-                  <span>35MM // FRAME {num(i)}A</span>
+                  <span><span className="hidden sm:inline">35MM // </span>FRAME {num(i)}A</span>
                   <span className="hidden sm:inline">{exif(p)}</span>
                 </figcaption>
               </figure>
@@ -192,7 +192,7 @@ export function Exhibition({ photos, label, gear, mode, quote, location, dossier
       <div className="grid gap-20 md:gap-32">
         {photos.map((p, i) => (
           <figure key={p.id} ref={reg(i)} data-i={i} className={`transition-opacity duration-500 ${dim(i)}`}>
-            <div className="cinema-plate overflow-hidden rounded-[6px]">{img(i, "100vw", i % 3 === 1 ? '16 / 9' : '2.39 / 1')}</div>
+            <div className="cinema-plate overflow-hidden rounded-[6px]"><div className="md:hidden">{img(i, "100vw", p.width >= p.height ? '16 / 9' : '4 / 5')}</div><div className="hidden md:block">{img(i, "100vw", i % 3 === 1 ? '16 / 9' : '2.39 / 1')}</div></div>
             <figcaption className="mt-5 grid items-baseline gap-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8">
               <span className="font-[family-name:var(--font-serif-italic)] text-[clamp(2.5rem,6vw,5rem)] italic leading-none text-ice-100/90">{num(i)}</span>
               <span className="font-[family-name:var(--font-serif-italic)] text-xl italic text-ice-300">{caption(p)}</span>

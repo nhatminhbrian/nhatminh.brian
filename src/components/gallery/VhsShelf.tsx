@@ -234,8 +234,9 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
     const j = Math.round(st.current.s);
     const folder = folders[((j % N) + N) % N];
     const cover = tapeRefs.current[j]?.querySelector('.cv-art') as HTMLElement | null;
-    openCassette(cover, folder.cover.src, hrefOf(folder), () => router.push(hrefOf(folder)), { color: folder.accent, vol: String(((j % N) + N) % N + 1).padStart(2, '0') });
-  }, [N, folders, router]);
+    router.prefetch(hrefOf(folder));
+    openCassette(cover, folder.cover.src, hrefOf(folder), () => router.push(hrefOf(folder)), { color: folder.accent, vol: String(((j % N) + N) % N + 1).padStart(2, '0'), title: pick(folder.title, locale), year: folder.year, count: folder.count, label: pick(folder.partner, locale) });
+  }, [N, folders, router, locale]);
 
   // remember the tape under the playhead, so coming back from an album lands on the same cassette
   useEffect(() => {
@@ -250,7 +251,7 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
     const i = folders.findIndex((x) => x.id === id);
     if (i >= 0) { st.current.T = N + i; st.current.s = N + i; }
     if (!back) return;
-    const raf = requestAnimationFrame(() => requestAnimationFrame(() => foldBack(tapeRefs.current[N + Math.max(0, i)]?.querySelector('.cv-art') as HTMLElement | null)));
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => foldBack()));
     return () => cancelAnimationFrame(raf);
   }, [N, folders]);
 

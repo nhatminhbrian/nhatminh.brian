@@ -161,7 +161,7 @@ export default function ProjectEditionPage() {
           <Frame m={r('portrait-studio', 'Minh in a studio portrait')} className="order-2 aspect-[4/5] md:order-1 md:col-span-4" />
           <div className="order-1 text-right md:order-2 md:col-span-7 md:col-start-6">
             <H className="text-[clamp(1.9rem,7.5vw,5rem)]" style={{ color: BLUE }}>
-              <span aria-hidden className="mr-3 inline-block -rotate-12 text-[0.6em]">⚡</span>1.2.<br />Creative<br />Philosophy
+              <span aria-hidden className="mr-3 inline-block -rotate-12 text-[0.6em]">↯</span>1.2.<br />Creative<br />Philosophy
             </H>
             <p className="mt-8 font-semibold">I always follow five key principles in every project I undertake:</p>
             <ol className="mt-5 space-y-3 italic">
