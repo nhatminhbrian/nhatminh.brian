@@ -127,11 +127,10 @@ export default async function EssayPage({ params }: PageProps<'/essays/[slug]'>)
           {back}
           <ReadingMode />
         </div>
-        <div className={`mag-rule mt-6 grid grid-cols-2 gap-x-6 gap-y-2 py-3 text-steel-300 md:grid-cols-4 ${mono}`}>
+        <div className={`mag-rule mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-3 text-steel-300 ${mono}`}>
           <span className="text-ice-100">{rubric}</span>
-          <span className="md:text-center">{[e.publication, e.issue].filter(Boolean).join(' · ') || 'Brian. Journal'}</span>
-          {date && <span className="md:text-center">{date}</span>}
-          {e.readingTime ? <span className="md:text-right">{e.readingTime} min read</span> : null}
+          <span className="order-last w-full text-center md:order-none md:w-auto md:flex-1">{[e.publication, e.issue].filter(Boolean).join(' · ') || 'Brian. Journal'}</span>
+          <span className="flex gap-x-6">{date && <span>{date}</span>}{e.readingTime ? <span>{e.readingTime} min read</span> : null}</span>
         </div>
         <h1 className="mt-10 text-center font-display text-[clamp(2.6rem,7vw,5.6rem)] font-normal leading-[0.98] tracking-[-0.01em] text-white [text-wrap:balance]"><Lx v={e.title} /></h1>
         {e.subtitle && <p className="mx-auto mt-6 max-w-[46ch] text-center font-[family-name:var(--font-serif-italic)] text-[clamp(1.25rem,2.2vw,1.6rem)] italic leading-snug text-steel-300 [text-wrap:balance]"><Lx v={e.subtitle} /></p>}
