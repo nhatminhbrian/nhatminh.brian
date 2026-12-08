@@ -18,6 +18,7 @@ import { essay } from './src/sanity/schemaTypes/essay';
 import { loiMoiHopTac } from './src/sanity/schemaTypes/loiMoiHopTac';
 import { cvSettings } from './src/sanity/schemaTypes/cvSettings';
 import { ContactSheet } from './src/sanity/tools/ContactSheet';
+import { ReportTool } from './src/sanity/tools/report/ReportTool';
 import { HIDEABLE, HiddenBadge, ToggleHideAction } from './src/sanity/actions/hide';
 
 export default defineConfig({
@@ -39,7 +40,7 @@ export default defineConfig({
     },
     badges: (prev, ctx) => (HIDEABLE.includes(ctx.schemaType) ? [HiddenBadge, ...prev] : prev),
   },
-  tools: (prev) => [...prev, { name: 'lien-he', title: 'Bảng liên hệ', component: ContactSheet }],
+  tools: (prev) => [...prev, { name: 'lien-he', title: 'Bảng liên hệ', component: ContactSheet }, { name: 'khai-thanh-tich', title: 'Khai thành tích', component: ReportTool }],
   plugins: [
     structureTool({
       structure: (S) =>
