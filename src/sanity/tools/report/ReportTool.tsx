@@ -48,7 +48,7 @@ const SV5T_OPTS: { v: Sv5tSection; t: string }[] = [...SV5T_COLS.map((c) => ({ v
 
 /* ───────── suggestions from the achievement's own fields ───────── */
 
-const AWARD = /danh hiệu|giải |giải thưởng|bằng khen|giấy khen|khen thưởng|học bổng|tiêu biểu|xuất sắc/i;
+const AWARD = /danh hiệu|giải |giải thưởng|bằng khen|giấy khen|khen thưởng|học bổng|tiêu biểu|xuất sắc|5 tốt/i;
 const SPORT = /games|thể thao|bóng|chạy|marathon|giải chạy|cầu lông/i;
 
 function suggest(a: Ach): Omit<Entry, 'id'> {
@@ -79,9 +79,10 @@ function suggest(a: Ach): Omit<Entry, 'id'> {
     role,
     desc: [org, a.metric].filter(Boolean).join(', '),
     evidence: a.link || `${SITE}/achievements?item=${encodeURIComponent(a._id)}`,
-    doan: { on: true, section: cat === 'Chứng chỉ' ? '' : award ? 'khenThuong' : 'hoatDong' },
-    hoi: { on: true, section: hoiSection, points },
-    sv5t: { on: true, section: sv5tSection, priority: 'batBuoc' },
+    // items switched to "Tạm thời ẩn" (e.g. a result not announced yet) start unticked
+    doan: { on: !a.anTamThoi, section: cat === 'Chứng chỉ' ? '' : award ? 'khenThuong' : 'hoatDong' },
+    hoi: { on: !a.anTamThoi, section: hoiSection, points },
+    sv5t: { on: !a.anTamThoi, section: sv5tSection, priority: 'batBuoc' },
   };
 }
 
