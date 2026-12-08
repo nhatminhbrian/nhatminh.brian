@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // own loader: Sanity's CDN resizes remote images, local files ship as-is (see src/lib/imageLoader.ts)
+    loader: 'custom',
+    loaderFile: './src/lib/imageLoader.ts',
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
     deviceSizes: [384, 640, 828, 1080, 1280, 1600, 2048],
