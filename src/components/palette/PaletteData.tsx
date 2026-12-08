@@ -1,3 +1,4 @@
+import { WEB_PROJECTS } from '@/data/webProjects';
 import { editions } from '@/data/portfolios';
 import { getFolders } from '@/lib/content';
 import { getCaseStudies, getCmsAchievements, getContact } from '@/sanity/fetch';
@@ -13,6 +14,7 @@ export async function PaletteData() {
     { group: 'links' as const, label: { vi: 'Instagram - @_wandergraph_' }, hint: 'instagram', href: contact.instagram, external: true },
     ...editions.map((e) => ({ group: 'portfolios' as const, label: { vi: e.title }, hint: e.kicker, href: `/portfolios/${e.slug}` })),
     ...cases.map((c) => ({ group: 'portfolios' as const, label: c.title, hint: c.year, href: `/portfolios/${c.slug}` })),
+    ...WEB_PROJECTS.map((w) => ({ group: 'portfolios' as const, label: { vi: w.title }, hint: w.year, href: w.url, external: true })),
     ...top.map((a) => ({
       group: 'achievements' as const,
       label: { vi: a.title, en: a.i18n?.en?.title as string | undefined, ko: a.i18n?.ko?.title as string | undefined },

@@ -152,12 +152,7 @@ body {
 }
 
 /* ───────── Cinema-archival showcase ───────── */
-@media (min-width: 768px) {
-  html:has([data-snap-stack]) {
-    scroll-snap-type: y proximity;
-    scroll-padding-top: 3.5rem; /* fixed header */
-  }
-}
+/* no page-level scroll snapping: with small wheel or trackpad steps it pulled the page back onto a card */
 
 /* Ticket stub: semicircular notches punched into both sides */
 .ticket-stub {

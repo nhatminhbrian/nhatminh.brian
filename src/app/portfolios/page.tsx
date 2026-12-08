@@ -4,10 +4,12 @@ import { getEditionShowcase } from '@/lib/content';
 import Link from 'next/link';
 import { L, T } from '@/components/i18n/LanguageProvider';
 import { getCaseStudies } from '@/sanity/fetch';
+import { WEB_PROJECTS } from '@/data/webProjects';
+import { WebProjectShowcase } from '@/components/portfolios/WebProjectShowcase';
 
 export const metadata: Metadata = {
   title: 'Portfolios',
-  description: 'Three interactive web editions re-engineered from Nguyễn Nhật Minh’s print portfolios, with original PDFs.',
+  description: 'Interactive web editions of Nguyễn Nhật Minh’s print portfolios, plus live web products such as the Chạm Tà Di Sản 3D áo dài museum.',
 };
 
 export default async function PortfoliosPage() {
@@ -21,6 +23,15 @@ export default async function PortfoliosPage() {
         <p className="prose-ice self-end md:col-span-3"><T k="port.lede" /></p>
       </header>
       <ShowcaseStack items={items} label="Editions" priorityFirst />
+      <section className="frame mt-20 md:mt-28" aria-labelledby="web-title">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-hairline pt-10 md:pt-14">
+          <h2 id="web-title" className="display text-[clamp(2.25rem,5vw,4rem)]"><L t={{ vi: 'Sản phẩm web', en: 'Web products', ko: '웹 프로덕트' }} /></h2>
+          <p className="max-w-[40ch] text-[0.95rem] leading-relaxed text-ice-300"><L t={{ vi: 'Website tôi tự thiết kế và lập trình cho môn học, mở được ngay trên trình duyệt.', en: 'Websites I designed and coded for my courses. Each one runs in the browser.', ko: '수업을 위해 직접 디자인하고 개발한 웹사이트로, 브라우저에서 바로 열 수 있습니다.' }} /></p>
+        </div>
+        <div className="mt-8 space-y-10">
+          {WEB_PROJECTS.map((p, i) => <WebProjectShowcase key={p.slug} project={p} index={i} />)}
+        </div>
+      </section>
       {cases.length > 0 && (
         <section className="frame mt-16" aria-labelledby="cases-title">
           <h2 id="cases-title" className="eyebrow"><L t={{ vi: 'Case study', en: 'Case studies', ko: '케이스 스터디' }} /></h2>
