@@ -4,6 +4,7 @@
  * Sanity Studio, mounted at /studio. Minh signs in with GitHub and manages
  * Trang chủ (home copy, VI/EN/KO), Thư mục ảnh, Thành tích, Tiểu luận, Case study and pitch links here.
  */
+import { CompanionTool } from './src/sanity/tools/companion/CompanionTool';
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { visionTool } from '@sanity/vision';
@@ -40,7 +41,7 @@ export default defineConfig({
     },
     badges: (prev, ctx) => (HIDEABLE.includes(ctx.schemaType) ? [HiddenBadge, ...prev] : prev),
   },
-  tools: (prev) => [...prev, { name: 'lien-he', title: 'Bảng liên hệ', component: ContactSheet }, { name: 'khai-thanh-tich', title: 'Khai thành tích', component: ReportTool }],
+  tools: (prev) => [...prev, { name: 'lien-he', title: 'Bảng liên hệ', component: ContactSheet }, { name: 'khai-thanh-tich', title: 'Khai thành tích', component: ReportTool }, { name: 'tam-su', title: 'Tâm sự', component: CompanionTool }],
   plugins: [
     structureTool({
       structure: (S) =>
