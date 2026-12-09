@@ -24,6 +24,7 @@
     "@sanity/client": "^8.17.0",
     "@sanity/image-url": "^2.2.0",
     "@sanity/vision": "^6.25.0",
+    "@vercel/analytics": "^2.0.1",
     "docx": "^9.16.2",
     "exceljs": "^4.4.0",
     "framer-motion": "^14.14.0",

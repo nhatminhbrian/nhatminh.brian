@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // font TTF cho ảnh xem trước khi chia sẻ link (src/lib/og.tsx đọc lúc chạy)
+  outputFileTracingIncludes: { '/**/opengraph-image': ['./src/fonts/og/**'], '/opengraph-image': ['./src/fonts/og/**'] },
   partialPrefetching: true,
   turbopack: {
     rules: {

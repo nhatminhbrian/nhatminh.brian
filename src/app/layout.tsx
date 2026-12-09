@@ -10,6 +10,8 @@ import { Intro } from '@/components/intro/Intro';
 import { PaletteData } from '@/components/palette/PaletteData';
 import { LanguageProvider } from '@/components/i18n/LanguageProvider';
 import { fontVariables } from './fonts';
+import { SiteAnalytics } from '@/components/SiteAnalytics';
+import { profile } from '@/data/profile';
 import '@fontsource/ephesis/400.css';
 // Korean editorial faces (self-hosted, unicode-range sliced - only fetched when Hangul renders)
 import '@fontsource/ibm-plex-sans-kr/400.css';
@@ -31,8 +33,43 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'vi_VN',
     siteName: 'Brian · @_wandergraph_',
-    images: [{ url: '/media/portrait/portrait-intro.webp' }],
   },
+  twitter: { card: 'summary_large_image' },
+};
+
+/*
+ * Dữ liệu có cấu trúc (schema.org) để Google hiểu trang này là của ai: tên, tên khác, trường,
+ * ngôn ngữ và các tài khoản mạng xã hội chính thức.
+ */
+const SITE = 'https://nhatminhbrian.vercel.app';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${SITE}/#person`,
+      name: profile.name,
+      alternateName: [profile.alias, profile.nameEn, 'Nguyen Nhat Minh', profile.handle],
+      url: SITE,
+      image: `${SITE}/media/portrait/portrait-intro.webp`,
+      jobTitle: 'International Economics student · Visual storyteller',
+      description:
+        'Sinh viên Kinh tế Quốc tế tại Học viện Ngoại giao, nhiếp ảnh gia sự kiện và người kể chuyện bằng hình ảnh (@_wandergraph_).',
+      affiliation: { '@type': 'CollegeOrUniversity', name: 'Học viện Ngoại giao (Diplomatic Academy of Viet Nam)', url: 'https://dav.edu.vn' },
+      address: { '@type': 'PostalAddress', addressLocality: 'Hà Nội', addressCountry: 'VN' },
+      knowsLanguage: ['vi', 'en', 'ko'],
+      knowsAbout: ['International Economics', 'Event photography', 'Visual communication', 'International marketing communications'],
+      sameAs: [profile.instagram, profile.instagramMain, profile.facebook, profile.linkedin],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE}/#website`,
+      url: SITE,
+      name: 'Brian · Nguyễn Nhật Minh',
+      inLanguage: ['vi', 'en', 'ko'],
+      publisher: { '@id': `${SITE}/#person` },
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -46,6 +83,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="vi" className={`${fontVariables} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introGateScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       </head>
       <body>
         <LanguageProvider>
@@ -70,6 +108,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <SiteFooter />
         </div>
         </LanguageProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );
