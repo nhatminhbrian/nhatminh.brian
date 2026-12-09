@@ -64,7 +64,11 @@ export const store = {
   saveChat: (m: Msg[]) => write(KEY.chat, m.slice(-300)),
   memory: () => read<Memory[]>(KEY.memory, []),
   saveMemory: (m: Memory[]) => write(KEY.memory, m.slice(-120)),
-  settings: () => read<Settings>(KEY.settings, { name: 'Mây', model: MODELS[0].id }),
+  settings: () => {
+    const s = read<Settings>(KEY.settings, { name: 'Pompom', model: MODELS[0].id });
+    // tên cũ mặc định là "Mây": đổi sang Pompom
+    return s.name === 'Mây' ? { ...s, name: 'Pompom' } : s;
+  },
   saveSettings: (s: Settings) => write(KEY.settings, s),
 };
 

@@ -400,7 +400,7 @@ export function CompanionTool() {
           <Stack gap={4}>
             <Stack gap={2}>
               <Label size={1}>Tên của AI</Label>
-              <TextInput value={settings.name} onChange={(e) => setSettings((s) => ({ ...s, name: e.currentTarget.value || 'Mây' }))} />
+              <TextInput value={settings.name} onChange={(e) => setSettings((s) => ({ ...s, name: e.currentTarget.value || 'Pompom' }))} />
             </Stack>
             <Stack gap={2}>
               <Label size={1}>Mô hình</Label>
