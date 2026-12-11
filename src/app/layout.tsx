@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import { Suspense } from 'react';
+import { Suspense, ViewTransition } from 'react';
 import { AmbientBackdrop } from '@/components/AmbientBackdrop';
 import { MarginaliaRails } from '@/components/MarginaliaRails';
 import { RouteTheme } from '@/components/RouteTheme';
@@ -13,12 +13,7 @@ import { fontVariables } from './fonts';
 import { SiteAnalytics } from '@/components/SiteAnalytics';
 import { profile } from '@/data/profile';
 import '@fontsource/ephesis/400.css';
-// Korean editorial faces (self-hosted, unicode-range sliced - only fetched when Hangul renders)
-import '@fontsource/ibm-plex-sans-kr/400.css';
-import '@fontsource/ibm-plex-sans-kr/500.css';
-import '@fontsource/ibm-plex-sans-kr/600.css';
-import '@fontsource/gowun-batang/400.css';
-import '@fontsource-variable/archivo/wdth.css';
+// Korean faces load on demand when the visitor switches to 한국어 (see LanguageProvider)
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -103,7 +98,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <Suspense fallback={null}><PaletteData /></Suspense>
         <div className="page-canvas relative z-10 rounded-t-2xl md:rounded-t-3xl">
           <main id="main" className="pt-[calc(3.5rem+env(safe-area-inset-top))]">
-          {children}
+          {/* chuyển trang: nội dung cũ mờ ra, trang mới mờ vào (View Transitions), thanh điều hướng đứng yên */}
+          <ViewTransition default="page-fade">{children}</ViewTransition>
         </main>
         <SiteFooter />
         </div>

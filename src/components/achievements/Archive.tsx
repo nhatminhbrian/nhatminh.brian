@@ -1,5 +1,6 @@
 'use client';
 
+import { ShareButton } from '@/components/ShareButton';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useState } from 'react';
@@ -328,6 +329,13 @@ export function Archive({ items, years, semesters, categories }: Props) {
                                   {a.link.label} →
                                 </Link>
                               )}
+                              {/* đường dẫn ?item= đã mở sẵn mục này: chia sẻ là người nhận thấy ngay thành tích đó */}
+                              <ShareButton
+                                title={L(a, 'title') as string}
+                                className="mt-6 flex min-h-11 items-center gap-2 ui-label text-[0.6875rem] text-steel-300 transition-colors hover:text-ice-100"
+                                label={t('ach.share', 'Share')}
+                                copiedLabel={t('ach.copied', 'Link copied')}
+                              />
                             </div>
                             {photosOf(a).length > 0 && (
                               <div className={`grid grid-cols-2 gap-3 md:col-span-4 md:col-start-9 ${photosOf(a).length > 2 ? 'md:grid-cols-3' : ''} ${photosOf(a).length === 1 ? '!grid-cols-1' : ''}`}>

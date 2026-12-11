@@ -308,20 +308,20 @@ export function VhsShelf({ folders }: { folders: ShelfFolder[] }) {
                 id={j >= N && j < 2 * N ? `tape-${j - N}` : undefined}
                 role="option"
                 aria-selected={center}
-                aria-label={`${pick(t.title, locale)} - ${t.year}`}
                 data-center={center ? '1' : '0'}
                 data-j={j}
                 onPointerEnter={() => { st.current.hover = j; }}
                 onPointerLeave={() => { if (st.current.hover === j) st.current.hover = -1; }}
                 className="tape absolute left-[calc(var(--ws)/-2)] top-0 h-[var(--H)] w-[var(--ws)] [transform-style:preserve-3d] will-change-transform"
               >
-                <div className="sp">
+                <span className="sr-only">{`${pick(t.title, locale)} - ${t.year}`}</span>
+                <div className="sp" aria-hidden>
                   <span className="sp-thumb">{near && <Image src={t.cover.src} alt="" fill sizes="40px" quality={50} className="object-cover" />}</span>
                   <span className="sp-title">{pick(t.title, locale)}</span>
                   <span className="sp-vol">VOL. {String((j % N) + 1).padStart(2, '0')}</span>
                   <span className="sp-badge">ARCH-6D</span>
                 </div>
-                <div className="cv">
+                <div className="cv" aria-hidden>
                   <span className="cv-head"><span>NHAT MINH BRIAN - VISUAL ARCHIVE</span><span className="cv-badge">VHS / RAW</span></span>
                   <span className="cv-art">{Math.abs(j - centerJ) <= 3 && <Image src={t.cover.src} alt={t.cover.alt} fill sizes="(min-width: 768px) 30vw, 60vw" className="object-cover" />}</span>
                 </div>

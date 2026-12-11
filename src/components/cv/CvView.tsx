@@ -55,6 +55,10 @@ export function CvView(props: Props) {
   const { locale } = useLocale();
   const [chosen, setChosen] = useState<Lang | null>(null);
   const fmt = chosen ?? locale;
+  // bản CV tiếng Hàn cần font Hàn, kể cả khi cả trang đang ở tiếng Việt
+  useEffect(() => {
+    if (fmt === 'ko') void import('@/components/i18n/koreanFonts');
+  }, [fmt]);
   return (
     <div className="resume-screen frame pb-24 pt-10">
       <div className="resume-toolbar mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -71,7 +75,7 @@ export function CvView(props: Props) {
                 className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[13px] transition-colors ${fmt === f.id ? 'bg-ice-100 text-night-950' : 'text-ice-300 hover:text-ice-100'}`}
               >
                 {f.label}
-                <span className={`text-[11px] ${fmt === f.id ? 'text-night-950/55' : 'text-steel-400'}`}>{f.hint}</span>
+                <span className={`text-[11px] ${fmt === f.id ? 'text-night-950/70' : 'text-steel-400'}`}>{f.hint}</span>
               </button>
             ))}
           </div>

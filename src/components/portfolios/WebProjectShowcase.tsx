@@ -93,8 +93,9 @@ export function WebProjectShowcase({ project: p, index }: { project: WebProject;
       {rest.length > 0 && (
         <div className="no-scrollbar relative -mx-6 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-px-6 px-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0">
           {rest.map((s, i) => (
-            <a key={s.src} href={`${p.url}/phong-${i + 1}`} target="_blank" rel="noopener noreferrer" className="group block w-[84%] shrink-0 snap-start sm:w-auto" aria-label={`${pick(s.alt)} ${pick(UI.newTab)}`}>
+            <a key={s.src} href={`${p.url}/phong-${i + 1}`} target="_blank" rel="noopener noreferrer" className="group block w-[84%] shrink-0 snap-start sm:w-auto">
               <Browser url={`${p.url}/phong-${i + 1}`} shot={s} alt={pick(s.alt)} sizes="(min-width: 640px) 45vw, 100vw" />
+              <span className="sr-only">{pick(UI.newTab)}</span>
             </a>
           ))}
         </div>

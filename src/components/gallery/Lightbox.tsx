@@ -1,5 +1,6 @@
 'use client';
 
+import { ShareButton } from '@/components/ShareButton';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -156,6 +157,7 @@ export function Lightbox({ photos, index, onClose, onIndex, label, gear }: Props
                   <span className="hidden sm:inline">{playing ? 'Pause' : 'Slideshow'}</span>
                 </button>
               )}
+              <ShareButton title={`${label} - ${index! + 1}`} className={pill(false)} labelClassName="sr-only sm:not-sr-only" label="Share" copiedLabel="Copied" />
               <button type="button" onClick={() => setHud(false)} className={`${pill(false)} hidden md:inline-flex`} title="Hide HUD (H)">Hide HUD (H)</button>
               <button ref={closeRef} type="button" onClick={onClose} className={pill(false)} aria-label="Close viewer">
                 Close <span aria-hidden className="text-base leading-none">×</span>

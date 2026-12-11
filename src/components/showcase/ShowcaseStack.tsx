@@ -9,6 +9,8 @@ import { TicketSwitcher } from './TicketSwitcher';
 import { usePick, useT, useTerms } from '@/components/i18n/LanguageProvider';
 
 type Props = {
+  /** heading level of each item title (2 on pages without a section h2) */
+  headingLevel?: 2 | 3;
   items: ShowcaseItem[];
   /** label shown on the ticket stub, e.g. "Featured Works" */
   label: string;
@@ -37,7 +39,8 @@ function Roll({ active, delay, children, className = '' }: { active: boolean; de
   );
 }
 
-export function ShowcaseStack({ items, label, priorityFirst, ticket = true }: Props) {
+export function ShowcaseStack({ items, label, priorityFirst, ticket = true, headingLevel = 3 }: Props) {
+  const Title = headingLevel === 2 ? 'h2' : 'h3';
   const [active, setActive] = useState(0);
   const [direction, setDirection] = useState(1);
   const [inView, setInView] = useState(false);
@@ -171,9 +174,9 @@ export function ShowcaseStack({ items, label, priorityFirst, ticket = true }: Pr
                           {tx(item, 'category')}
                         </span>
                       </Roll>
-                      <h3 id={`${item.id}-title`} className="display mt-3 text-[clamp(2.5rem,7.5vw,7.5rem)]">
+                      <Title id={`${item.id}-title`} className="display mt-3 text-[clamp(2.5rem,7.5vw,7.5rem)]">
                         <Roll active={isActive} delay={0.1}>{tx(item, 'title')}</Roll>
-                      </h3>
+                      </Title>
                       <dl className="glass mt-5 max-w-xl rounded-xl px-4 py-1 ui-label text-[0.6875rem]">
                         {[
                           [t('show.role'), tx(item, 'role')],

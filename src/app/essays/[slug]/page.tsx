@@ -1,3 +1,4 @@
+import { ShareButton } from '@/components/ShareButton';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -71,6 +72,7 @@ export default async function EssayPage({ params }: PageProps<'/essays/[slug]'>)
               </a>
             )}
             {e.citationApa && <CopyCitation text={e.citationApa} />}
+            <ShareButton className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-5 text-[13px] text-ice-100 transition-colors hover:border-white/35" label="Share" copiedLabel="Link copied" />
           </div>
         </header>
 
@@ -156,6 +158,7 @@ export default async function EssayPage({ params }: PageProps<'/essays/[slug]'>)
             <h1 className="estuary-title mt-5 text-[clamp(2.4rem,6vw,4.6rem)] leading-[1.04] [text-wrap:balance]"><Lx v={e.title} /></h1>
             {e.subtitle && <p className="mx-auto mt-4 max-w-[46ch] font-sans text-[15px] italic text-[#3d3a35]"><Lx v={e.subtitle} /></p>}
             <p className="mt-3 font-sans text-[15px] font-semibold text-[#1c1b19]">{e.coAuthors.length ? ['Nguyễn Nhật Minh', ...e.coAuthors].join(', ') : 'Brian'}</p>
+            <ShareButton className={`${sans} mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#1c1b19]/20 px-4 uppercase tracking-[0.06em] text-[#3d3a35] transition-colors hover:border-[#1c1b19]/50`} label="Share" copiedLabel="Link copied" />
           </header>
           <div className="mt-12 md:mt-16">
             <MagazineBody slug={e.slug} body={e.body} fallback={e.excerpt ?? FALLBACK} pullQuotes={e.pullQuotes} plates={[...e.plates, ...e.photos.map((p) => ({ ...p, layout: (p.height > p.width ? 'portrait' : 'wide') as 'portrait' | 'wide' }))]} />

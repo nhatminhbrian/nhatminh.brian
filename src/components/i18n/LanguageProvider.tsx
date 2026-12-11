@@ -45,6 +45,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const locale = useSyncExternalStore(store.subscribe, store.get, store.server);
   useEffect(() => {
     document.documentElement.lang = locale;
+    if (locale === 'ko') void import('./koreanFonts');
   }, [locale]);
   const setLocale = useCallback((l: Locale) => store.set(l), []);
   return <LanguageContext.Provider value={{ locale, setLocale }}>{children}</LanguageContext.Provider>;

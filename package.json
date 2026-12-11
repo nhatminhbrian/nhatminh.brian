@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "predev": "node scripts/assemble-pdfs.mjs && node scripts/gallery-index.mjs",
-    "prebuild": "node scripts/assemble-pdfs.mjs && node scripts/gallery-index.mjs",
+    "prebuild": "node scripts/assemble-pdfs.mjs && node scripts/gallery-index.mjs && node scripts/media-variants.mjs",
     "gallery": "node scripts/gallery-index.mjs",
     "gallery:optimize": "node scripts/gallery-optimize.mjs"
   },

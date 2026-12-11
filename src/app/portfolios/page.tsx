@@ -22,7 +22,7 @@ export default async function PortfoliosPage() {
         <h1 className="display text-[clamp(3.5rem,11vw,10rem)] md:col-span-9"><T k="port.title" /></h1>
         <p className="prose-ice self-end md:col-span-3"><T k="port.lede" /></p>
       </header>
-      <ShowcaseStack items={items} label="Editions" priorityFirst />
+      <ShowcaseStack items={items} label="Editions" priorityFirst headingLevel={2} />
       <section className="frame mt-20 md:mt-28" aria-labelledby="web-title">
         <div className="flex flex-wrap items-end justify-between gap-4 border-t border-hairline pt-10 md:pt-14">
           <h2 id="web-title" className="display text-[clamp(2.25rem,5vw,4rem)]"><L t={{ vi: 'Sản phẩm web', en: 'Web products', ko: '웹 프로덕트' }} /></h2>
